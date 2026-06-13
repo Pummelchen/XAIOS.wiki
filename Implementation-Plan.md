@@ -274,13 +274,13 @@ Do not: depend on a vendor accelerator.
 
 Goal: support source indexing, patch generation boundary, build/test sandbox, Git worktree, and rollback.
 
-Deliverables: source index service skeleton, Git worktree agent skeleton, build/test cell integration, audit log.
+Deliverables: source index service skeleton, Git worktree agent skeleton, build/test sandbox metadata, build artifact arena wiring, rollback metadata, build/test cell integration, audit log.
 
 Files/directories: `ai/source_index/`, `ai/git_agent/`, `userspace/services/`, `tests/integration/`.
 
-Implementation requirements: review-before-apply default; tests before commit/push; push permission separate; rollback on failed deploy.
+Implementation requirements: review-before-apply default; tests before commit/push; push permission separate; sandbox manifests validate repo/worktree/build/artifact paths; sandbox network access is denied by default; rollback restores the last good source revision on failed deploy.
 
-Tests: patch fixture applies in worktree, build/test command runs, failed test blocks commit.
+Tests: sandbox manifest validates and rejects invalid paths/network access; build artifact arena is reserved; build lifecycle emits start/finish markers; rollback returns to the previous revision; patch fixture applies in worktree, build/test command runs, failed test blocks commit.
 
 Definition of done: app-agent workflow can propose and reject/apply a safe fixture patch.
 
