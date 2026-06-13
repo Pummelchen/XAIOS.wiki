@@ -110,13 +110,20 @@ Goal: turn the deterministic CPU-AI stub into real boundaries that can later hos
 
 Required work:
 
-- Add model-loader interface and manifest format.
-- Add tokenizer/runtime boundary.
-- Keep shared read-only model weights.
-- Keep private KV/cache arenas per AI Cell.
-- Add multi-cell shared-weight tests.
-- Add model load failure tests.
-- Keep GPU acceleration out of the runtime contract.
+- Done: model-loader interface and manifest format.
+- Done: tokenizer/runtime boundary.
+- Done: shared read-only model weights.
+- Done: private KV/cache arenas per AI Cell.
+- Done: multi-cell shared-weight tests.
+- Done: model load failure tests.
+- Done: GPU acceleration remains outside the runtime contract.
+
+Definition of done: `make qemu-smoke` requires model load, load failure, tokenizer, runtime, KV/cache write, shared-weight bind, and GPU rejection telemetry.
+
+Verification:
+
+- `make qemu-smoke`
+- `make qemu-readiness-gate`
 
 ## Phase Q6: Security Enforcement
 
