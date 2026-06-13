@@ -131,13 +131,20 @@ Goal: make capability policy enforce service, filesystem, Git/workspace, update,
 
 Required work:
 
-- Extend capability checks across service operations.
-- Enforce filesystem read/write boundaries.
-- Enforce Git workspace write and patch permissions.
-- Enforce build/test sandbox permissions.
-- Strengthen signed update validation beyond the current stub.
-- Add rollback authorization tests.
-- Ensure secrets are rejected from logs, updates, and benchmark records.
+- Complete: extend capability checks across service operations.
+- Complete: enforce filesystem read/write boundaries.
+- Complete: enforce Git workspace write and patch permissions.
+- Complete: enforce build/test sandbox permissions.
+- Complete: strengthen signed update validation beyond the current stub.
+- Complete: add rollback authorization tests.
+- Complete: ensure secrets are rejected from logs, updates, and benchmark records.
+
+Definition of done: denied operations fail closed and emit telemetry counters for capability, filesystem, workspace, sandbox, rollback, update-policy, credential, and signature rejection paths.
+
+Verification:
+
+- `make qemu-smoke`
+- `make qemu-readiness-gate`
 
 ## Phase Q7: QEMU Release Candidate
 

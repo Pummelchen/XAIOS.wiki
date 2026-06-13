@@ -16,6 +16,17 @@ This page describes the evolving security model for OSAI.
 
 OSAI should use capabilities for resources such as cores, memory arenas, NIC queues, model mappings, Git workspaces, build sandboxes, and deployment hooks.
 
+The QEMU core now enforces the first local policy layer for:
+
+- syscall capability checks;
+- read-only initramfs descriptor access;
+- Git workspace ownership for sync, patch apply, and patch revert;
+- build sandbox ownership for build and rollback operations;
+- service update and rollback authorization;
+- credential and private-key material rejection in logs, update strings, patch IDs, and benchmark records.
+
+These checks are still QEMU-stage policy fixtures. They are intended to prove fail-closed integration and telemetry before the production security model is finalized.
+
 ## Agent Permissions
 
 App agents should be read-only by default. Git write access, build/test access, network access, and deployment access must be explicit.
@@ -33,6 +44,12 @@ Administration should be SSH-only. Password login should be disabled by default.
 ## Updates and Rollback
 
 Signed updates, patch review, audit logs, and rollback are required for safe code-changing agents.
+
+The QEMU signed-update check uses a strict development-key format:
+
+`osai-update:v1:sha256=<64 hex chars>:sig=OSAI-QEMU-DEV-KEY`
+
+This is not a production signing scheme. It exists to exercise parser, policy, denial, and telemetry paths until real key management is added.
 
 ## Secret Rule
 
