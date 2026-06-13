@@ -69,12 +69,20 @@ Goal: replace metadata-only persistence with serialized state records and mutabl
 
 Required work:
 
-- Add a mutable state region to the VirtIO test block image.
-- Serialize boot, service, workspace, sandbox, and update records.
-- Add checksums and versioning for persistence records.
-- Reload persisted records after a QEMU reboot.
-- Prove rollback restores prior service and workspace state.
-- Keep read-only system image and mutable state boundaries explicit.
+- Done: mutable state region on the VirtIO test block image.
+- Done: serialized boot, service, workspace, sandbox, and update records.
+- Done: checksum and version validation for persistence records.
+- Done: persisted records reload after a QEMU reboot.
+- Done: rollback restores prior service and workspace records.
+- Done: read-only system image and mutable state boundaries are explicit.
+
+Definition of done: `make qemu-persistence-reboot` proves the same VirtIO state image survives a two-boot QEMU run, reports `persistence_boot_loads`, and validates rollback after reload.
+
+Verification:
+
+- `make qemu-smoke`
+- `make qemu-persistence-reboot`
+- `make qemu-readiness-gate`
 
 ## Phase Q4: Networking Depth
 
