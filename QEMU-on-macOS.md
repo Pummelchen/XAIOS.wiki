@@ -47,7 +47,9 @@ The QEMU milestone includes:
 - syscall ABI for logging, service control, and exit;
 - minimal control plane;
 - first AI Cell lifecycle/resource enforcement shape;
-- shared model arena MVP;
+- generic memory arena manager;
+- shared read-only model arenas;
+- private KV/cache, source-index, build-output, and log arenas;
 - JSON-like boot telemetry.
 
 ## Success Criteria
@@ -66,7 +68,8 @@ Exact acceptance gates:
 - VirtIO block reads a known test block, rejects out-of-range reads, and resets;
 - VirtIO net exchanges a test packet, drops malformed packets, and resets;
 - AI Cell can be created, prepared, started, stopped, and rejected on resource conflicts;
-- shared model arena MVP maps one read-only object into two simulated cells.
+- shared model arena MVP maps one read-only object into two simulated cells;
+- private AI Cell KV/cache, source-index, build-output, and log arenas are created and destroyed through the arena manager.
 
 ## Risks
 

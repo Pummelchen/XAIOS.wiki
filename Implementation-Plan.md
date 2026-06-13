@@ -220,15 +220,15 @@ Do not: allow migration by default.
 
 Goal: implement model arena, KV/cache arena, source index arena, and shared read-only weights.
 
-Deliverables: arena APIs, read-only shared mapping, private KV/cache mapping, prefault support.
+Deliverables: generic arena APIs, read-only shared model mapping, private KV/cache mapping, source-index arenas, build-output arenas, log arenas, prefault support, arena counters.
 
-Files/directories: `kernel/mm/arena.c`, `kernel/mm/model_map.c`, `runtime/include/osai/mem.h`, `ai/runtime/`.
+Files/directories: `kernel/mm/arena.c`, `kernel/runtime/model_arena.c`, `kernel/runtime/ai_cell.c`, `kernel/include/osai/arena.h`, `runtime/include/osai/mem.h`, `ai/runtime/`.
 
-Implementation requirements: model weights are read-only; KV/cache is private; no swap; post-READY faults counted.
+Implementation requirements: model weights are read-only and shared; KV/cache is private; source indexes, build outputs, logs, and telemetry have explicit arena kinds; no swap; post-READY faults counted.
 
-Tests: two cells share one model mapping; write to shared weights faults safely.
+Tests: arena create/acquire/release/destroy; two cells share one model mapping; AI Cell prepare creates private KV/cache, source-index, build-output, and log arenas; write to shared weights faults safely.
 
-Definition of done: shared model arena MVP passes QEMU test.
+Definition of done: generic arena manager and shared/private AI Cell arena paths pass QEMU smoke.
 
 Risks: hidden duplicate model copies.
 
