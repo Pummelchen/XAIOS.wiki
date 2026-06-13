@@ -20,13 +20,13 @@ QEMU on macOS is for correctness only. It gives a reproducible target for boot a
 Initial target:
 
 ```text
-arch: x86-64
-firmware: UEFI OVMF
-machine: q35
+arch: AArch64
+firmware: AArch64 UEFI
+machine: virt
 memory: 2 GiB
 smp: 4 cores
-storage: EFI FAT image, later VirtIO block
-network: VirtIO net with host port forwarding
+storage: EFI FAT image plus VirtIO block initfs image
+network: VirtIO net
 console: serial stdio
 ```
 
@@ -41,28 +41,31 @@ The QEMU milestone includes:
 - page tables;
 - exceptions and interrupts;
 - timers;
-- VirtIO block;
-- VirtIO net;
-- minimal shell or control plane;
-- first AI Cell lifecycle shape;
-- shared model arena MVP.
+- split VirtIO transport, block, and network drivers;
+- VirtIO-backed read-only initfs;
+- real EL0 `/init` ELF loaded from initfs;
+- syscall ABI for logging, service control, and exit;
+- minimal control plane;
+- first AI Cell lifecycle/resource enforcement shape;
+- shared model arena MVP;
+- JSON-like boot telemetry.
 
 ## Success Criteria
 
-The system boots in QEMU, prints deterministic serial logs, reaches kernel entry, loads a minimal init, discovers VirtIO block/network, and exposes a basic control path.
+The system boots in QEMU, prints deterministic serial logs, reaches kernel entry, discovers VirtIO block/network, mounts the initfs from VirtIO block, loads a real `/init` ELF into EL0, and exposes a basic syscall-driven control path.
 
 Exact acceptance gates:
 
 - boot log appears on serial stdio;
 - UEFI loader hands off to `kernel.elf`;
 - PMM prints usable, reserved, and total memory;
-- VMM maps kernel text read/execute, rodata read-only, and data read/write;
+- VMM maps kernel text read/execute, rodata read-only, data read/write, heap mappings, user ELF pages, and guarded user stack pages;
 - controlled page fault is reported with address and error code;
 - SMP starts all configured QEMU CPUs and records per-core state;
-- minimal init logs through a syscall and exits cleanly;
-- VirtIO block reads a known test block;
-- VirtIO net exchanges a test packet;
-- AI Cell can be created and destroyed in simulation;
+- `/init` is loaded from the VirtIO initfs as an ELF, logs through SVC, drives service state through `osctl`, and exits cleanly;
+- VirtIO block reads a known test block, rejects out-of-range reads, and resets;
+- VirtIO net exchanges a test packet, drops malformed packets, and resets;
+- AI Cell can be created, prepared, started, stopped, and rejected on resource conflicts;
 - shared model arena MVP maps one read-only object into two simulated cells.
 
 ## Risks

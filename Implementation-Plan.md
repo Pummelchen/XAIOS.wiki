@@ -184,15 +184,15 @@ Do not: start physical NIC work before VirtIO tests pass.
 
 Goal: run minimal init and expose a basic admin/control path.
 
-Deliverables: service lifecycle, read-only initramfs lookup, EL0 user process, syscall ABI, `/init`, `osctl` skeleton.
+Deliverables: service lifecycle, VirtIO-backed read-only initfs, real EL0 `/init` ELF loading, syscall ABI, `/init`, `osctl` skeleton.
 
 Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
 
-Implementation requirements: service states, invalid command handling, EL0 syscall entry, user-accessible text/rodata/stack mappings, and bad syscall handling.
+Implementation requirements: service states, invalid command handling, EL0 syscall entry, user/kernel permission split, user-accessible ELF text/rodata/stack mappings, guarded user stack pages, and bad syscall handling.
 
-Tests: `/init` lifecycle logs and exits in the supervisor; EL0 `/init` logs and exits through SVC; bad command does not crash kernel.
+Tests: `/init` lifecycle logs and exits through the supervisor from EL0; EL0 `/init` logs, issues `osctl`, and exits through SVC; bad command does not crash kernel.
 
-Definition of done: minimal EL0 userspace starts and exits cleanly in QEMU.
+Definition of done: disk-loaded EL0 `/init` starts, controls service state, and exits cleanly in QEMU.
 
 Risks: growing POSIX scope too early.
 
@@ -202,13 +202,13 @@ Do not: port broad libc before kernel/user ABI is stable.
 
 Goal: implement AI Cell manifests, resource validation, lifecycle, telemetry, and service supervision.
 
-Deliverables: manifest validation, core lease integration, cell state machine, counters.
+Deliverables: manifest validation, core lease integration, memory arena reservation, NIC queue/workspace binding, cell state machine, counters.
 
 Files/directories: `kernel/runtime/`, `kernel/sched/`, `userspace/services/`, `runtime/include/osai/cell.h`.
 
-Implementation requirements: invalid resource requests fail; conflicts fail; lifecycle transitions are logged.
+Implementation requirements: invalid resource requests fail; conflicts fail; lifecycle transitions are logged; KV/cache and source-index arenas reserve PMM pages and VMM mappings.
 
-Tests: valid cell starts/stops; invalid manifest rejected; overlapping core lease rejected; migration counter remains zero.
+Tests: valid cell starts/stops; invalid manifest rejected; missing model arena rejected; invalid workspace rejected; overlapping core lease rejected; duplicate NIC queue rejected; migration counter remains zero.
 
 Definition of done: AI Cell create/destroy works in QEMU.
 
