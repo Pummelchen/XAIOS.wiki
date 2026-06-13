@@ -184,15 +184,15 @@ Do not: start physical NIC work before VirtIO tests pass.
 
 Goal: run minimal init and expose a basic admin/control path.
 
-Deliverables: service lifecycle first, then ELF loader, user process, syscall ABI, `/init`, `osctl` skeleton.
+Deliverables: service lifecycle, read-only initramfs lookup, EL0 user process, syscall ABI, `/init`, `osctl` skeleton.
 
 Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
 
-Implementation requirements: service states and invalid command handling first; user memory isolation and bad syscall handling once EL0 starts.
+Implementation requirements: service states, invalid command handling, EL0 syscall entry, user-accessible text/rodata/stack mappings, and bad syscall handling.
 
-Tests: `/init` lifecycle logs and exits in the supervisor; bad command does not crash kernel.
+Tests: `/init` lifecycle logs and exits in the supervisor; EL0 `/init` logs and exits through SVC; bad command does not crash kernel.
 
-Definition of done: minimal userspace starts and exits cleanly.
+Definition of done: minimal EL0 userspace starts and exits cleanly in QEMU.
 
 Risks: growing POSIX scope too early.
 
@@ -202,13 +202,13 @@ Do not: port broad libc before kernel/user ABI is stable.
 
 Goal: implement AI Cell manifests, resource validation, lifecycle, telemetry, and service supervision.
 
-Deliverables: manifest parser, core lease integration, cell state machine, counters.
+Deliverables: manifest validation, core lease integration, cell state machine, counters.
 
-Files/directories: `kernel/cap/`, `kernel/sched/`, `userspace/services/`, `runtime/include/osai/cell.h`.
+Files/directories: `kernel/runtime/`, `kernel/sched/`, `userspace/services/`, `runtime/include/osai/cell.h`.
 
 Implementation requirements: invalid resource requests fail; conflicts fail; lifecycle transitions are logged.
 
-Tests: valid cell starts/stops; invalid manifest rejected; migration counter remains zero.
+Tests: valid cell starts/stops; invalid manifest rejected; overlapping core lease rejected; migration counter remains zero.
 
 Definition of done: AI Cell create/destroy works in QEMU.
 

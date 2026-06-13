@@ -8,7 +8,7 @@ OSAI is a design-stage server-only operating system for CPU-only AI app agents. 
 
 ## Current QEMU Bring-Up Status
 
-The main repository currently boots an AArch64 QEMU-on-macOS prototype with UEFI handoff, serial logging, controlled exception diagnostics, generic timer discovery, GIC discovery, PSCI SMP bring-up for four CPUs, VirtIO-MMIO block and network smoke tests, a minimal control-plane supervisor, AI Cell lifecycle metadata, shared model arena metadata, PMM, and early VMM translation checks.
+The main repository currently boots an AArch64 QEMU-on-macOS prototype with UEFI handoff, serial logging, controlled exception diagnostics, generic timer discovery, GIC discovery, PSCI SMP bring-up for four CPUs, VirtIO-MMIO block and network smoke tests, a read-only initramfs lookup path, an EL0 `/init` syscall path, a kernel heap, a minimal control-plane supervisor, AI Cell lifecycle and core-lease enforcement metadata, shared model arena metadata, PMM/VMM checks, and boot telemetry.
 
 ## Target Benefits
 
