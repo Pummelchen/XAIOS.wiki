@@ -90,12 +90,19 @@ Goal: move beyond parser smoke paths into queue-backed packet flow.
 
 Required work:
 
-- Add queue-backed RX/TX packet ownership.
-- Add UDP flow table with per-core ownership.
-- Add minimal TCP state machine and timeouts.
-- Add packet lifetime/drop counters.
-- Preserve malformed packet tests.
-- Emit p50/p95/p99/p999 correctness telemetry.
+- Done: queue-backed RX/TX packet ownership.
+- Done: UDP flow table with queue/core ownership.
+- Done: minimal TCP state machine with SYN timeout accounting.
+- Done: packet lifetime/drop counters.
+- Done: malformed packet tests remain enforced.
+- Done: p50/p95/p99/p999 correctness telemetry.
+
+Definition of done: `make qemu-smoke` proves packets move through queue metadata, creates a UDP flow, expires a TCP SYN flow, and reports packet lifecycle/drop counters plus p999 latency telemetry.
+
+Verification:
+
+- `make qemu-smoke`
+- `make qemu-readiness-gate`
 
 ## Phase Q5: CPU-Only AI Runtime Depth
 
