@@ -34,6 +34,7 @@ This page defines the GitHub Wiki navigation sidebar.
 ## Platforms
 
 - [[QEMU on macOS|QEMU-on-macOS]]
+- [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[Intel Desktop Port|Intel-Desktop-Port]]
 - [[Intel Xeon Port|Intel-Xeon-Port]]
 - [[ARM NVIDIA Port|ARM-NVIDIA-Port]]
@@ -42,6 +43,7 @@ This page defines the GitHub Wiki navigation sidebar.
 
 - [[Performance Targets|Performance-Targets]]
 - [[Benchmark Result Format|Benchmark-Result-Format]]
+- [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[Roadmap]]
 - [[Open Decisions|Open-Decisions]]
 - [[Risk Register|Risk-Register]]

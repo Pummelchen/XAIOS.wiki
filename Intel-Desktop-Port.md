@@ -50,6 +50,7 @@ Concrete acceptance gates:
 
 ## Related Pages
 
+- [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 - [[Benchmark Result Format|Benchmark-Result-Format]]
