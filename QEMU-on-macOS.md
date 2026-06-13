@@ -89,5 +89,6 @@ Exact acceptance gates:
 - [[Build System|Build-System]]
 - [[Driver Model|Driver-Model]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
+- [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[Risk Register|Risk-Register]]
