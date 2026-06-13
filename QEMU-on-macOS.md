@@ -64,6 +64,7 @@ Exact acceptance gates:
 - VMM maps kernel text read/execute, rodata read-only, data read/write, heap mappings, user ELF pages, and guarded user stack pages;
 - controlled page fault is reported with address and error code;
 - SMP starts all configured QEMU CPUs and records per-core state;
+- a non-boot CPU can be leased as an AI hot core, rejects duplicate/CPU 0 leases, and reports zero migration and involuntary context switches;
 - `/init` is loaded from the VirtIO initfs as an ELF, logs through SVC, drives service state through `osctl`, and exits cleanly;
 - VirtIO block reads a known test block, rejects out-of-range reads, and resets;
 - VirtIO net exchanges a test packet, drops malformed packets, and resets;

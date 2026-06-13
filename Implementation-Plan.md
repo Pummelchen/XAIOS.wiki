@@ -146,17 +146,17 @@ Do not: add a generic tick scheduler.
 
 ## Phase 5: SMP and Per-Core State
 
-Goal: bring up multiple CPUs and prepare no-migration core leases.
+Goal: bring up multiple CPUs and enforce the first no-migration core lease model.
 
-Deliverables: CPU registry, per-core data, APIC ID logging, core lease API.
+Deliverables: CPU registry, per-core data, MPIDR logging, core lease API, AI hot-core role state, lease owner metadata, IRQ-routing-away metadata, tick-suppression metadata, migration counters, involuntary context-switch counters.
 
 Files/directories: `kernel/arch/aarch64/smp.c`, `kernel/core/cpu.c`, `kernel/core/per_cpu.c`, `kernel/sched/core_lease.c`.
 
-Implementation requirements: CPU 0 is housekeeping; PSCI starts non-boot CPUs idle reserved; leased cores later run only assigned loops.
+Implementation requirements: CPU 0 is housekeeping and cannot be leased; PSCI starts non-boot CPUs idle reserved; a valid lease marks a non-boot CPU as an AI hot core; duplicate leases are rejected; releasing a lease returns the CPU to reserved-idle state; hot-core telemetry must report zero migration and zero involuntary context switches until a real scheduler exists.
 
-Tests: QEMU four-CPU boot, MPIDR log, fixed loop on CPU 1 later.
+Tests: QEMU four-CPU boot, MPIDR log, lease CPU 1 as an AI hot core, reject duplicate lease, reject CPU 0 lease, release CPU 1, emit telemetry with zero migration and context-switch totals.
 
-Definition of done: leased test loop never migrates.
+Definition of done: the smoke test proves lease state transitions and zero migration/context-switch counters for the QEMU AI hot-core path.
 
 Risks: accidental load balancing.
 

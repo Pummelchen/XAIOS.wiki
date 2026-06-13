@@ -25,6 +25,15 @@ core migrations on hot AI paths = 0
 
 Exclusive core leases bind AI Cell workers to declared cores. Leased cores should run only their assigned loop, and unrelated work should stay on housekeeping cores.
 
+Current QEMU implementation:
+
+- CPU 0 is reserved for housekeeping and cannot be leased;
+- non-boot CPUs start as reserved-idle cores;
+- a valid lease marks the CPU as an AI hot core with an owner ID;
+- duplicate leases are rejected;
+- releasing a lease returns the CPU to reserved-idle state;
+- boot telemetry reports hot-core, IRQ-isolation, migration, and involuntary context-switch counters.
+
 ## Ticks and Interrupts
 
 Hot cores should avoid:
