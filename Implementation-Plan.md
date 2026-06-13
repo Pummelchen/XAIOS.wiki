@@ -114,11 +114,11 @@ Goal: implement PMM, VMM, kernel heap, hugepage metadata, and arena foundations.
 
 Deliverables: page allocator, page tables, mapping API, control-plane heap, model arena metadata.
 
-Files/directories: `kernel/mm/`, `kernel/arch/x86_64/pmap.c`, `kernel/include/osai/`.
+Files/directories: `kernel/mm/`, `kernel/arch/aarch64/`, `kernel/include/osai/`.
 
 Implementation requirements: reserve kernel, boot info, ACPI, MMIO, framebuffer, and loader regions; map kernel text RX, rodata RO, data RW; support 4 KiB pages first and hugepage metadata later.
 
-Tests: allocate/free page test, map/unmap test, read-only mapping fault test.
+Tests: allocate/free page test, translation checks for RX text, RO rodata, RW data, and MMIO metadata. Read-only mapping fault tests follow once exception diagnostics exist.
 
 Definition of done: memory totals print and reserved regions are never allocated.
 

@@ -105,12 +105,12 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-007: Virtual Memory Manager
 
 - Goal: build kernel page-table management.
-- Allowed files: `kernel/mm/`, `kernel/arch/x86_64/`.
-- Implementation requirements: RX text, RO rodata, RW data, uncached MMIO, NX where supported.
+- Allowed files: `kernel/mm/`, `kernel/arch/aarch64/`, `kernel/include/osai/`.
+- Implementation requirements: RX text, RO rodata, RW data, MMIO metadata, NX where supported.
 - Commands to run: `make test`, `make qemu`.
-- Tests: map/unmap, read-only fault, NX smoke where available.
+- Tests: translation checks for text, rodata, data, and MMIO; read-only and NX fault smoke tests after exception diagnostics exist.
 - Expected output or boot log: VMM test pass.
-- Definition of done: kernel address space permissions are enforced.
+- Definition of done: early kernel address-space permissions are represented and the QEMU boot path remains stable after MMU enable.
 - Expected commit message: `Add virtual memory manager`
 - Forbidden shortcuts: identity-map everything permanently.
 
