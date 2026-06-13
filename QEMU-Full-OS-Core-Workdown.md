@@ -32,11 +32,16 @@ Current status:
 - Done: `sys_exit` marks the current process exited or failed.
 - Done: EL0 exit returns to a kernel continuation.
 - Done: process lifecycle telemetry.
-- Pending: child service descriptors under `/init`.
-- Pending: `/init` supervises at least one child-style service record.
-- Pending: invalid-transition and failed-exit tests.
+- Done: child service descriptor parsing from `/etc/osai-init.conf`.
+- Done: `/init` defines, starts, and reports the child `/svc/source-index` service record through `osctl`.
+- Done: invalid-transition and failed-exit lifecycle tests.
 
-Definition of done: QEMU boot proves `/init` loads, runs, exits, and the kernel resumes after EL0. Telemetry includes loaded, running, exited, failed, and transition counters.
+Definition of done: QEMU boot proves `/init` loads, runs, exits, and the kernel resumes after EL0. Telemetry includes loaded, running, exited, failed, transition counters, child service descriptor count, and service transition count.
+
+Verification:
+
+- `make qemu-smoke`
+- `make qemu-readiness-gate`
 
 ## Phase Q2: Real Userspace Control Plane
 
