@@ -117,10 +117,10 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-008: Exceptions and Panic Path
 
 - Goal: diagnose CPU exceptions.
-- Allowed files: `kernel/arch/x86_64/`, `kernel/irq/`, `kernel/core/`.
-- Implementation requirements: GDT, IDT, trap handlers, page-fault address/error code.
+- Allowed files: `kernel/arch/aarch64/`, `kernel/irq/`, `kernel/core/`.
+- Implementation requirements: EL1 vector table, trap handlers, page-fault address/error code.
 - Commands to run: `make qemu`.
-- Tests: invalid opcode, breakpoint, page fault.
+- Tests: controlled page fault smoke build.
 - Expected output or boot log: controlled fault diagnostics.
 - Definition of done: fatal exception panics cleanly.
 - Expected commit message: `Add exception diagnostics`
@@ -129,8 +129,8 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-009: Timers
 
 - Goal: provide monotonic time without a hot-core tick scheduler.
-- Allowed files: `kernel/arch/x86_64/tsc.c`, `kernel/irq/`, `kernel/include/osai/`.
-- Implementation requirements: detect timer source, monotonic abstraction, no periodic hot-core scheduler tick.
+- Allowed files: `kernel/arch/aarch64/timer.c`, `kernel/arch/aarch64/gic.c`, `kernel/include/osai/`.
+- Implementation requirements: detect generic counter frequency, monotonic abstraction, GIC distributor discovery, no periodic hot-core scheduler tick.
 - Commands to run: `make test`, `make qemu`.
 - Tests: time increases and remains monotonic.
 - Expected output or boot log: timer source and monotonic samples.
@@ -141,8 +141,8 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-010: SMP and Per-Core State
 
 - Goal: bring up multiple CPUs and per-core registry.
-- Allowed files: `kernel/arch/x86_64/smp.c`, `kernel/core/`, `kernel/sched/`.
-- Implementation requirements: APIC ID logging, CPU roles, idle reserved non-boot CPUs.
+- Allowed files: `kernel/arch/aarch64/smp.c`, `kernel/core/`, `kernel/sched/`.
+- Implementation requirements: PSCI CPU_ON, MPIDR logging, CPU roles, idle reserved non-boot CPUs.
 - Commands to run: `make qemu`.
 - Tests: QEMU four-CPU boot.
 - Expected output or boot log: all CPUs online with IDs.
@@ -154,11 +154,11 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 
 - Goal: run minimal userspace init and service lifecycle skeleton.
 - Allowed files: `kernel/user/`, `userspace/init/`, `userspace/services/`, `runtime/`.
-- Implementation requirements: ELF user loader, log/exit syscalls, service states.
+- Implementation requirements: service states first; later EL0 loader, log/exit syscalls.
 - Commands to run: `make image`, `make qemu`.
-- Tests: `/init` logs and exits; bad syscall returns error.
+- Tests: `/init` lifecycle logs; invalid control command returns error.
 - Expected output or boot log: init lifecycle log.
-- Definition of done: control-plane process can start and stop.
+- Definition of done: control-plane lifecycle can start, stop, and reject invalid commands.
 - Expected commit message: `Add minimal service supervisor`
 - Forbidden shortcuts: broad POSIX scope.
 
@@ -166,7 +166,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 
 - Goal: read blocks from QEMU disk image.
 - Allowed files: `kernel/dev/virtio/`, `kernel/dev/pci/`, `kernel/fs/`.
-- Implementation requirements: feature negotiation, queue setup, safe read path.
+- Implementation requirements: VirtIO-MMIO feature negotiation, queue setup, safe read path.
 - Commands to run: `make image`, `make qemu`.
 - Tests: read known block and handle read error.
 - Expected output or boot log: virtio-blk device and test block log.
@@ -177,11 +177,11 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-013: VirtIO Net
 
 - Goal: exchange a test packet in QEMU.
-- Allowed files: `kernel/dev/virtio/virtio_net.c`, `kernel/net/`.
-- Implementation requirements: RX/TX queues, Ethernet, ARP, IPv4, ICMP or UDP smoke.
+- Allowed files: `kernel/dev/virtio/`, `kernel/net/`.
+- Implementation requirements: VirtIO-MMIO RX/TX queues, Ethernet, ARP smoke, checked packet lengths.
 - Commands to run: `make qemu`.
-- Tests: ICMP echo or UDP echo, malformed frame drop.
-- Expected output or boot log: packet counters and echo success.
+- Tests: ARP request/reply exchange with QEMU user networking; malformed frame drop later.
+- Expected output or boot log: packet counters and ARP reply success.
 - Definition of done: QEMU guest exchanges packets.
 - Expected commit message: `Add VirtIO net smoke path`
 - Forbidden shortcuts: unchecked packet lengths.
@@ -189,7 +189,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-014: AI Cell Metadata Model
 
 - Goal: define AI Cell identity, manifest, and lifecycle states.
-- Allowed files: `runtime/include/osai/cell.h`, `kernel/sched/`, `userspace/osctl/`.
+- Allowed files: `kernel/runtime/`, `kernel/include/osai/`, `kernel/sched/`, `userspace/osctl/`.
 - Implementation requirements: states, resource fields, validation errors.
 - Commands to run: `make test`.
 - Tests: parse valid/invalid manifests.

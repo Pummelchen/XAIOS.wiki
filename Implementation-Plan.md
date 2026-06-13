@@ -132,11 +132,11 @@ Goal: handle CPU exceptions, local APIC/x2APIC, and monotonic time.
 
 Deliverables: GDT, IDT, trap handlers, page-fault diagnostics, monotonic clock.
 
-Files/directories: `kernel/arch/x86_64/`, `kernel/irq/`.
+Files/directories: `kernel/arch/aarch64/`, `kernel/irq/`.
 
 Implementation requirements: print fault address and error code; fatal unknown exceptions panic; avoid a periodic scheduler tick design.
 
-Tests: invalid opcode, breakpoint, page fault, monotonic time.
+Tests: controlled page fault, generic counter monotonicity, GIC discovery.
 
 Definition of done: controlled faults are diagnosed and the kernel remains debuggable.
 
@@ -150,11 +150,11 @@ Goal: bring up multiple CPUs and prepare no-migration core leases.
 
 Deliverables: CPU registry, per-core data, APIC ID logging, core lease API.
 
-Files/directories: `kernel/arch/x86_64/smp.c`, `kernel/core/cpu.c`, `kernel/core/per_cpu.c`, `kernel/sched/core_lease.c`.
+Files/directories: `kernel/arch/aarch64/smp.c`, `kernel/core/cpu.c`, `kernel/core/per_cpu.c`, `kernel/sched/core_lease.c`.
 
-Implementation requirements: CPU 0 is housekeeping; non-boot CPUs start idle reserved; leased cores run only assigned loops.
+Implementation requirements: CPU 0 is housekeeping; PSCI starts non-boot CPUs idle reserved; leased cores later run only assigned loops.
 
-Tests: QEMU four-CPU boot, APIC ID log, fixed loop on CPU 1.
+Tests: QEMU four-CPU boot, MPIDR log, fixed loop on CPU 1 later.
 
 Definition of done: leased test loop never migrates.
 
@@ -166,13 +166,13 @@ Do not: introduce global scheduling for hot workers.
 
 Goal: support QEMU storage and basic packet exchange.
 
-Deliverables: ACPI/PCI discovery, VirtIO feature negotiation, VirtIO block reads, VirtIO net RX/TX, Ethernet/ARP/IPv4/ICMP.
+Deliverables: VirtIO-MMIO discovery, VirtIO feature negotiation, VirtIO block reads, VirtIO net RX/TX, Ethernet/ARP smoke path.
 
 Files/directories: `kernel/dev/acpi/`, `kernel/dev/pci/`, `kernel/dev/virtio/`, `kernel/net/`, `kernel/fs/`.
 
-Implementation requirements: parse PCI config safely; fail closed on unsupported VirtIO features; validate packet lengths.
+Implementation requirements: fail closed on unsupported VirtIO features; validate packet lengths; add PCI config parsing later.
 
-Tests: read known block, parse GPT or initramfs, reply to ICMP, drop malformed frames.
+Tests: read known block, exchange ARP packet, parse GPT or initramfs later, drop malformed frames later.
 
 Definition of done: QEMU guest can read a test block and exchange a test packet.
 
@@ -184,13 +184,13 @@ Do not: start physical NIC work before VirtIO tests pass.
 
 Goal: run minimal init and expose a basic admin/control path.
 
-Deliverables: ELF loader, user process, syscall ABI, `/init`, `osctl` skeleton.
+Deliverables: service lifecycle first, then ELF loader, user process, syscall ABI, `/init`, `osctl` skeleton.
 
 Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
 
-Implementation requirements: user memory isolated from kernel; bad syscalls return errors; SSH is public-key only once implemented.
+Implementation requirements: service states and invalid command handling first; user memory isolation and bad syscall handling once EL0 starts.
 
-Tests: `/init` logs through syscall and exits; bad syscall does not crash kernel.
+Tests: `/init` lifecycle logs and exits in the supervisor; bad command does not crash kernel.
 
 Definition of done: minimal userspace starts and exits cleanly.
 

@@ -6,6 +6,10 @@ This wiki is the canonical detailed design and implementation guide for OSAI. Th
 
 OSAI is a design-stage server-only operating system for CPU-only AI app agents. It targets applications that embed local AI agents capable of understanding their own source code, accepting human instructions, generating patches, rebuilding, testing, syncing with Git, and improving the running application.
 
+## Current QEMU Bring-Up Status
+
+The main repository currently boots an AArch64 QEMU-on-macOS prototype with UEFI handoff, serial logging, controlled exception diagnostics, generic timer discovery, GIC discovery, PSCI SMP bring-up for four CPUs, VirtIO-MMIO block and network smoke tests, a minimal control-plane supervisor, AI Cell lifecycle metadata, shared model arena metadata, PMM, and early VMM translation checks.
+
 ## Target Benefits
 
 These are design targets until measured against tuned Linux/BSD baselines.
