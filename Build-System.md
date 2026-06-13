@@ -17,6 +17,8 @@ This page describes the build-system direction for OSAI.
 
 macOS is the first host for bring-up. QEMU on macOS is for correctness and boot architecture, not performance claims.
 
+The host bootstrap script should check QEMU, LLVM/Clang, LLD, Python, Git, image tools, and OVMF availability.
+
 ## Toolchain
 
 Early kernel code should be freestanding C99 plus minimal architecture assembly. C++ is allowed in userspace, runtime, and AI components, not early kernel core.
@@ -38,6 +40,16 @@ The repository should eventually provide:
 
 Disk image creation must be scripted. Build artifacts should live only under ignored output directories.
 
+Expected artifact paths:
+
+```text
+build/
+out/
+dist/
+```
+
+Generated `.img`, `.iso`, `.efi`, `.elf`, `.bin`, `.map`, and `.log` files must not be committed.
+
 ## CI Strategy
 
 CI should run formatting, host-side unit tests, image creation, and QEMU smoke boots when available.
@@ -45,3 +57,35 @@ CI should run formatting, host-side unit tests, image creation, and QEMU smoke b
 ## Directory Layout
 
 The target source layout is described in [[Implementation Plan|Implementation-Plan]]. Keep the main repo clean until implementation files are introduced.
+
+Minimum implementation tree:
+
+```text
+boot/uefi/
+kernel/arch/x86_64/
+kernel/core/
+kernel/mm/
+kernel/irq/
+kernel/dev/
+kernel/net/
+userspace/init/
+runtime/include/osai/
+ai/runtime/
+bench/
+tests/
+scripts/
+```
+
+## Acceptance Criteria
+
+- `make all` builds the active target.
+- `make image` creates a bootable image.
+- `make qemu` starts QEMU on macOS.
+- `make test` runs host-side checks.
+- Missing tools produce actionable errors.
+
+## Related Pages
+
+- [[QEMU on macOS|QEMU-on-macOS]]
+- [[Codex Work Packages|Codex-Work-Packages]]
+- [[Open Decisions|Open-Decisions]]

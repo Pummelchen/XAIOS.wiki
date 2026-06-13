@@ -35,6 +35,19 @@ Hot cores should avoid:
 - background kernel work;
 - post-warmup page faults.
 
+## Required Counters
+
+```text
+core_migrations
+involuntary_context_switches
+timer_ticks_on_hot_cores
+unexpected_ipis
+interrupts_on_hot_cores
+post_ready_page_faults
+```
+
+These counters are correctness signals first and performance signals second. A non-zero value on a hot path should fail tests unless the service manifest explicitly allows it.
+
 ## Platform Policies
 
 Intel Desktop:
@@ -47,6 +60,8 @@ Intel Xeon:
 
 - keep latency-sensitive AI Cells inside one NUMA node;
 - keep NIC and NVMe queues NUMA-local;
+- keep AMX/vector-heavy workers isolated from unrelated work where available;
+- route server NIC interrupts away from AI inference cores;
 - avoid cross-node memory unless configured.
 
 ARM/NVIDIA N1X-compatible:
@@ -60,3 +75,4 @@ ARM/NVIDIA N1X-compatible:
 
 - [[AI Cells|AI-Cells]]
 - [[Performance Targets|Performance-Targets]]
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]

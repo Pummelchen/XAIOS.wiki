@@ -68,6 +68,35 @@ NIC queue -> app-agent TCP/UDP path -> command parser -> CPU AI runtime -> sourc
 
 The hot path target is no migration, no involuntary context switching, no post-warmup page faults, and no unrelated interrupts.
 
+## Request Flow
+
+```text
+human/API request
+  -> low-latency TCP/UDP queue
+  -> AI Cell network worker
+  -> CPU-only AI runtime
+  -> source-code index
+  -> patch/build/test/Git workflow
+  -> response or hot reload/redeploy
+```
+
+## Kernel Responsibility Table
+
+| Responsibility | Purpose | Hot-path rule |
+|---|---|---|
+| Boot | Enter kernel from UEFI and preserve boot info | Boot-only |
+| CPU bring-up | Discover and start cores | No generic balancing on AI cores |
+| Memory ownership | Assign arenas and protect regions | No post-READY hot-path faults |
+| Virtual memory | Map kernel, user, MMIO, and model arenas | Hugepage/large-page aware |
+| Capabilities | Authorize cores, memory, devices, and Git/build access | Deny undeclared access |
+| IOMMU/SMMU | Protect DMA | Device ownership must be explicit |
+| Interrupt routing | Keep unrelated IRQs off hot cores | Hot-core IRQs are bugs unless declared |
+| Core leases | Pin workers to owned cores | No migration by default |
+| Faults | Diagnose and isolate failures | Faulting cell drains or stops |
+| Device setup | Configure serial, PCI, VirtIO, NVMe, NICs | Queue ownership is explicit |
+| Service supervision | Start, stop, and restart cells | Control-plane cores only |
+| SSH/admin | Manage system and services | Public-key auth only |
+
 ## What OSAI Does Not Do
 
 OSAI is not:
@@ -86,3 +115,4 @@ OSAI is not:
 - [[Project Purpose|Project-Purpose]]
 - [[Performance Targets|Performance-Targets]]
 - [[Implementation Plan|Implementation-Plan]]
+- [[Risk Register|Risk-Register]]

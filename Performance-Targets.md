@@ -41,6 +41,22 @@ Intel Desktop targets focus on P-core/E-core placement, low-latency NIC behavior
 
 Intel Xeon targets focus on NUMA locality, many memory channels, server NIC queues, multi-queue NVMe, many AI Cells, and memory-bandwidth admission control.
 
+## Platform Target Table
+
+| Platform | TCP/UDP latency design target | Effective CPU-only AI bandwidth design target | Sustained core design target | Primary caveat |
+|---|---:|---:|---:|---|
+| ARM/NVIDIA N1X-compatible | 15-35% lower | 8-18% higher | 5-12% higher | Firmware and LPDDR behavior may limit control |
+| Intel Desktop | 20-45% lower | 5-12% higher | 4-10% higher | Limited memory channels and SMT/P-core/E-core policy matter |
+| Intel Xeon | 10-30% lower | 3-10% higher | 2-8% higher | Tuned NUMA Linux may already be strong |
+
+QEMU on macOS is excluded from performance claims.
+
 ## Claim Boundary
 
 OSAI should only claim measured improvements for CPU-only embedded app agents under documented conditions. Broad claims that OSAI beats Linux/BSD in general are not valid.
+
+## Related Pages
+
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]
+- [[Risk Register|Risk-Register]]

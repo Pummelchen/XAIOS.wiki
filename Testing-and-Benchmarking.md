@@ -43,6 +43,9 @@ Required benchmark categories:
 - core migration count;
 - context switch count;
 - page fault count;
+- interrupt count on hot cores;
+- timer tick count on hot cores;
+- unexpected IPI count;
 - p50/p95/p99/p999 network latency.
 
 ## Platform Gates
@@ -55,7 +58,7 @@ ARM/NVIDIA gates focus on AArch64 boot, GIC, SMMU, LPDDR/unified memory behavior
 
 ## JSON Result Format
 
-Benchmark tools should emit JSON:
+Benchmark tools should emit JSON that follows [[Benchmark Result Format|Benchmark-Result-Format]]. Minimal example:
 
 ```json
 {
@@ -83,6 +86,7 @@ Benchmark tools should emit JSON:
 ## Related Pages
 
 - [[Performance Targets|Performance-Targets]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]
 - [[Intel Desktop Port|Intel-Desktop-Port]]
 - [[Intel Xeon Port|Intel-Xeon-Port]]
 - [[ARM NVIDIA Port|ARM-NVIDIA-Port]]

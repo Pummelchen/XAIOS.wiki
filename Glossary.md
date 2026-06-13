@@ -12,6 +12,8 @@ AI Cell: A fixed-resource execution unit that owns cores, memory arenas, NIC que
 
 CPU-only AI: AI inference and agent work that does not require CUDA, Metal, GPU, or vendor accelerator runtimes.
 
+Embedded app agent: An application-local AI agent with scoped access to source code, build/test commands, Git worktrees, and deployment hooks.
+
 Hot path: The latency-sensitive path from request arrival through agent inference and response.
 
 Control plane: Slow management work such as SSH, service startup, logging, updates, Git orchestration, and supervision.
@@ -39,3 +41,19 @@ NIC queue: Hardware or virtual network RX/TX queue.
 IOMMU: I/O memory management unit for DMA protection on many x86 systems.
 
 SMMU: ARM system memory management unit for DMA protection.
+
+AMX: Intel matrix extension family that may accelerate some CPU-only AI kernels when available, always behind feature detection and fallback.
+
+P-core: Intel performance core, preferred for hot inference and low-latency network work on Intel Desktop.
+
+E-core: Intel efficiency core, preferred for housekeeping, logging, source indexing, Git, and build/test work where available.
+
+Design target: A performance goal that must not be treated as measured proof until benchmarked against a tuned Linux/BSD baseline.
+
+Tuned Linux/BSD baseline: A serious comparison configuration using CPU affinity, isolated cores, hugepages, IRQ affinity, NUMA policy, performance governor, and kernel-bypass networking where relevant.
+
+## Related Pages
+
+- [[Performance Targets|Performance-Targets]]
+- [[Architecture]]
+- [[AI Cells|AI-Cells]]

@@ -22,6 +22,7 @@ Networking should support:
 
 - per-core RX/TX queue ownership;
 - flow-to-core pinning;
+- RSS or equivalent flow steering where hardware supports it;
 - stable packet processing on the owning core;
 - NIC queues assigned to AI Cells where hardware and safety allow.
 
@@ -43,8 +44,27 @@ The initial policy is copy-small and zero-copy-large:
 
 Track p50, p95, p99, and p999 latency. Also track packet drops, queue depth, core handoffs, interrupts, and cross-core processing.
 
+## Implementation Requirements
+
+- Each hot flow must have an owner core.
+- Queue depth must be observable per RX/TX queue.
+- Active flows use polling; idle flows fall back to interrupts.
+- Small command packets may be copied when cheaper than ownership transfer.
+- Large payloads require explicit zero-copy buffer ownership.
+- Generic kernel socket buffers are not on the hot path for performance-critical embedded app agent traffic.
+
+## Benchmark Requirements
+
+Compare against:
+
+- tuned Linux/BSD kernel TCP and UDP paths;
+- kernel-bypass baselines such as DPDK, AF_XDP, or netmap where relevant;
+- idle and loaded inference scenarios;
+- build/test interference scenarios.
+
 ## Related Pages
 
 - [[Driver Model|Driver-Model]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 - [[Performance Targets|Performance-Targets]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]

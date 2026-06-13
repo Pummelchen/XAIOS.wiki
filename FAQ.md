@@ -48,6 +48,10 @@ Early kernel code should be freestanding C99 plus minimal architecture assembly.
 
 Yes. OSAI should support static C/C++ services early.
 
+## Can apps use C/C++?
+
+Yes. This is the same policy as above: C and C++ are expected for early userspace, runtime, and application services.
+
 ## Will Swift be supported later?
 
 Possibly, but Swift is not an early kernel or bring-up requirement.
@@ -55,3 +59,10 @@ Possibly, but Swift is not an early kernel or bring-up requirement.
 ## How will Git/code-changing agents be kept safe?
 
 Through explicit permissions, scoped workspaces, build/test sandboxes, diff review, signed updates, audit logs, and rollback.
+
+## Related Pages
+
+- [[Project Purpose|Project-Purpose]]
+- [[Security Model|Security-Model]]
+- [[Open Decisions|Open-Decisions]]
+- [[Risk Register|Risk-Register]]

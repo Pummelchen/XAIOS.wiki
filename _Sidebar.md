@@ -26,9 +26,10 @@ This page defines the GitHub Wiki navigation sidebar.
 
 ## Implementation
 
+- [[Build System|Build-System]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[Codex Work Packages|Codex-Work-Packages]]
-- [[Roadmap]]
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]
 
 ## Platforms
 
@@ -37,16 +38,12 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Intel Xeon Port|Intel-Xeon-Port]]
 - [[ARM NVIDIA Port|ARM-NVIDIA-Port]]
 
-## Performance
-
-- [[Performance Targets|Performance-Targets]]
-- [[Testing and Benchmarking|Testing-and-Benchmarking]]
-
-## Operations
-
-- [[Security Model|Security-Model]]
-- [[Filesystem and Storage|Filesystem-and-Storage]]
-
 ## Reference
 
+- [[Performance Targets|Performance-Targets]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]
+- [[Roadmap]]
+- [[Open Decisions|Open-Decisions]]
+- [[Risk Register|Risk-Register]]
 - [[Glossary]]
+- [[FAQ]]

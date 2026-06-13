@@ -2,30 +2,35 @@
 
 ## Purpose
 
-This page converts the original repository implementation plan into a wiki roadmap for building OSAI from design stage to developer preview.
+This page is the implementation roadmap for building OSAI from an empty source tree to a developer-preview CPU-only AI operating system.
 
 ## Contents
 
-- [Rules](#rules)
+- [Global Rules](#global-rules)
 - [Original Plan Coverage](#original-plan-coverage)
-- [Phase 0: Repo and Build Foundation](#phase-0-repo-and-build-foundation)
+- [Phase 0: Repository and Build Foundation](#phase-0-repository-and-build-foundation)
 - [Phase 1: QEMU Boot](#phase-1-qemu-boot)
 - [Phase 2: Kernel Core](#phase-2-kernel-core)
 - [Phase 3: Memory Management](#phase-3-memory-management)
-- [Phase 4: Interrupts and Timers](#phase-4-interrupts-and-timers)
-- [Phase 5: VirtIO Storage and Network](#phase-5-virtio-storage-and-network)
-- [Phase 6: AI Cell Runtime](#phase-6-ai-cell-runtime)
-- [Phase 7: Low-Latency Networking](#phase-7-low-latency-networking)
-- [Phase 8: CPU AI Runtime](#phase-8-cpu-ai-runtime)
-- [Phase 9: Intel Desktop](#phase-9-intel-desktop)
-- [Phase 10: Intel Xeon](#phase-10-intel-xeon)
-- [Phase 11: ARM/NVIDIA](#phase-11-armnvidia)
-- [Phase 12: Release Hardening](#phase-12-release-hardening)
+- [Phase 4: Exceptions, Interrupts, and Timers](#phase-4-exceptions-interrupts-and-timers)
+- [Phase 5: SMP and Per-Core State](#phase-5-smp-and-per-core-state)
+- [Phase 6: VirtIO Block and Network](#phase-6-virtio-block-and-network)
+- [Phase 7: Minimal Userspace and Control Plane](#phase-7-minimal-userspace-and-control-plane)
+- [Phase 8: AI Cell Runtime](#phase-8-ai-cell-runtime)
+- [Phase 9: Memory Arenas and Shared Weights](#phase-9-memory-arenas-and-shared-weights)
+- [Phase 10: Low-Latency TCP and UDP](#phase-10-low-latency-tcp-and-udp)
+- [Phase 11: CPU AI Runtime](#phase-11-cpu-ai-runtime)
+- [Phase 12: App-Agent Source, Git, and Build Workflow](#phase-12-app-agent-source-git-and-build-workflow)
+- [Phase 13: Intel Desktop Port](#phase-13-intel-desktop-port)
+- [Phase 14: Intel Xeon Port](#phase-14-intel-xeon-port)
+- [Phase 15: ARM/NVIDIA Port](#phase-15-armnvidia-port)
+- [Phase 16: Security and Release Hardening](#phase-16-security-and-release-hardening)
 
-## Rules
+## Global Rules
 
 - One deliverable per commit or pull request.
 - Kernel code is freestanding C99 plus minimal architecture assembly.
+- C++ is allowed in userspace, runtime, and AI components, not early kernel core.
 - No libc assumptions inside the kernel.
 - No heap allocation before kernel heap initialization.
 - No dynamic allocation in scheduler, networking, AI Cell, or memory hot paths after service warmup.
@@ -34,10 +39,9 @@ This page converts the original repository implementation plan into a wiki roadm
 - No post-READY page faults on hot AI cores by default.
 - Every architecture feature needs a generic fallback.
 - Every hot-path structure documents cache-line ownership.
+- Performance claims remain design targets until benchmarked against a tuned Linux/BSD baseline.
 
 ## Original Plan Coverage
-
-The original repository implementation plan was migrated into the wiki with this coverage:
 
 | Original section | New wiki location |
 |---|---|
@@ -45,167 +49,321 @@ The original repository implementation plan was migrated into the wiki with this
 | Performance Targets | [[Performance Targets|Performance-Targets]], [[Testing and Benchmarking|Testing-and-Benchmarking]] |
 | Hardware Rollout Order | [[QEMU on macOS|QEMU-on-macOS]], [[Intel Desktop Port|Intel-Desktop-Port]], [[Intel Xeon Port|Intel-Xeon-Port]], [[ARM NVIDIA Port|ARM-NVIDIA-Port]] |
 | Core Architecture | [[Architecture]], [[AI Cells|AI-Cells]] |
-| Repository Structure Codex Must Create | [[Build System|Build-System]], this page |
-| Codex Rules | this page, [[Codex Work Packages|Codex-Work-Packages]] |
-| Phase 0: Build and Host Bootstrap | Phase 0 below, [[Build System|Build-System]] |
-| Phase 1: UEFI Loader and First QEMU Boot | Phase 1 below, [[QEMU on macOS|QEMU-on-macOS]] |
-| Phase 2: Kernel Entry, Logging, Panic, and PMM | Phase 2 below |
-| Phase 3: Virtual Memory, Kernel Heap, and Hugepage Metadata | Phase 3 below, [[Memory System|Memory-System]] |
-| Phase 4: Exceptions, Interrupts, and Timers | Phase 4 below |
-| Phase 5: SMP and Per-Core State | Phase 6 below, [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]] |
-| Phase 6: User Mode, ELF Loader, and Minimal Syscalls | Phase 5 below |
-| Phase 7: Device Discovery, PCI, VirtIO, and Storage | Phase 5 below, [[Driver Model|Driver-Model]], [[Filesystem and Storage|Filesystem-and-Storage]] |
-| Phase 8: Control-Plane Networking and SSH | Phase 5 and Phase 7 below, [[Networking]], [[Security Model|Security-Model]] |
-| Phase 9: Service Manager and AI Cell Manifests | Phase 6 below, [[AI Cells|AI-Cells]] |
-| Phase 10: AI Memory Architecture | Phase 8 below, [[Memory System|Memory-System]], [[CPU AI Runtime|CPU-AI-Runtime]] |
-| Phase 11: CPU AI Runtime MVP | Phase 8 below, [[CPU AI Runtime|CPU-AI-Runtime]] |
-| Phase 12: Low-Latency netq Networking | Phase 7 below, [[Networking]] |
-| Phase 13: Source-Code Agent Runtime | [[App Agents|App-Agents]], [[Security Model|Security-Model]] |
-| Phase 14: Intel Desktop Port | Phase 9 below, [[Intel Desktop Port|Intel-Desktop-Port]] |
-| Phase 15: Intel Xeon Port | Phase 10 below, [[Intel Xeon Port|Intel-Xeon-Port]] |
-| Phase 16: ARM/NVIDIA N1X-Class Port | Phase 11 below, [[ARM NVIDIA Port|ARM-NVIDIA-Port]] |
-| Phase 17: Persistent Storage and System Image | [[Filesystem and Storage|Filesystem-and-Storage]], Phase 12 below |
-| Phase 18: Security and Agent Safety | [[Security Model|Security-Model]] |
-| Phase 19: Benchmarks | [[Testing and Benchmarking|Testing-and-Benchmarking]], [[Performance Targets|Performance-Targets]] |
-| 100% Completion Criteria | Phase 12 below, [[Roadmap]] |
+| Repository Structure | [[Build System|Build-System]], Phase 0 |
+| Codex Rules | [[Codex Work Packages|Codex-Work-Packages]], Global Rules |
 | First Ten Codex Tasks | [[Codex Work Packages|Codex-Work-Packages]] |
-| Implementation Biases | this page, [[Build System|Build-System]], [[Security Model|Security-Model]] |
-| Final Rule | this page and [[Codex Work Packages|Codex-Work-Packages]] |
+| Benchmarks | [[Testing and Benchmarking|Testing-and-Benchmarking]], [[Benchmark Result Format|Benchmark-Result-Format]] |
 
-## Phase 0: Repo and Build Foundation
+## Phase 0: Repository and Build Foundation
 
-Create the source tree, Makefile or build system, image scripts, QEMU scripts, test scripts, format scripts, and host bootstrap checks.
+Goal: create a clean source tree and reproducible macOS-hosted build skeleton.
 
-Acceptance:
+Deliverables: `Makefile`, `scripts/`, target source directories, ignored build output directories, host bootstrap checks.
 
-- `make all` succeeds;
-- `make image` succeeds;
-- `make test` succeeds;
-- `make qemu` starts QEMU even before a real kernel exists.
+Files/directories: `Makefile`, `scripts/macos-bootstrap.sh`, `scripts/build-image.sh`, `scripts/run-qemu-x86_64.sh`, `scripts/test.sh`, `boot/`, `kernel/`, `userspace/`, `runtime/`, `ai/`, `bench/`, `tests/`.
+
+Implementation requirements: keep generated files under `build/`, `out/`, or `dist/`; fail with actionable messages when QEMU, LLVM, LLD, Python, Git, image tools, or OVMF are missing.
+
+Tests: `make all`, `make image`, `make test`.
+
+Definition of done: all commands run and no generated artifacts are tracked.
+
+Risks: host dependency drift on macOS.
+
+Do not: add kernel logic before the build and QEMU scripts are repeatable.
 
 ## Phase 1: QEMU Boot
 
-Build a UEFI PE/COFF loader, load `kernel.elf`, gather the memory map and ACPI RSDP, exit boot services, and jump to `kernel_entry`.
+Goal: boot a UEFI loader in QEMU on macOS and reach `kernel.elf`.
 
-Acceptance:
+Deliverables: UEFI loader skeleton, disk image generation, serial boot log, kernel handoff structure.
 
-- serial log shows loader start;
-- `kernel.elf` is loaded;
-- kernel entry is reached;
-- missing kernel produces a useful boot error.
+Files/directories: `boot/uefi/`, `boot/uefi/boot_info.h`, `kernel/core/kmain.c`, `scripts/build-image.sh`, `scripts/run-qemu-x86_64.sh`.
+
+Implementation requirements: use UEFI Boot Services only before `ExitBootServices`; validate ELF64; gather memory map and ACPI RSDP; print deterministic serial logs.
+
+Tests: QEMU serial boot, missing kernel error path, invalid ELF error path.
+
+Definition of done: boot log shows loader start and kernel entry.
+
+Risks: hardcoded QEMU memory assumptions.
+
+Do not: use GRUB, BIOS boot, or hidden host-specific paths.
 
 ## Phase 2: Kernel Core
 
-Implement kernel entry, early logging, panic, assertions, and physical memory manager.
+Goal: establish kernel entry, logging, panic, assertions, and status/types.
 
-Acceptance:
+Deliverables: freestanding kernel entry, serial logger, panic path, assertion helper.
 
-- kernel entry log appears;
-- memory totals print;
-- page allocate/free test passes;
-- panic path prints file, line, and message.
+Files/directories: `kernel/core/`, `kernel/include/osai/`.
+
+Implementation requirements: no libc; no heap; no red zone; panic includes file, line, and message.
+
+Tests: boot log, panic smoke test, assertion smoke test.
+
+Definition of done: controlled panic prints useful diagnostics.
+
+Risks: accidental host libc dependency.
+
+Do not: introduce userspace abstractions into kernel core.
 
 ## Phase 3: Memory Management
 
-Implement page tables, virtual memory, kernel heap, arena allocator, and hugepage metadata.
+Goal: implement PMM, VMM, kernel heap, hugepage metadata, and arena foundations.
 
-Acceptance:
+Deliverables: page allocator, page tables, mapping API, control-plane heap, model arena metadata.
 
-- map/unmap tests pass;
-- heap tests pass;
-- read-only mapping faults safely;
-- hugepage support is logged.
+Files/directories: `kernel/mm/`, `kernel/arch/x86_64/pmap.c`, `kernel/include/osai/`.
 
-## Phase 4: Interrupts and Timers
+Implementation requirements: reserve kernel, boot info, ACPI, MMIO, framebuffer, and loader regions; map kernel text RX, rodata RO, data RW; support 4 KiB pages first and hugepage metadata later.
 
-Install GDT/IDT, exception handlers, APIC/x2APIC detection, page-fault diagnostics, and monotonic time.
+Tests: allocate/free page test, map/unmap test, read-only mapping fault test.
 
-Acceptance:
+Definition of done: memory totals print and reserved regions are never allocated.
 
-- invalid opcode, page fault, and breakpoint tests report correctly;
-- monotonic time increases;
-- no tick scheduler is introduced for future hot cores.
+Risks: corrupting boot memory map ownership.
 
-## Phase 5: VirtIO Storage and Network
+Do not: enable AI hot paths before post-READY fault counting exists.
 
-Implement ACPI table walking, PCI discovery, VirtIO feature negotiation, VirtIO block reads, GPT parsing, VirtIO net RX/TX, Ethernet, ARP, IPv4, ICMP, UDP, and a minimal TCP control path.
+## Phase 4: Exceptions, Interrupts, and Timers
 
-Acceptance:
+Goal: handle CPU exceptions, local APIC/x2APIC, and monotonic time.
 
-- VirtIO block and net are discovered;
-- `/init` or equivalent payload loads from disk image;
-- ICMP echo replies work in QEMU;
-- block and network errors fail safely.
+Deliverables: GDT, IDT, trap handlers, page-fault diagnostics, monotonic clock.
 
-## Phase 6: AI Cell Runtime
+Files/directories: `kernel/arch/x86_64/`, `kernel/irq/`.
 
-Implement service manifests, core leases, pinned workers, cell lifecycle, resource accounting, and telemetry counters.
+Implementation requirements: print fault address and error code; fatal unknown exceptions panic; avoid a periodic scheduler tick design.
 
-Acceptance:
+Tests: invalid opcode, breakpoint, page fault, monotonic time.
 
-- AI Cell starts and stops;
-- worker core does not migrate;
-- post-warmup page faults are counted;
-- invalid resource requests are rejected.
+Definition of done: controlled faults are diagnosed and the kernel remains debuggable.
 
-## Phase 7: Low-Latency Networking
+Risks: timer design leaking into future hot AI cores.
 
-Build the per-core TCP/UDP path, queue ownership, flow-to-core pinning, adaptive polling, interrupt fallback, and copy-small/zero-copy-large policy.
+Do not: add a generic tick scheduler.
 
-Acceptance:
+## Phase 5: SMP and Per-Core State
 
-- p50/p95/p99/p999 latency is measured;
-- packet processing stays on the owning core;
-- hot inference cores are not disturbed by unrelated traffic.
+Goal: bring up multiple CPUs and prepare no-migration core leases.
 
-## Phase 8: CPU AI Runtime
+Deliverables: CPU registry, per-core data, APIC ID logging, core lease API.
 
-Add model loader, shared read-only weights, private KV/cache arenas, tokenizer/runtime boundaries, scalar kernels, and architecture-specific CPU paths behind feature detection.
+Files/directories: `kernel/arch/x86_64/smp.c`, `kernel/core/cpu.c`, `kernel/core/per_cpu.c`, `kernel/sched/core_lease.c`.
 
-Acceptance:
+Implementation requirements: CPU 0 is housekeeping; non-boot CPUs start idle reserved; leased cores run only assigned loops.
 
-- one model mapping can be shared by multiple AI Cells;
-- KV/cache state is private;
-- scalar fallback works;
-- hot model arenas are prefaulted.
+Tests: QEMU four-CPU boot, APIC ID log, fixed loop on CPU 1.
 
-## Phase 9: Intel Desktop
+Definition of done: leased test loop never migrates.
 
-Port to modern Intel Desktop CPUs with P-core/E-core placement, NVMe, PCIe NIC support, thermal telemetry, and tuned baseline comparisons.
+Risks: accidental load balancing.
 
-Acceptance:
+Do not: introduce global scheduling for hot workers.
 
-- hot workers stay on P-cores;
-- background services stay on E-cores where available;
-- performance counters compare against tuned Linux/BSD.
+## Phase 6: VirtIO Block and Network
 
-## Phase 10: Intel Xeon
+Goal: support QEMU storage and basic packet exchange.
 
-Add NUMA policy, server NICs, multi-queue NVMe, IOMMU, MSI-X routing, memory-bandwidth admission control, and many-cell scheduling.
+Deliverables: ACPI/PCI discovery, VirtIO feature negotiation, VirtIO block reads, VirtIO net RX/TX, Ethernet/ARP/IPv4/ICMP.
 
-Acceptance:
+Files/directories: `kernel/dev/acpi/`, `kernel/dev/pci/`, `kernel/dev/virtio/`, `kernel/net/`, `kernel/fs/`.
 
-- AI Cells remain NUMA-local by default;
-- NIC/NVMe queues are NUMA-local where possible;
-- many agents run under measured resource contracts.
+Implementation requirements: parse PCI config safely; fail closed on unsupported VirtIO features; validate packet lengths.
 
-## Phase 11: ARM/NVIDIA
+Tests: read known block, parse GPT or initramfs, reply to ICMP, drop malformed frames.
 
-Port to ARM/NVIDIA N1X-compatible systems with AArch64 boot, GIC, SMMU, UEFI/SBSA where available, and cluster-aware core policy.
+Definition of done: QEMU guest can read a test block and exchange a test packet.
 
-Acceptance:
+Risks: driver scope explosion.
 
-- system boots on target hardware or emulator;
-- hot workers remain in intended clusters;
-- memory and latency counters are platform-specific.
+Do not: start physical NIC work before VirtIO tests pass.
 
-## Phase 12: Release Hardening
+## Phase 7: Minimal Userspace and Control Plane
 
-Add signed updates, rollback, installer notes, CI smoke boots, benchmark reports, example app-agent service, and developer-preview documentation.
+Goal: run minimal init and expose a basic admin/control path.
 
-Acceptance:
+Deliverables: ELF loader, user process, syscall ABI, `/init`, `osctl` skeleton.
 
-- external developer can boot OSAI;
-- run a sample CPU-only app agent;
-- measure latency, bandwidth, jitter, migration, context switches, and page faults;
-- compare against a documented tuned baseline.
+Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
+
+Implementation requirements: user memory isolated from kernel; bad syscalls return errors; SSH is public-key only once implemented.
+
+Tests: `/init` logs through syscall and exits; bad syscall does not crash kernel.
+
+Definition of done: minimal userspace starts and exits cleanly.
+
+Risks: growing POSIX scope too early.
+
+Do not: port broad libc before kernel/user ABI is stable.
+
+## Phase 8: AI Cell Runtime
+
+Goal: implement AI Cell manifests, resource validation, lifecycle, telemetry, and service supervision.
+
+Deliverables: manifest parser, core lease integration, cell state machine, counters.
+
+Files/directories: `kernel/cap/`, `kernel/sched/`, `userspace/services/`, `runtime/include/osai/cell.h`.
+
+Implementation requirements: invalid resource requests fail; conflicts fail; lifecycle transitions are logged.
+
+Tests: valid cell starts/stops; invalid manifest rejected; migration counter remains zero.
+
+Definition of done: AI Cell create/destroy works in QEMU.
+
+Risks: granting undeclared resources.
+
+Do not: allow migration by default.
+
+## Phase 9: Memory Arenas and Shared Weights
+
+Goal: implement model arena, KV/cache arena, source index arena, and shared read-only weights.
+
+Deliverables: arena APIs, read-only shared mapping, private KV/cache mapping, prefault support.
+
+Files/directories: `kernel/mm/arena.c`, `kernel/mm/model_map.c`, `runtime/include/osai/mem.h`, `ai/runtime/`.
+
+Implementation requirements: model weights are read-only; KV/cache is private; no swap; post-READY faults counted.
+
+Tests: two cells share one model mapping; write to shared weights faults safely.
+
+Definition of done: shared model arena MVP passes QEMU test.
+
+Risks: hidden duplicate model copies.
+
+Do not: silently allocate private weight copies.
+
+## Phase 10: Low-Latency TCP and UDP
+
+Goal: build latency-first TCP/UDP paths for embedded app agent command traffic.
+
+Deliverables: per-core queue ownership, flow steering, UDP MVP, TCP design skeleton, latency counters.
+
+Files/directories: `kernel/net/`, `runtime/include/osai/net.h`, `bench/tcp_latency/`, `bench/udp_latency/`.
+
+Implementation requirements: owner core per flow; polling active, interrupt fallback idle; copy-small/zero-copy-large policy.
+
+Tests: UDP echo latency, TCP connect/request smoke, queue ownership telemetry.
+
+Definition of done: p50/p95/p99/p999 counters are emitted.
+
+Risks: small gains versus kernel-bypass Linux.
+
+Do not: claim performance without tuned Linux/BSD baseline.
+
+## Phase 11: CPU AI Runtime
+
+Goal: add CPU-only model runtime skeleton and dispatch boundary.
+
+Deliverables: model loader, tokenizer boundary, scalar kernels, CPU feature dispatch, benchmark harness.
+
+Files/directories: `ai/runtime/`, `ai/tokenizer/`, `ai/kernels/scalar/`, `ai/kernels/x86_64/`, `ai/kernels/aarch64/`.
+
+Implementation requirements: no CUDA/Metal/GPU dependency; scalar fallback always works; feature paths are detected.
+
+Tests: load small test model artifact or fixture, run deterministic decode stub, verify shared weights/private KV.
+
+Definition of done: CPU-only runtime skeleton runs under an AI Cell.
+
+Risks: model-format scope creep.
+
+Do not: depend on a vendor accelerator.
+
+## Phase 12: App-Agent Source, Git, and Build Workflow
+
+Goal: support source indexing, patch generation boundary, build/test sandbox, Git worktree, and rollback.
+
+Deliverables: source index service skeleton, Git worktree agent skeleton, build/test cell integration, audit log.
+
+Files/directories: `ai/source_index/`, `ai/git_agent/`, `userspace/services/`, `tests/integration/`.
+
+Implementation requirements: review-before-apply default; tests before commit/push; push permission separate; rollback on failed deploy.
+
+Tests: patch fixture applies in worktree, build/test command runs, failed test blocks commit.
+
+Definition of done: app-agent workflow can propose and reject/apply a safe fixture patch.
+
+Risks: unsafe code modification.
+
+Do not: give agents unrestricted repo or network access.
+
+## Phase 13: Intel Desktop Port
+
+Goal: validate the first real performance target on Intel Desktop.
+
+Deliverables: P-core/E-core policy, SMT policy, NVMe/NIC support, benchmark gates.
+
+Files/directories: `kernel/arch/x86_64/`, `kernel/dev/nvme/`, `kernel/dev/net/`, `bench/`.
+
+Implementation requirements: hot AI workers on P-cores; background work on E-cores where available; no post-READY faults.
+
+Tests: migration, page fault, TCP/UDP latency, bandwidth, sustained core benchmark.
+
+Definition of done: JSON benchmark artifacts compare against tuned Linux/BSD.
+
+Risks: limited memory channels hide bandwidth gains.
+
+Do not: generalize desktop results to Xeon or ARM/NVIDIA.
+
+## Phase 14: Intel Xeon Port
+
+Goal: support serious multi-agent NUMA server deployment.
+
+Deliverables: NUMA memory policy, server NIC queues, multi-queue NVMe, IOMMU, many AI Cells, admission control.
+
+Files/directories: `kernel/arch/x86_64/numa.c`, `kernel/dev/`, `kernel/mm/numa.c`, `bench/`.
+
+Implementation requirements: keep latency-sensitive cell in one NUMA node unless configured; queue locality visible.
+
+Tests: multi-cell benchmark, NUMA locality checks, queue locality checks.
+
+Definition of done: many AI Cells run predictably under measured resource contracts.
+
+Risks: tuned Linux NUMA baseline may already be strong.
+
+Do not: allow accidental cross-node memory.
+
+## Phase 15: ARM/NVIDIA Port
+
+Goal: port OSAI to ARM/NVIDIA N1X-compatible AArch64 systems.
+
+Deliverables: AArch64 boot, page tables, exceptions, GIC, SMMU, cluster policy, platform telemetry.
+
+Files/directories: `kernel/arch/aarch64/`, `kernel/dev/gic/`, `kernel/dev/smmu/`, `scripts/run-qemu-aarch64.sh`.
+
+Implementation requirements: generic AArch64 before NVIDIA-specific optimization; no CUDA/GPU dependency.
+
+Tests: boot, interrupt routing, SMMU protection, cluster placement, memory benchmark.
+
+Definition of done: AI Cell lifecycle runs on target or emulator with platform counters.
+
+Risks: firmware opacity and missing vendor documentation.
+
+Do not: block generic AArch64 work on board-specific features.
+
+## Phase 16: Security and Release Hardening
+
+Goal: prepare a developer preview with safe defaults.
+
+Deliverables: signed update path, rollback, public-key SSH, secret scanning, audit logs, CI smoke boots, release notes.
+
+Files/directories: `userspace/sshd/`, `userspace/osctl/`, `scripts/`, `.github/workflows/`, `tests/`.
+
+Implementation requirements: no password login by default; capability revocation; no secrets in logs or benchmarks.
+
+Tests: security policy tests, rollback test, CI QEMU boot, benchmark JSON validation.
+
+Definition of done: external developer can boot OSAI, run sample CPU-only embedded app agent workflow, and compare basic counters.
+
+Risks: release before safety model is enforceable.
+
+Do not: publish production-ready claims.
+
+## Related Pages
+
+- [[Codex Work Packages|Codex-Work-Packages]]
+- [[Build System|Build-System]]
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]
+- [[Open Decisions|Open-Decisions]]
+- [[Risk Register|Risk-Register]]

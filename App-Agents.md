@@ -49,6 +49,9 @@ Git operations should be explicit and auditable:
 
 - inspect status before writing;
 - avoid secrets;
+- isolate changes in a branch or worktree;
+- require tests before commit or push;
+- support review-before-apply by default;
 - stage only intended files;
 - generate focused commits;
 - preserve boot logs or benchmark evidence when relevant;
@@ -69,3 +72,18 @@ Agents need narrow permissions:
 - explicit deployment permission.
 
 See [[Security Model|Security-Model]].
+
+## Operational Safeguards
+
+- Branch/worktree isolation is required before generated patches are applied.
+- Human approval modes should be supported for patch apply, commit, push, and deploy.
+- Push-to-remote is a separate permission from commit.
+- Failed deploys must roll back to the previous known-good state.
+- Agent actions must emit an audit log with request, files changed, commands run, test results, commit, and deployment outcome.
+- Secrets must be blocked from patches, logs, benchmark output, and outbound network traffic.
+
+## Related Pages
+
+- [[Security Model|Security-Model]]
+- [[Filesystem and Storage|Filesystem-and-Storage]]
+- [[Codex Work Packages|Codex-Work-Packages]]

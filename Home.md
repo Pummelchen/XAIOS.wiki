@@ -35,6 +35,9 @@ OSAI cannot exceed physical silicon limits. The expected gains come from reducin
 - [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 - [[Performance Targets|Performance-Targets]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]
+- [[Open Decisions|Open-Decisions]]
+- [[Risk Register|Risk-Register]]
 - [[Roadmap]]
 - [[Glossary]]
 - [[FAQ]]
@@ -58,3 +61,14 @@ OSAI cannot exceed physical silicon limits. The expected gains come from reducin
 - [[Intel Desktop Port|Intel-Desktop-Port]]
 - [[Intel Xeon Port|Intel-Xeon-Port]]
 - [[ARM/NVIDIA Port|ARM-NVIDIA-Port]]
+
+## Reference Pages
+
+- [[Performance Targets|Performance-Targets]]
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]
+- [[Open Decisions|Open-Decisions]]
+- [[Risk Register|Risk-Register]]
+- [[Roadmap]]
+- [[Glossary]]
+- [[FAQ]]

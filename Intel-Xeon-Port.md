@@ -41,3 +41,18 @@ Measure p99/p999 latency under concurrent AI, Git, and build/test load. Track me
 ## Success Criteria
 
 Multiple AI Cells run predictably with no hot-path migration, no post-warmup hot-path page faults, and documented latency/memory results against tuned baselines.
+
+Concrete acceptance gates:
+
+- AI Cell is confined to one NUMA node unless explicitly configured otherwise;
+- model weights are NUMA-local or intentionally replicated;
+- NIC queue and NVMe queue locality are reported;
+- multi-cell admission control rejects unsafe oversubscription;
+- AMX/vector worker policy is documented where hardware supports it;
+- benchmark artifacts compare against tuned Linux/BSD.
+
+## Related Pages
+
+- [[Memory System|Memory-System]]
+- [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]

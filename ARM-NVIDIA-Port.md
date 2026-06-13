@@ -29,6 +29,8 @@ Target assumptions:
 - LPDDR or unified memory behavior;
 - mixed core or cluster topology.
 
+Generic AArch64 work should include exception levels, page tables, timers, GIC, cache maintenance, atomics, and ABI boundaries. NVIDIA-specific work should be isolated to platform discovery, firmware quirks, board-level device setup, and any documented memory-controller behavior.
+
 ## Boot and Interrupts
 
 The first ARM path should prefer UEFI plus ACPI/SBSA where possible. GIC support and timer support are required before meaningful service work.
@@ -49,3 +51,24 @@ Default policy:
 ## Success Criteria
 
 OSAI boots, runs AI Cell lifecycle tests, keeps hot workers on intended cores, and reports platform-specific memory and latency counters.
+
+Additional criteria:
+
+- no CUDA, GPU, NPU, or accelerator runtime is required;
+- GIC interrupt routing avoids hot AI cores;
+- SMMU protects DMA into AI Cell memory;
+- LPDDR/unified-memory bandwidth is measured;
+- cluster/core policy is visible in telemetry.
+
+## Firmware Dependency Risks
+
+- Vendor firmware may hide memory-controller and power controls.
+- UEFI/SBSA support may be incomplete.
+- Device documentation may lag hardware availability.
+- Fallback plan is to keep generic AArch64 boot and QEMU-style driver work independent from board-specific optimization.
+
+## Related Pages
+
+- [[Driver Model|Driver-Model]]
+- [[Risk Register|Risk-Register]]
+- [[Open Decisions|Open-Decisions]]

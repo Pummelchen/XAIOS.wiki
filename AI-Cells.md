@@ -65,6 +65,68 @@ DECLARED
 
 After READY, the hot path should avoid scheduler migration, unexpected context switching, and page faults.
 
+## Manifest Example
+
+```toml
+[service]
+name = "smart-app-agent"
+binary = "/apps/smart-app-agent/bin/agent"
+
+[cores]
+network = "2"
+inference = "3-6"
+source_index = "7"
+build_test = "8-11"
+migration = "forbidden"
+
+[memory]
+model_arena = "shared"
+kv_cache_arena = "private"
+prefault = true
+swap = false
+post_ready_page_faults = "fail_cell"
+
+[network]
+ports = [8080]
+rx_queues = "owned"
+tx_queues = "owned"
+
+[git]
+repository = "/srv/apps/example"
+worktree = "/srv/worktrees/example-agent"
+allow_commit = true
+allow_push = false
+require_tests = true
+```
+
+## Hot-Path Invariants
+
+```text
+core_migrations = 0
+involuntary_context_switches = 0
+post_ready_page_faults = 0
+timer_ticks_on_hot_cores = 0
+interrupts_on_hot_cores = 0 unless declared
+```
+
+## Fault Behavior
+
+Fault handling depends on policy:
+
+- hot-path page fault after READY: record counter, drain the cell, and fail the request unless explicitly allowed;
+- invalid memory access: stop the cell and preserve crash telemetry;
+- build/test failure: keep the patch in the worktree, mark it failed, do not deploy;
+- Git conflict: stop before commit/push and require human or policy resolution;
+- model arena fault: stop dependent cells or remap only through the control plane.
+
+## Patch, Rebuild, and Redeploy
+
+An AI Cell may run source-index, patch, build, test, and deploy workers, but those workers should use declared cores and separate memory arenas. A successful patch flow creates a rollback point before hot reload or redeploy.
+
+## Stop and Restart
+
+Stopping a cell drains network queues, stops hot workers, releases core leases, preserves logs and telemetry, and optionally keeps the Git worktree. Restarting requires resource validation again; no previous lease is assumed valid.
+
 ## Telemetry
 
 Minimum counters:

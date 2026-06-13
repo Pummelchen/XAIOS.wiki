@@ -42,9 +42,26 @@ human request
 
 OSAI exists to make this loop low-latency, observable, and predictable.
 
+## Primary User Story
+
+A developer or operator asks an application-specific agent to make a focused change. The agent reads the relevant source files, proposes a patch, runs the declared build and test commands in isolation, shows the diff and logs, and either waits for approval or applies the change under policy. If deployment fails, the agent rolls back to the last known-good state.
+
+## Why This Needs an OS
+
+A userspace daemon can index code and run tools, but it cannot reliably provide exclusive core ownership, IRQ routing, page-fault policy, NIC queue ownership, NUMA locality, or system-wide memory-bandwidth admission control. OSAI treats those as operating-system resources because CPU-only AI performance depends on removing interference across scheduling, memory, networking, and build/test load.
+
+## Non-Goals
+
+- General-purpose desktop computing.
+- Linux distribution or BSD fork compatibility.
+- CUDA, Metal, GPU, NPU, or accelerator dependency.
+- Broad Kubernetes/cloud-native orchestration in the first implementation.
+- Benchmark claims before tuned Linux/BSD baseline comparison.
+
 ## Related Pages
 
 - [[Architecture]]
 - [[App Agents|App-Agents]]
 - [[AI Cells|AI-Cells]]
+- [[Open Decisions|Open-Decisions]]
 - [[Security Model|Security-Model]]

@@ -44,14 +44,36 @@ The QEMU milestone includes:
 - VirtIO block;
 - VirtIO net;
 - minimal shell or control plane;
-- first AI Cell lifecycle shape.
+- first AI Cell lifecycle shape;
+- shared model arena MVP.
 
 ## Success Criteria
 
 The system boots in QEMU, prints deterministic serial logs, reaches kernel entry, loads a minimal init, discovers VirtIO block/network, and exposes a basic control path.
+
+Exact acceptance gates:
+
+- boot log appears on serial stdio;
+- UEFI loader hands off to `kernel.elf`;
+- PMM prints usable, reserved, and total memory;
+- VMM maps kernel text read/execute, rodata read-only, and data read/write;
+- controlled page fault is reported with address and error code;
+- SMP starts all configured QEMU CPUs and records per-core state;
+- minimal init logs through a syscall and exits cleanly;
+- VirtIO block reads a known test block;
+- VirtIO net exchanges a test packet;
+- AI Cell can be created and destroyed in simulation;
+- shared model arena MVP maps one read-only object into two simulated cells.
+
+## Risks
+
+- macOS host tools differ by architecture and installation path.
+- QEMU success does not prove real hardware performance.
+- UEFI memory-map assumptions must be tested, not hardcoded.
 
 ## Related Pages
 
 - [[Build System|Build-System]]
 - [[Driver Model|Driver-Model]]
 - [[Implementation Plan|Implementation-Plan]]
+- [[Risk Register|Risk-Register]]

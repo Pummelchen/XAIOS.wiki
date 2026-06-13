@@ -8,6 +8,13 @@ This page gives a concise project roadmap.
 
 OSAI is in design and planning. The first engineering milestone is a bootable QEMU on macOS prototype.
 
+Target order:
+
+1. QEMU on macOS for correctness and bootstrapping.
+2. Intel Desktop as the first real performance target.
+3. Intel Xeon for serious multi-agent server deployment.
+4. ARM/NVIDIA N1X-compatible AArch64 SoCs last.
+
 ## Phases
 
 | Phase | Focus | Deliverables |

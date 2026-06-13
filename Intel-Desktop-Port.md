@@ -35,4 +35,21 @@ Measure TCP/UDP latency, effective CPU-AI memory bandwidth, sustained usable CPU
 
 ## Success Criteria
 
-OSAI beats or clearly explains failure against a tuned Linux/BSD baseline for the target CPU-only embedded app-agent workload. Claims remain design targets until measured.
+OSAI must measure against a tuned Linux/BSD baseline for the target CPU-only embedded app-agent workload. Claims remain design targets until measured.
+
+Concrete acceptance gates:
+
+- `core_migrations = 0` on hot AI threads;
+- `post_ready_page_faults = 0` on hot AI paths;
+- P-core/E-core placement matches the service manifest;
+- SMT policy is documented and measured;
+- TCP/UDP latency is compared with tuned kernel TCP/UDP;
+- effective CPU-only AI bandwidth is measured separately from raw DRAM bandwidth;
+- sustained core performance is measured under build/test interference;
+- NVMe and PCIe NIC behavior are included in logs.
+
+## Related Pages
+
+- [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]]
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]
+- [[Benchmark Result Format|Benchmark-Result-Format]]

@@ -2,170 +2,313 @@
 
 ## Purpose
 
-This page defines operational work packages for Codex sessions building OSAI.
+This page defines directly actionable Codex work packages for building OSAI one focused commit at a time.
 
 ## How to Use Codex on OSAI
 
-Use one package per commit or pull request. Never skip tests. Keep boot logs when a task touches boot, kernel, drivers, networking, or platform code. Update documentation when code changes alter architecture, commands, APIs, or benchmark methodology.
-
-Each package must end with a review of logical correctness, API usage, data flow, project integration, docs impact, and build/test results.
-
-## Package 001: Build Skeleton
-
-Goal: Create the initial source tree and host build commands.
-
-Allowed files: `Makefile`, `scripts/`, `boot/`, `kernel/`, `userspace/`, `tests/`, `docs/README.md`.
-
-Implementation steps: create directory skeleton, add host bootstrap script, add placeholder build/image/qemu/test targets.
-
-Commands to run: `make all`, `make image`, `make test`.
-
-Definition of done: commands run and artifacts stay under ignored build output directories.
-
-Tests: host script validates QEMU, LLVM, LLD, Python, Git, image tools, and OVMF availability.
-
-Expected commit message: `Add OSAI build skeleton`
-
-## Package 002: UEFI Hello Loader
-
-Goal: Build a UEFI loader that prints deterministic startup output.
-
-Allowed files: `boot/uefi/`, `scripts/build-image.sh`, `scripts/run-qemu-x86_64.sh`.
-
-Implementation steps: compile PE/COFF EFI app, build FAT EFI image, launch QEMU serial stdio.
-
-Commands to run: `make image`, `make qemu`.
-
-Definition of done: serial output includes `OSAI loader starting`.
-
-Tests: missing firmware or image reports a useful error.
-
-Expected commit message: `Add UEFI hello loader`
-
-## Package 003: Loader and Kernel Handoff
-
-Goal: Load `kernel.elf` and jump to kernel entry with boot info.
-
-Allowed files: `boot/uefi/`, `kernel/core/`, `kernel/include/osai/`, `scripts/`.
-
-Implementation steps: validate ELF64, gather memory map, gather ACPI RSDP, exit boot services, pass versioned boot info.
-
-Commands to run: `make image`, `make qemu`.
-
-Definition of done: kernel entry logs through serial.
-
-Tests: missing or invalid kernel reports a useful boot error.
-
-Expected commit message: `Add kernel handoff from UEFI loader`
-
-## Package 004: Physical Memory Manager
-
-Goal: Initialize early physical page allocation.
-
-Allowed files: `kernel/mm/`, `kernel/core/`, `kernel/include/osai/`, `tests/`.
-
-Implementation steps: parse UEFI memory map, reserve kernel/boot/ACPI/MMIO/framebuffer regions, implement allocate/free page.
-
-Commands to run: `make test`, `make qemu`.
-
-Definition of done: memory totals print and 1024 allocate/free test passes.
-
-Tests: reserved regions are never allocated.
-
-Expected commit message: `Add early physical memory manager`
-
-## Package 005: Exceptions and Diagnostics
-
-Goal: Add exception handling and panic diagnostics.
-
-Allowed files: `kernel/arch/x86_64/`, `kernel/core/`, `kernel/irq/`, `tests/`.
-
-Implementation steps: install GDT/IDT, handle CPU exceptions, print page-fault address/error code.
-
-Commands to run: `make test`, `make qemu`.
-
-Definition of done: invalid opcode, breakpoint, and page fault tests report correctly.
-
-Tests: fatal unknown exception panics cleanly.
-
-Expected commit message: `Add x86_64 exception diagnostics`
-
-## Package 006: SMP Registry and Core Lease
-
-Goal: Bring up multiple CPUs and prepare no-migration core leasing.
-
-Allowed files: `kernel/arch/x86_64/smp.c`, `kernel/core/`, `kernel/sched/`, `tests/`.
-
-Implementation steps: register CPUs, log APIC IDs, implement core lease create/release.
-
-Commands to run: `make qemu`.
-
-Definition of done: QEMU with four CPUs brings all cores online and CPU 1 can be leased to a fixed loop.
-
-Tests: leased loop never migrates.
-
-Expected commit message: `Add SMP registry and core leases`
-
-## Package 007: Minimal User Init
-
-Goal: Run `/init` in user mode from an initramfs or boot image.
-
-Allowed files: `kernel/user/`, `userspace/init/`, `runtime/`, `scripts/`.
-
-Implementation steps: load ELF, enter user mode, add minimal syscalls for log, exit, time, map, unmap, and cell info.
-
-Commands to run: `make image`, `make qemu`.
-
-Definition of done: `/init` logs and exits cleanly.
-
-Tests: bad syscall returns an error without crashing the kernel.
-
-Expected commit message: `Add minimal user init`
-
-## Package 008: VirtIO Networking Smoke Test
-
-Goal: Implement enough VirtIO net to reply to ICMP in QEMU.
-
-Allowed files: `kernel/dev/virtio/`, `kernel/net/`, `scripts/`, `tests/qemu/`.
-
-Implementation steps: implement RX/TX queues, Ethernet, ARP, IPv4 checksum, ICMP echo reply.
-
-Commands to run: `make qemu`, `ping` host-forwarded target where configured.
-
-Definition of done: QEMU guest replies to ICMP and logs packet counters.
-
-Tests: malformed frames are dropped safely.
-
-Expected commit message: `Add VirtIO net ICMP smoke test`
-
-## Package 009: AI Cell Manifest MVP
-
-Goal: Add the first AI Cell manifest parser and lifecycle state machine.
-
-Allowed files: `kernel/cap/`, `kernel/sched/`, `userspace/osctl/`, `runtime/include/osai/`, `tests/`.
-
-Implementation steps: parse manifest, validate resources, create cell, lease cores, report telemetry.
-
-Commands to run: `make test`, `make qemu`.
-
-Definition of done: valid manifest starts and invalid manifest is rejected.
-
-Tests: resource conflicts fail safely.
-
-Expected commit message: `Add AI Cell manifest MVP`
-
-## Package 010: Shared Model Arena MVP
-
-Goal: Map one read-only model arena into multiple AI Cells.
-
-Allowed files: `kernel/mm/`, `ai/runtime/`, `runtime/`, `tests/`.
-
-Implementation steps: create model identity, map read-only shared weights, allocate private KV/cache arenas, prefault hot pages.
-
-Commands to run: `make test`, `make qemu`.
-
-Definition of done: two cells share weights while KV/cache remains private.
-
-Tests: write to shared weights fails safely.
-
-Expected commit message: `Add shared model arena MVP`
+- Complete one work package per commit or pull request.
+- Read the related wiki pages before editing code.
+- Run the commands listed in the package.
+- Preserve boot logs for boot, kernel, driver, and networking work.
+- Update docs when architecture, commands, APIs, or benchmark methodology change.
+- Do not skip tests; if a test cannot run, record why.
+- End each package with a review of logical correctness, API usage, data flow, integration, docs impact, and build/test results.
+
+## Standard Package Fields
+
+Every package includes ID, title, goal, allowed files, implementation requirements, commands to run, tests, expected output or boot log, definition of done, expected commit message, and forbidden shortcuts.
+
+## WP-000: Repository Hygiene
+
+- Goal: keep the main repository ready for source implementation.
+- Allowed files: `.gitignore`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`.
+- Implementation requirements: no generated artifacts, no secrets, README links point to existing wiki pages.
+- Commands to run: `git status`, `rg -n "github_pat_|ghp_|BEGIN .*PRIVATE KEY" .`.
+- Tests: README link sanity.
+- Expected output or boot log: clean status except intended docs.
+- Definition of done: repo is clean and implementation-ready.
+- Expected commit message: `Maintain repository hygiene`
+- Forbidden shortcuts: reintroducing long wiki content into README.
+
+## WP-001: macOS Host Bootstrap
+
+- Goal: verify host tools for QEMU on macOS.
+- Allowed files: `scripts/macos-bootstrap.sh`, `Makefile`.
+- Implementation requirements: check QEMU, LLVM/Clang, LLD, Python, Git, image tools, OVMF.
+- Commands to run: `scripts/macos-bootstrap.sh`, `make test`.
+- Tests: missing-tool simulation where practical.
+- Expected output or boot log: actionable tool status report.
+- Definition of done: bootstrap exits non-zero with clear messages when tools are missing.
+- Expected commit message: `Add macOS host bootstrap checks`
+- Forbidden shortcuts: hardcoded local absolute tool paths.
+
+## WP-002: QEMU Run Scripts
+
+- Goal: add reproducible QEMU commands.
+- Allowed files: `scripts/run-qemu-x86_64.sh`, `scripts/run-qemu-aarch64.sh`, `Makefile`.
+- Implementation requirements: serial stdio, Q35 x86-64 target, documented memory/SMP defaults.
+- Commands to run: `make qemu`.
+- Tests: QEMU starts and reports missing image clearly.
+- Expected output or boot log: QEMU invocation printed or executed.
+- Definition of done: run scripts are deterministic.
+- Expected commit message: `Add QEMU run scripts`
+- Forbidden shortcuts: relying on GUI-only QEMU output.
+
+## WP-003: UEFI Loader Skeleton
+
+- Goal: build a minimal UEFI loader.
+- Allowed files: `boot/uefi/`, `scripts/build-image.sh`, `Makefile`.
+- Implementation requirements: PE/COFF output, serial/console log, no kernel assumptions.
+- Commands to run: `make image`, `make qemu`.
+- Tests: loader prints `OSAI loader starting`.
+- Expected output or boot log: deterministic loader startup line.
+- Definition of done: QEMU reaches loader.
+- Expected commit message: `Add UEFI loader skeleton`
+- Forbidden shortcuts: GRUB or BIOS boot.
+
+## WP-004: ELF64 Kernel Loading
+
+- Goal: load and validate `kernel.elf`.
+- Allowed files: `boot/uefi/`, `kernel/core/`, `kernel/include/osai/`.
+- Implementation requirements: validate ELF64 headers, load segments, gather boot info.
+- Commands to run: `make image`, `make qemu`.
+- Tests: missing and invalid kernel paths.
+- Expected output or boot log: loader reports kernel load and handoff.
+- Definition of done: kernel entry is reached.
+- Expected commit message: `Load ELF64 kernel from UEFI`
+- Forbidden shortcuts: hardcoded kernel physical addresses.
+
+## WP-005: Kernel Entry and Serial Logging
+
+- Goal: implement freestanding kernel entry and early logging.
+- Allowed files: `kernel/core/`, `kernel/include/osai/`.
+- Implementation requirements: no libc, no heap, serial log, panic path.
+- Commands to run: `make qemu`, `make test`.
+- Tests: panic smoke test.
+- Expected output or boot log: `OSAI kernel starting`.
+- Definition of done: kernel logs and panics cleanly.
+- Expected commit message: `Add kernel entry and serial logging`
+- Forbidden shortcuts: using host runtime functions.
+
+## WP-006: Physical Memory Manager
+
+- Goal: allocate and free physical pages safely.
+- Allowed files: `kernel/mm/`, `kernel/core/`, `tests/`.
+- Implementation requirements: parse UEFI map, reserve kernel/boot/ACPI/MMIO/framebuffer.
+- Commands to run: `make test`, `make qemu`.
+- Tests: 1024 allocate/free pages, reserved-region exclusion.
+- Expected output or boot log: memory totals and PMM test pass.
+- Definition of done: allocator never returns reserved pages.
+- Expected commit message: `Add physical memory manager`
+- Forbidden shortcuts: treating all RAM as free.
+
+## WP-007: Virtual Memory Manager
+
+- Goal: build kernel page-table management.
+- Allowed files: `kernel/mm/`, `kernel/arch/x86_64/`.
+- Implementation requirements: RX text, RO rodata, RW data, uncached MMIO, NX where supported.
+- Commands to run: `make test`, `make qemu`.
+- Tests: map/unmap, read-only fault, NX smoke where available.
+- Expected output or boot log: VMM test pass.
+- Definition of done: kernel address space permissions are enforced.
+- Expected commit message: `Add virtual memory manager`
+- Forbidden shortcuts: identity-map everything permanently.
+
+## WP-008: Exceptions and Panic Path
+
+- Goal: diagnose CPU exceptions.
+- Allowed files: `kernel/arch/x86_64/`, `kernel/irq/`, `kernel/core/`.
+- Implementation requirements: GDT, IDT, trap handlers, page-fault address/error code.
+- Commands to run: `make qemu`.
+- Tests: invalid opcode, breakpoint, page fault.
+- Expected output or boot log: controlled fault diagnostics.
+- Definition of done: fatal exception panics cleanly.
+- Expected commit message: `Add exception diagnostics`
+- Forbidden shortcuts: swallowing faults.
+
+## WP-009: Timers
+
+- Goal: provide monotonic time without a hot-core tick scheduler.
+- Allowed files: `kernel/arch/x86_64/tsc.c`, `kernel/irq/`, `kernel/include/osai/`.
+- Implementation requirements: detect timer source, monotonic abstraction, no periodic hot-core scheduler tick.
+- Commands to run: `make test`, `make qemu`.
+- Tests: time increases and remains monotonic.
+- Expected output or boot log: timer source and monotonic samples.
+- Definition of done: time API works in QEMU.
+- Expected commit message: `Add monotonic timer support`
+- Forbidden shortcuts: global periodic scheduler tick.
+
+## WP-010: SMP and Per-Core State
+
+- Goal: bring up multiple CPUs and per-core registry.
+- Allowed files: `kernel/arch/x86_64/smp.c`, `kernel/core/`, `kernel/sched/`.
+- Implementation requirements: APIC ID logging, CPU roles, idle reserved non-boot CPUs.
+- Commands to run: `make qemu`.
+- Tests: QEMU four-CPU boot.
+- Expected output or boot log: all CPUs online with IDs.
+- Definition of done: per-core state is addressable.
+- Expected commit message: `Add SMP and per-core state`
+- Forbidden shortcuts: generic load balancing.
+
+## WP-011: Minimal Service Supervisor
+
+- Goal: run minimal userspace init and service lifecycle skeleton.
+- Allowed files: `kernel/user/`, `userspace/init/`, `userspace/services/`, `runtime/`.
+- Implementation requirements: ELF user loader, log/exit syscalls, service states.
+- Commands to run: `make image`, `make qemu`.
+- Tests: `/init` logs and exits; bad syscall returns error.
+- Expected output or boot log: init lifecycle log.
+- Definition of done: control-plane process can start and stop.
+- Expected commit message: `Add minimal service supervisor`
+- Forbidden shortcuts: broad POSIX scope.
+
+## WP-012: VirtIO Block
+
+- Goal: read blocks from QEMU disk image.
+- Allowed files: `kernel/dev/virtio/`, `kernel/dev/pci/`, `kernel/fs/`.
+- Implementation requirements: feature negotiation, queue setup, safe read path.
+- Commands to run: `make image`, `make qemu`.
+- Tests: read known block and handle read error.
+- Expected output or boot log: virtio-blk device and test block log.
+- Definition of done: block read path works in QEMU.
+- Expected commit message: `Add VirtIO block read path`
+- Forbidden shortcuts: assuming disk geometry.
+
+## WP-013: VirtIO Net
+
+- Goal: exchange a test packet in QEMU.
+- Allowed files: `kernel/dev/virtio/virtio_net.c`, `kernel/net/`.
+- Implementation requirements: RX/TX queues, Ethernet, ARP, IPv4, ICMP or UDP smoke.
+- Commands to run: `make qemu`.
+- Tests: ICMP echo or UDP echo, malformed frame drop.
+- Expected output or boot log: packet counters and echo success.
+- Definition of done: QEMU guest exchanges packets.
+- Expected commit message: `Add VirtIO net smoke path`
+- Forbidden shortcuts: unchecked packet lengths.
+
+## WP-014: AI Cell Metadata Model
+
+- Goal: define AI Cell identity, manifest, and lifecycle states.
+- Allowed files: `runtime/include/osai/cell.h`, `kernel/sched/`, `userspace/osctl/`.
+- Implementation requirements: states, resource fields, validation errors.
+- Commands to run: `make test`.
+- Tests: parse valid/invalid manifests.
+- Expected output or boot log: lifecycle state transitions.
+- Definition of done: metadata model rejects incomplete cells.
+- Expected commit message: `Add AI Cell metadata model`
+- Forbidden shortcuts: implicit default privileges.
+
+## WP-015: Core Lease API
+
+- Goal: assign fixed cores to AI Cells.
+- Allowed files: `kernel/sched/core_lease.c`, `kernel/core/`, `runtime/include/osai/`.
+- Implementation requirements: create/release lease, conflict detection, no migration.
+- Commands to run: `make qemu`.
+- Tests: lease CPU 1 to fixed loop; conflict fails.
+- Expected output or boot log: lease table and zero migration counter.
+- Definition of done: leased loop never migrates.
+- Expected commit message: `Add core lease API`
+- Forbidden shortcuts: scheduler fallback migration.
+
+## WP-016: Memory Arena API
+
+- Goal: create explicit memory arenas.
+- Allowed files: `kernel/mm/arena.c`, `runtime/include/osai/mem.h`, `tests/`.
+- Implementation requirements: model, KV/cache, source index, build output, log arenas.
+- Commands to run: `make test`.
+- Tests: allocate, map, unmap, permission checks.
+- Expected output or boot log: arena table.
+- Definition of done: arenas enforce ownership.
+- Expected commit message: `Add memory arena API`
+- Forbidden shortcuts: untracked heap allocations on hot paths.
+
+## WP-017: Shared Model-Weight Mapping MVP
+
+- Goal: map one read-only model object into multiple AI Cells.
+- Allowed files: `kernel/mm/model_map.c`, `ai/runtime/`, `tests/`.
+- Implementation requirements: shared read-only weights, private KV/cache, prefault.
+- Commands to run: `make test`, `make qemu`.
+- Tests: two cells share weights; write fault fails safely.
+- Expected output or boot log: shared mapping identity and private KV arenas.
+- Definition of done: no duplicate physical weight copy.
+- Expected commit message: `Add shared model-weight mapping MVP`
+- Forbidden shortcuts: silently copying weights per cell.
+
+## WP-018: Low-Latency UDP MVP
+
+- Goal: build first latency-first UDP command path.
+- Allowed files: `kernel/net/udp.c`, `kernel/net/`, `bench/udp_latency/`.
+- Implementation requirements: owner core, queue counters, p50/p95/p99/p999 output.
+- Commands to run: `make qemu`, UDP echo benchmark.
+- Tests: UDP echo under idle and inference-stub load.
+- Expected output or boot log: UDP latency JSON.
+- Definition of done: benchmark artifact follows [[Benchmark Result Format|Benchmark-Result-Format]].
+- Expected commit message: `Add low-latency UDP MVP`
+- Forbidden shortcuts: performance claims without baseline.
+
+## WP-019: Low-Latency TCP Design Skeleton
+
+- Goal: define minimal TCP control path and future hot path.
+- Allowed files: `kernel/net/tcp_min.c`, `kernel/net/`, `runtime/include/osai/net.h`.
+- Implementation requirements: connection state skeleton, owner core metadata, no generic socket buffer hot path.
+- Commands to run: `make test`.
+- Tests: state transitions and reset/error paths.
+- Expected output or boot log: TCP state machine tests.
+- Definition of done: skeleton is ready for QEMU control-plane smoke.
+- Expected commit message: `Add low-latency TCP skeleton`
+- Forbidden shortcuts: full TCP rewrite before requirements are tested.
+
+## WP-020: CPU AI Runtime Skeleton
+
+- Goal: add CPU-only runtime boundary.
+- Allowed files: `ai/runtime/`, `ai/tokenizer/`, `ai/kernels/`, `runtime/include/osai/`.
+- Implementation requirements: scalar fallback, feature dispatch stubs, shared model/private KV hooks.
+- Commands to run: `make test`.
+- Tests: deterministic decode stub.
+- Expected output or boot log: runtime stub output.
+- Definition of done: no CUDA/Metal/GPU dependency.
+- Expected commit message: `Add CPU-only AI runtime skeleton`
+- Forbidden shortcuts: vendor accelerator dependency.
+
+## WP-021: Source Index Service Skeleton
+
+- Goal: index source files for embedded app agents.
+- Allowed files: `ai/source_index/`, `userspace/services/`, `tests/`.
+- Implementation requirements: file list, symbol placeholder, dependency metadata, memory arena accounting.
+- Commands to run: `make test`.
+- Tests: fixture repo indexing.
+- Expected output or boot log: source index summary.
+- Definition of done: index service runs outside inference cores.
+- Expected commit message: `Add source index service skeleton`
+- Forbidden shortcuts: indexing secrets or ignored files by default.
+
+## WP-022: Git Worktree Agent Skeleton
+
+- Goal: isolate generated patches in Git worktrees.
+- Allowed files: `ai/git_agent/`, `userspace/services/`, `tests/integration/`.
+- Implementation requirements: worktree creation, status check, apply patch, run tests, block failed commit.
+- Commands to run: `make test`.
+- Tests: fixture patch success and failed-test rejection.
+- Expected output or boot log: worktree audit log.
+- Definition of done: no direct mutation of main worktree.
+- Expected commit message: `Add Git worktree agent skeleton`
+- Forbidden shortcuts: pushing without explicit permission.
+
+## WP-023: Benchmark Harness
+
+- Goal: add benchmark runner and JSON validation.
+- Allowed files: `bench/`, `scripts/`, `tests/`.
+- Implementation requirements: emit [[Benchmark Result Format|Benchmark-Result-Format]], include baseline metadata, counters, and workload.
+- Commands to run: `make test`, benchmark JSON validator.
+- Tests: sample result validates and missing fields fail.
+- Expected output or boot log: valid benchmark JSON fixture.
+- Definition of done: no benchmark claim can be made without artifact.
+- Expected commit message: `Add benchmark harness skeleton`
+- Forbidden shortcuts: human-only benchmark notes.
+
+## Related Pages
+
+- [[Implementation Plan|Implementation-Plan]]
+- [[Build System|Build-System]]
+- [[Testing and Benchmarking|Testing-and-Benchmarking]]
+- [[Risk Register|Risk-Register]]
