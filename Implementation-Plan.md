@@ -7,7 +7,6 @@ This page is the implementation roadmap for building OSAI from an empty source t
 ## Contents
 
 - [Global Rules](#global-rules)
-- [Original Plan Coverage](#original-plan-coverage)
 - [Phase 0: Repository and Build Foundation](#phase-0-repository-and-build-foundation)
 - [Phase 1: QEMU Boot](#phase-1-qemu-boot)
 - [Phase 2: Kernel Core](#phase-2-kernel-core)
@@ -40,19 +39,6 @@ This page is the implementation roadmap for building OSAI from an empty source t
 - Every architecture feature needs a generic fallback.
 - Every hot-path structure documents cache-line ownership.
 - Performance claims remain design targets until benchmarked against a tuned Linux/BSD baseline.
-
-## Original Plan Coverage
-
-| Original section | New wiki location |
-|---|---|
-| Product Objective | [[Project Purpose|Project-Purpose]], [[Architecture]] |
-| Performance Targets | [[Performance Targets|Performance-Targets]], [[Testing and Benchmarking|Testing-and-Benchmarking]] |
-| Hardware Rollout Order | [[QEMU on macOS|QEMU-on-macOS]], [[Intel Desktop Port|Intel-Desktop-Port]], [[Intel Xeon Port|Intel-Xeon-Port]], [[ARM NVIDIA Port|ARM-NVIDIA-Port]] |
-| Core Architecture | [[Architecture]], [[AI Cells|AI-Cells]] |
-| Repository Structure | [[Build System|Build-System]], Phase 0 |
-| Codex Rules | [[Codex Work Packages|Codex-Work-Packages]], Global Rules |
-| First Ten Codex Tasks | [[Codex Work Packages|Codex-Work-Packages]] |
-| Benchmarks | [[Testing and Benchmarking|Testing-and-Benchmarking]], [[Benchmark Result Format|Benchmark-Result-Format]] |
 
 ## Phase 0: Repository and Build Foundation
 
