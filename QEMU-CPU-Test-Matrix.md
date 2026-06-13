@@ -13,6 +13,7 @@ QEMU CPU testing is for boot, feature-detection, exception, memory-management, u
 - [ARM64 CPU Matrix](#arm64-cpu-matrix)
 - [x86_64 Desktop CPU Matrix](#x86_64-desktop-cpu-matrix)
 - [x86_64 Server CPU Matrix](#x86_64-server-cpu-matrix)
+- [x86_64 AMD CPU Matrix](#x86_64-amd-cpu-matrix)
 - [Unsupported Requested Models](#unsupported-requested-models)
 - [Recommended Gate Tiers](#recommended-gate-tiers)
 - [Command Examples](#command-examples)
@@ -71,11 +72,12 @@ Initial ARM64 QEMU gate targets:
 
 ## x86_64 Desktop CPU Matrix
 
+OSAI should not spend QEMU gate coverage on Intel desktop models older than Skylake. The local QEMU build exposes older models such as Broadwell, Haswell, IvyBridge, and SandyBridge, but they are intentionally excluded from the recommended matrix.
+
 | CPU model | Supported by local QEMU | OSAI role | Notes |
 |---|---:|---|---|
 | `Skylake-Client` | yes | Conservative Intel Desktop compatibility | Good first client-class x86_64 profile. |
 | `AlderLake` | no | Intended Intel Desktop hardware profile | Use an OSAI compatibility profile until QEMU gains native support. |
-| `SapphireRapids` | yes | Feature-rich Intel profile | Server-class CPU, but useful for broad Intel feature detection. |
 | `max` | yes | Broad x86_64 feature exposure target | QEMU exposes all features supported by the current accelerator. |
 
 Recommended QEMU desktop profile mapping:
@@ -89,13 +91,36 @@ The `intel-desktop-alderlake-compat` profile is not a real Alder Lake emulation 
 
 ## x86_64 Server CPU Matrix
 
+OSAI server-class QEMU testing should focus on Intel server CPUs from Skylake onward.
+
 | CPU model | Supported by local QEMU | OSAI role | Notes |
 |---|---:|---|---|
 | `Skylake-Server` | yes | Conservative Xeon baseline | Good first server-class boot and feature-detection target. |
-| `Icelake-Server` | yes | Modern Xeon baseline | Useful for newer server feature paths. |
+| `Cascadelake-Server` | yes | Post-Skylake Xeon target | Useful for ARCH_CAPABILITIES and no-TSX variants. |
+| `Cooperlake` | yes | Xeon compatibility target | Useful for XSAVES and server feature coverage. |
+| `Icelake-Server` | yes | Modern Xeon baseline | Useful for newer server feature paths and 5-level paging planning. |
 | `SapphireRapids` | yes | Current high-end Xeon target | Important for AMX/vector-policy planning. |
 | `GraniteRapids` | yes | Future Xeon target | Useful for forward compatibility. |
+| `DiamondRapids` | yes | Future Xeon target | Useful for very new Intel server feature detection. |
+| `SierraForest` | yes | Xeon E-core server target | Useful for dense-core server policy planning. |
+| `ClearwaterForest` | yes | Newer Xeon E-core server target | Useful for forward dense-core compatibility. |
+| `Denverton` | yes | Intel Atom server-edge target | Lower-power server/edge profile newer than Skylake. |
+| `Snowridge` | yes | Intel Atom server-edge target | Server/edge networking profile newer than Skylake. |
 | `max` | yes | Broad x86_64 feature exposure target | Useful for feature-detection stress testing. |
+
+## x86_64 AMD CPU Matrix
+
+OSAI should also track AMD EPYC models from the same general era as Intel Skylake and newer. These are QEMU correctness profiles only, not AMD hardware performance targets yet.
+
+| CPU model | Supported by local QEMU | OSAI role | Notes |
+|---|---:|---|---|
+| `EPYC` | yes | First-generation AMD EPYC baseline | Useful for Zen-era server compatibility. |
+| `EPYC-Rome` | yes | AMD EPYC Rome target | Useful for Zen 2 server compatibility. |
+| `EPYC-Milan` | yes | AMD EPYC Milan target | Useful for Zen 3 server compatibility. |
+| `EPYC-Genoa` | yes | AMD EPYC Genoa target | Useful for Zen 4 server compatibility. |
+| `EPYC-Turin` | yes | AMD EPYC Turin target | Useful for newer AMD server compatibility. |
+
+The local QEMU build does not expose named Ryzen desktop CPU models. If AMD desktop support becomes a target, use `max` for QEMU compatibility checks and validate real behavior on physical AMD hardware later.
 
 ## Unsupported Requested Models
 
@@ -103,6 +128,11 @@ The `intel-desktop-alderlake-compat` profile is not a real Alder Lake emulation 
 |---|---|---|
 | `neoverse-v2` | Not listed by local QEMU 11.0.1 | `neoverse-n2`, `neoverse-v1`, or `max` |
 | `AlderLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, `Skylake-Client` for conservative client baseline |
+| `RaptorLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
+| `RocketLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
+| `TigerLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
+| `MeteorLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
+| `ArrowLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
 
 Unsupported QEMU models should not block OSAI planning. They should become named OSAI platform profiles with explicit substitute QEMU models and later physical-hardware validation requirements.
 
@@ -112,7 +142,8 @@ Unsupported QEMU models should not block OSAI planning. They should become named
 |---|---|---|
 | Fast local smoke | Run frequently during QEMU development | `host` with HVF, optionally `max` with HVF |
 | ARM64 compatibility | Validate AArch64 boot and kernel assumptions | `cortex-a53`, `cortex-a72`, `neoverse-n1`, `neoverse-n2`, `neoverse-v1`, `max` with TCG |
-| x86_64 compatibility | Prepare non-performance x86_64 boot path work | `Skylake-Client`, `Skylake-Server`, `Icelake-Server`, `SapphireRapids`, `GraniteRapids`, `max` |
+| Intel x86_64 compatibility | Prepare non-performance Intel x86_64 boot path work | `Skylake-Client`, `Skylake-Server`, `Cascadelake-Server`, `Icelake-Server`, `SapphireRapids`, `GraniteRapids`, `DiamondRapids`, `SierraForest`, `ClearwaterForest`, `max` |
+| AMD x86_64 compatibility | Prepare non-performance AMD x86_64 boot path work | `EPYC`, `EPYC-Rome`, `EPYC-Milan`, `EPYC-Genoa`, `EPYC-Turin` |
 | Release gate | Run before declaring a QEMU readiness milestone | ARM64 compatibility plus x86_64 command/build checks |
 
 ## Command Examples
@@ -135,9 +166,19 @@ x86_64 command-shape examples:
 ```sh
 OSAI_QEMU_X86_CPU=Skylake-Client ./scripts/run-qemu-x86_64.sh --dry-run
 OSAI_QEMU_X86_CPU=Skylake-Server ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=Cascadelake-Server ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=Cooperlake ./scripts/run-qemu-x86_64.sh --dry-run
 OSAI_QEMU_X86_CPU=Icelake-Server ./scripts/run-qemu-x86_64.sh --dry-run
 OSAI_QEMU_X86_CPU=SapphireRapids ./scripts/run-qemu-x86_64.sh --dry-run
 OSAI_QEMU_X86_CPU=GraniteRapids ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=DiamondRapids ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=SierraForest ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=ClearwaterForest ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=EPYC ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=EPYC-Rome ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=EPYC-Milan ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=EPYC-Genoa ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=EPYC-Turin ./scripts/run-qemu-x86_64.sh --dry-run
 OSAI_QEMU_X86_CPU=max ./scripts/run-qemu-x86_64.sh --dry-run
 ```
 
