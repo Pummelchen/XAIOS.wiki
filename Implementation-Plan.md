@@ -172,7 +172,7 @@ Files/directories: `kernel/dev/acpi/`, `kernel/dev/pci/`, `kernel/dev/virtio/`, 
 
 Implementation requirements: fail closed on unsupported VirtIO features; validate packet lengths; add PCI config parsing later.
 
-Tests: read known block, exchange ARP packet, parse GPT or initramfs later, drop malformed frames later.
+Tests: read known block, exchange ARP packet, mount the versioned read-only filesystem from VirtIO block, parse the config manifest, drop malformed frames.
 
 Definition of done: QEMU guest can read a test block and exchange a test packet.
 
@@ -184,7 +184,7 @@ Do not: start physical NIC work before VirtIO tests pass.
 
 Goal: run minimal init and expose a basic admin/control path.
 
-Deliverables: service lifecycle, VirtIO-backed read-only initfs, real EL0 `/init` ELF loading, syscall ABI, `/init`, `osctl` skeleton.
+Deliverables: service lifecycle, VirtIO-backed versioned read-only filesystem, parsed config manifest, real EL0 `/init` ELF loading, syscall ABI, `/init`, `osctl` skeleton.
 
 Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
 

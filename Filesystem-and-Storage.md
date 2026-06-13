@@ -38,7 +38,7 @@ Keep these domains separate:
 
 ## QEMU First
 
-QEMU uses VirtIO block first. GPT parsing and a simple read-only filesystem are enough for early boot.
+QEMU uses VirtIO block first. The current prototype uses a versioned read-only filesystem header stored in the VirtIO test image. The header records block size, data offset, image size, entry flags, manifest index, and per-file content hashes. The kernel rejects bad metadata, duplicate paths, hash mismatches, and config manifests that point at a missing or non-executable service.
 
 ## System Image
 

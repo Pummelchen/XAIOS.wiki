@@ -54,7 +54,7 @@ The QEMU milestone includes:
 
 ## Success Criteria
 
-The system boots in QEMU, prints deterministic serial logs, reaches kernel entry, discovers VirtIO block/network, mounts the initfs from VirtIO block, loads a real `/init` ELF into EL0, and exposes a basic syscall-driven control path.
+The system boots in QEMU, prints deterministic serial logs, reaches kernel entry, discovers VirtIO block/network, mounts the versioned read-only filesystem from VirtIO block, parses the service config manifest, loads a real `/init` ELF into EL0, and exposes a basic syscall-driven control path.
 
 Exact acceptance gates:
 
@@ -65,7 +65,7 @@ Exact acceptance gates:
 - controlled page fault is reported with address and error code;
 - SMP starts all configured QEMU CPUs and records per-core state;
 - a non-boot CPU can be leased as an AI hot core, rejects duplicate/CPU 0 leases, and reports zero migration and involuntary context switches;
-- `/init` is loaded from the VirtIO initfs as an ELF, logs through SVC, drives service state through `osctl`, and exits cleanly;
+- `/init` is selected from the filesystem config manifest, loaded from the VirtIO read-only filesystem as an ELF, logs through SVC, drives service state through `osctl`, and exits cleanly;
 - VirtIO block reads a known test block, rejects out-of-range reads, and resets;
 - VirtIO net exchanges a test packet, drops malformed packets, and resets;
 - AI Cell can be created, prepared, started, stopped, and rejected on resource conflicts;
