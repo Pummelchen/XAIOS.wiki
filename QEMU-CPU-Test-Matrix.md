@@ -146,6 +146,10 @@ Unsupported QEMU models should not block OSAI planning. They should become named
 | AMD x86_64 compatibility | Prepare non-performance AMD x86_64 boot path work | `EPYC`, `EPYC-Rome`, `EPYC-Milan`, `EPYC-Genoa`, `EPYC-Turin` |
 | Release gate | Run before declaring a QEMU readiness milestone | ARM64 compatibility plus x86_64 command/build checks |
 
+The implemented QEMU release-candidate gate records these tiers in `build/qemu-cpu-matrix-report.json`.
+
+ARM64 alternate CPU tiers use a boot probe that must reach kernel start, SMP, VMM, VirtIO block, and persistence markers. The full userspace, networking, AI Cell, CPU-AI runtime, security, and telemetry smoke path remains covered by the default `host`/HVF QEMU smoke gate.
+
 ## Command Examples
 
 ARM64 examples:

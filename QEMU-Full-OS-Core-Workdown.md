@@ -152,15 +152,21 @@ Goal: freeze the QEMU full OS core contract.
 
 Required work:
 
-- Expand `make qemu-readiness-gate` to include CPU matrix tiers.
-- Freeze syscall ABI.
-- Freeze telemetry schema.
-- Freeze filesystem format.
-- Freeze persistence record format.
-- Freeze service descriptor format.
-- Document what remains out of scope for Intel bring-up.
+- Complete: expand `make qemu-readiness-gate` to include CPU matrix tiers.
+- Complete: freeze syscall ABI.
+- Complete: freeze telemetry schema.
+- Complete: freeze filesystem format.
+- Complete: freeze persistence record format.
+- Complete: freeze service descriptor format.
+- Complete: document what remains out of scope for Intel bring-up.
 
-Definition of done: a single QEMU release-candidate gate proves process, userspace control, persistence, networking, CPU-AI runtime, security, and documentation contracts are stable enough to start Intel Desktop work.
+Definition of done: a single QEMU release-candidate gate proves process, userspace control, persistence, networking, CPU-AI runtime, security, CPU matrix, and documentation contracts are stable enough to start Intel Desktop work.
+
+Release-candidate contract:
+
+- `contracts/qemu-rc-v1.json`
+- schema: `osai.qemu.release_candidate_contract.v1`
+- generated CPU report: `build/qemu-cpu-matrix-report.json`
 
 ## Related Pages
 

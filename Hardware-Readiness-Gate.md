@@ -16,11 +16,14 @@ That command runs the full local QEMU matrix and then validates the generated ar
 
 - `build/qemu-benchmark-report.json`
 - `build/qemu-preview-manifest.json`
+- `build/qemu-cpu-matrix-report.json`
 - `build/qemu-readiness-report.json`
 
 The benchmark schema is `osai.qemu.correctness_benchmark.v1`.
 The preview schema is `osai.qemu.preview.v1`.
+The CPU matrix schema is `osai.qemu.cpu_matrix.v1`.
 The readiness schema is `osai.qemu.hardware_readiness_gate.v1`.
+The frozen QEMU release-candidate contract schema is `osai.qemu.release_candidate_contract.v1`.
 
 These reports are correctness artifacts only and explicitly do not authorize Linux, BSD, or hardware performance claims.
 
@@ -33,11 +36,26 @@ The following contracts must remain green before Intel Desktop work starts:
 - Controlled page, read-only write, and NX execute faults are reported through the exception path.
 - Real EL0 `/init` ELF loads from the VirtIO-backed read-only filesystem.
 - Syscalls enforce capability checks and user pointer validation.
-- Security policy rejects credential material and unsigned update payloads.
+- Syscall ABI, telemetry schema, read-only initramfs format, persistence record format, and service descriptor format are frozen in `contracts/qemu-rc-v1.json`.
+- Security policy enforces capabilities, filesystem boundaries, workspace and sandbox ownership, rollback authorization, credential rejection, and signed-update format validation.
 - Persistence metadata snapshots and rolls back boot, service, workspace, and sandbox records.
 - VirtIO block and VirtIO net self-tests pass.
 - AI Cell lifecycle, core leases, shared model arena, private KV/cache, source index, Git workspace, sandbox, CPU-AI runtime, and low-latency network smoke paths emit telemetry.
 - Hot AI core telemetry reports zero migration and zero involuntary context switches under the QEMU gate.
+- CPU matrix tiers validate the default ARM64 host/HVF smoke path, ARM64 TCG boot probes, and Intel/AMD x86_64 command profiles.
+
+## Out of Scope Before Intel
+
+The QEMU release-candidate gate intentionally does not claim:
+
+- performance wins against Linux or BSD;
+- x86_64 OSAI kernel boot;
+- Intel APIC, HPET, TSC-deadline, PCIe, NVMe, and NIC hardware drivers;
+- production update signing and key management;
+- a production mutable filesystem;
+- real model file formats or production CPU-AI model runtimes;
+- network throughput benchmarking;
+- multi-user security policy and remote administration hardening.
 
 ## Intel Desktop Entry Criteria
 
@@ -46,7 +64,9 @@ Intel Desktop bring-up can start when:
 - `make qemu-readiness-gate` passes locally.
 - The QEMU preview manifest exists.
 - The QEMU benchmark report exists.
+- The QEMU CPU matrix report exists.
 - The QEMU readiness report exists and has status `pass`.
+- The QEMU RC contract exists and remains frozen.
 - No QEMU benchmark result is described as a hardware speedup.
 - The platform and benchmark documentation reflect the current gate.
 
