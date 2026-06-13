@@ -184,13 +184,13 @@ Do not: start physical NIC work before VirtIO tests pass.
 
 Goal: run minimal init and expose a basic admin/control path.
 
-Deliverables: service lifecycle, VirtIO-backed versioned read-only filesystem, parsed config manifest, real EL0 `/init` ELF loading, syscall ABI, `/init`, `osctl` skeleton.
+Deliverables: service lifecycle, VirtIO-backed versioned read-only filesystem, parsed config manifest, real EL0 `/init` ELF loading, explicit syscall table, process/capability metadata, user pointer validation, bad syscall tests, `/init`, `osctl` skeleton.
 
 Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
 
 Implementation requirements: service states, invalid command handling, EL0 syscall entry, user/kernel permission split, user-accessible ELF text/rodata/stack mappings, guarded user stack pages, and bad syscall handling.
 
-Tests: `/init` lifecycle logs and exits through the supervisor from EL0; EL0 `/init` logs, issues `osctl`, and exits through SVC; bad command does not crash kernel.
+Tests: `/init` lifecycle logs and exits through the supervisor from EL0; EL0 `/init` logs, issues `osctl`, and exits through SVC; unknown syscalls and invalid user pointers return errors; bad command does not crash kernel; process counters report rejected syscalls.
 
 Definition of done: disk-loaded EL0 `/init` starts, controls service state, and exits cleanly in QEMU.
 
