@@ -28,6 +28,7 @@ This page defines the GitHub Wiki navigation sidebar.
 
 - [[Build System|Build-System]]
 - [[Implementation Plan|Implementation-Plan]]
+- [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
 - [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 
