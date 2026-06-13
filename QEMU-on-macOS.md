@@ -46,6 +46,7 @@ The QEMU milestone includes:
 - real EL0 `/init` ELF loaded from initfs;
 - syscall ABI for logging, service control, and exit;
 - syscall table, process/capability metadata, user pointer validation, and bad syscall tests;
+- userspace service-manager policy for restart denial, status reporting, and serial logs;
 - minimal control plane;
 - first AI Cell lifecycle/resource enforcement shape;
 - generic memory arena manager;
@@ -68,6 +69,7 @@ Exact acceptance gates:
 - a non-boot CPU can be leased as an AI hot core, rejects duplicate/CPU 0 leases, and reports zero migration and involuntary context switches;
 - `/init` is selected from the filesystem config manifest, loaded from the VirtIO read-only filesystem as an ELF, logs through SVC, drives service state through `osctl`, and exits cleanly;
 - `/init` exercises unknown-syscall and bad-user-pointer rejection before normal service startup;
+- `/init` configures service-manager restart/log policy, emits manager logs, and verifies denied restart behavior;
 - VirtIO block reads a known test block, rejects out-of-range reads, and resets;
 - VirtIO net exchanges a test packet, drops malformed packets, and resets;
 - AI Cell can be created, prepared, started, stopped, and rejected on resource conflicts;
