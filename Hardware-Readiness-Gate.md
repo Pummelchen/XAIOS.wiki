@@ -8,20 +8,21 @@ OSAI must not treat QEMU results as hardware performance evidence. QEMU validate
 
 ## QEMU Gate
 
-The local QEMU gate is:
+The milestone 33 local QEMU hardware-readiness gate is:
 
-- `make image`
-- `make qemu-smoke`
-- `make qemu-benchmark`
-- `make qemu-preview`
-- `make qemu-matrix`
+- `make qemu-readiness-gate`
 
-`make qemu-preview` writes:
+That command runs the full local QEMU matrix and then validates the generated artifacts. It writes:
 
 - `build/qemu-benchmark-report.json`
 - `build/qemu-preview-manifest.json`
+- `build/qemu-readiness-report.json`
 
-The benchmark schema is `osai.qemu.correctness_benchmark.v1`. It is a correctness benchmark only and explicitly does not authorize Linux, BSD, or hardware performance claims.
+The benchmark schema is `osai.qemu.correctness_benchmark.v1`.
+The preview schema is `osai.qemu.preview.v1`.
+The readiness schema is `osai.qemu.hardware_readiness_gate.v1`.
+
+These reports are correctness artifacts only and explicitly do not authorize Linux, BSD, or hardware performance claims.
 
 ## Frozen QEMU Contracts
 
@@ -29,6 +30,7 @@ The following contracts must remain green before Intel Desktop work starts:
 
 - AArch64 UEFI loader boots the kernel.
 - UEFI memory map is parsed into PMM/VMM state.
+- Controlled page, read-only write, and NX execute faults are reported through the exception path.
 - Real EL0 `/init` ELF loads from the VirtIO-backed read-only filesystem.
 - Syscalls enforce capability checks and user pointer validation.
 - Security policy rejects credential material and unsigned update payloads.
@@ -41,9 +43,10 @@ The following contracts must remain green before Intel Desktop work starts:
 
 Intel Desktop bring-up can start when:
 
-- `make qemu-matrix` passes locally.
+- `make qemu-readiness-gate` passes locally.
 - The QEMU preview manifest exists.
 - The QEMU benchmark report exists.
+- The QEMU readiness report exists and has status `pass`.
 - No QEMU benchmark result is described as a hardware speedup.
 - The platform and benchmark documentation reflect the current gate.
 
