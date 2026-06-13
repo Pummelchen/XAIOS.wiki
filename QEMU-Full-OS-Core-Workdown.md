@@ -49,12 +49,19 @@ Goal: move policy decisions out of kernel fixtures and into userland service man
 
 Required work:
 
-- Split userland into `/init` and a service-manager payload.
-- Add a service descriptor format in the read-only filesystem.
-- Add syscalls for status, start, stop, restart, rollback, and update.
-- Keep kernel APIs as capability-checked primitives.
-- Add denied-operation tests for missing capabilities.
-- Emit userspace control-plane state telemetry.
+- Done: split userland into `/init` and `/bin/service-manager` payloads.
+- Done: add `/etc/services/source-index.svc` as the first read-only service descriptor.
+- Done: add descriptor-read and service status/start/stop/restart/rollback/update syscalls.
+- Done: keep service operations behind capability checks.
+- Done: prove missing rollback/update capabilities fail closed.
+- Done: emit control-plane syscall, denial, and descriptor-read telemetry.
+
+Definition of done: QEMU boot proves `/bin/service-manager` runs as a second EL0 process, reads the ROFS service descriptor, manages `/svc/source-index`, and reports control-plane telemetry.
+
+Verification:
+
+- `make qemu-smoke`
+- `make qemu-readiness-gate`
 
 ## Phase Q3: Real Filesystem and Persistence
 
