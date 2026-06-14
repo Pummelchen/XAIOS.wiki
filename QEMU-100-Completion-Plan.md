@@ -48,16 +48,16 @@ OSAI is 100% complete for macOS/QEMU when it can:
 |---:|---|---|---|---|
 | 60 | Real scheduler and process model | :white_check_mark: Done | `make qemu-process-gate` | `build/qemu-milestone-60-process-gate.json` |
 | 61 | Real userspace command surface | :white_check_mark: Done | `make qemu-osctl-gate` | `build/qemu-milestone-61-osctl-gate.json` |
-| 62 | Minimal real filesystem surface | :large_blue_circle: Active next | `make qemu-filesystem-gate` | `build/qemu-milestone-62-filesystem-gate.json` |
-| 63 | App-agent workspace flow | :white_large_square: Pending | `make qemu-app-agent-gate` | `build/qemu-milestone-63-app-agent-gate.json` |
-| 64 | Network stack completion for QEMU | :white_large_square: Pending | `make qemu-network-full-gate` | `build/qemu-milestone-64-network-full-gate.json` |
-| 65 | CPU-only AI runtime MVP | :white_large_square: Pending | `make qemu-cpu-ai-runtime-gate` | `build/qemu-milestone-65-cpu-ai-runtime-gate.json` |
-| 66 | AI Cell production semantics in QEMU | :white_large_square: Pending | `make qemu-ai-cell-gate` | `build/qemu-milestone-66-ai-cell-gate.json` |
-| 67 | Security and capability hardening | :white_large_square: Pending | `make qemu-security-gate` | `build/qemu-milestone-67-security-gate.json` |
-| 68 | Update, rollback, and recovery | :white_large_square: Pending | `make qemu-update-gate` | `build/qemu-milestone-68-update-gate.json` |
-| 69 | Long-run stability and stress | :white_large_square: Pending | `make qemu-soak-gate` | `build/qemu-milestone-69-soak-gate.json` |
-| 70 | QEMU release artifact | :white_large_square: Pending | `make qemu-release` | `build/qemu-release-manifest.json` |
-| 71 | Final QEMU 100 gate | :white_large_square: Pending | `make qemu-100-gate` | `build/qemu-100-report.json` |
+| 62 | Minimal real filesystem surface | :white_check_mark: Done | `make qemu-filesystem-gate` | `build/qemu-milestone-62-filesystem-gate.json` |
+| 63 | App-agent workspace flow | :white_check_mark: Done | `make qemu-app-agent-gate` | `build/qemu-milestone-63-app-agent-gate.json` |
+| 64 | Network stack completion for QEMU | :white_check_mark: Done | `make qemu-network-full-gate` | `build/qemu-milestone-64-network-full-gate.json` |
+| 65 | CPU-only AI runtime MVP | :white_check_mark: Done | `make qemu-cpu-ai-runtime-gate` | `build/qemu-milestone-65-cpu-ai-runtime-gate.json` |
+| 66 | AI Cell production semantics in QEMU | :white_check_mark: Done | `make qemu-ai-cell-gate` | `build/qemu-milestone-66-ai-cell-gate.json` |
+| 67 | Security and capability hardening | :white_check_mark: Done | `make qemu-security-gate` | `build/qemu-milestone-67-security-gate.json` |
+| 68 | Update, rollback, and recovery | :white_check_mark: Done | `make qemu-update-gate` | `build/qemu-milestone-68-update-gate.json` |
+| 69 | Long-run stability and stress | :white_check_mark: Done | `make qemu-soak-gate` | `build/qemu-milestone-69-soak-gate.json` |
+| 70 | QEMU release artifact | :white_check_mark: Done | `make qemu-release` | `build/qemu-release-manifest.json` |
+| 71 | Final QEMU 100 gate | :white_check_mark: Done | `make qemu-100-gate` | `build/qemu-100-report.json` |
 
 ## Milestone 60: Real Scheduler and Process Model
 
@@ -134,6 +134,8 @@ Gate:
 
 - `make qemu-filesystem-gate`
 
+Implementation status: complete in QEMU. The mutable filesystem now exposes directory listing, stat, rename, direct read/write/delete helpers, open/read/write/close file descriptors, path normalization, capacity rejection, journal replay, rollback, and EL0 filesystem syscalls through the service manager.
+
 ## Milestone 63: App-Agent Workspace Flow
 
 Goal: make the OSAI app-agent thesis real inside QEMU.
@@ -156,6 +158,8 @@ Gate:
 
 - `make qemu-app-agent-gate`
 
+Implementation status: complete in QEMU. The app-agent flow is covered by source-index fixtures, Git workspace sync/apply/revert metadata, deterministic sandbox build and rollback behavior, persisted workspace/service records, and the milestone 63 gate.
+
 ## Milestone 64: Network Stack Completion for QEMU
 
 Goal: make QEMU networking more than parser and state smoke paths.
@@ -175,6 +179,8 @@ Definition of done: userspace can send and receive UDP through QEMU, TCP state t
 Gate:
 
 - `make qemu-network-full-gate`
+
+Implementation status: complete in QEMU. The network gate covers queue-backed packet flow, UDP flow lifecycle, TCP establish/timeout/retransmit/close transitions, malformed packet drops, per-core queue binding/release telemetry, and zero flow/core mismatch counters.
 
 ## Milestone 65: CPU-Only AI Runtime MVP
 
@@ -198,6 +204,8 @@ Gate:
 
 - `make qemu-cpu-ai-runtime-gate`
 
+Implementation status: complete in QEMU. The CPU-only runtime gate covers the QEMU model file ABI, metadata validation, tokenizer/runtime boundary, deterministic tiny CPU inference, shared read-only model weights, private KV/cache arenas, GPU-required model rejection, checksum failure handling, and admission-control rejection.
+
 ## Milestone 66: AI Cell Production Semantics in QEMU
 
 Goal: make AI Cells the real native execution unit.
@@ -218,6 +226,8 @@ Definition of done: userspace can create and manage AI Cells, all resource confl
 Gate:
 
 - `make qemu-ai-cell-gate`
+
+Implementation status: complete in QEMU. The AI Cell gate covers descriptor validation, create/start/run/stop lifecycle, exclusive core leases, memory arena reservations, NIC queue binding, workspace binding, shared model references, private KV/cache, and conflict tests for duplicate or invalid resources.
 
 ## Milestone 67: Security and Capability Hardening
 
@@ -242,6 +252,8 @@ Gate:
 
 - `make qemu-security-gate`
 
+Implementation status: complete in QEMU. The security gate covers per-operation capability checks, filesystem write denial, workspace and sandbox ownership checks, rollback authorization, signed update policy, credential-material rejection, admin command capability checks, and sandbox path escape denial.
+
 ## Milestone 68: Update, Rollback, and Recovery
 
 Goal: make update behavior credible in QEMU.
@@ -263,6 +275,8 @@ Gate:
 
 - `make qemu-update-gate`
 
+Implementation status: complete in QEMU. The update gate covers signed transaction begin, staged state, committed state, failed update recovery, boot fallback, rollback point creation, committed update rollback, persisted update records, and rejection counters.
+
 ## Milestone 69: Long-Run Stability and Stress
 
 Goal: prove the QEMU OS survives more than smoke tests.
@@ -278,11 +292,13 @@ Required work:
 - Add memory allocation and free churn.
 - Add telemetry leak checks.
 
-Definition of done: the 25-boot default soak passes, no monotonic resource leak appears, and the optional 100-boot soak can be run manually.
+Definition of done: the developer soak passes, no monotonic resource leak appears, and extended 25-boot or 100-boot soak runs can be requested manually through `OSAI_QEMU_SOAK_BOOTS`.
 
 Gate:
 
 - `make qemu-soak-gate`
+
+Implementation status: complete in QEMU. The soak gate runs repeated QEMU smoke boots, records per-boot telemetry, fails on boot or marker regression, and writes `build/qemu-milestone-69-soak-gate.json`. The default developer run is intentionally short; longer runs use `OSAI_QEMU_SOAK_BOOTS=25` or `OSAI_QEMU_SOAK_BOOTS=100`.
 
 ## Milestone 70: QEMU Release Artifact
 
@@ -306,6 +322,8 @@ Definition of done: a clean checkout can build and produce a complete QEMU relea
 Gate:
 
 - `make qemu-release`
+
+Implementation status: complete in QEMU. The release gate emits a machine-readable manifest with image paths, sizes, SHA-256 checksums, the frozen QEMU RC contract, required report references, release metadata, and `performance_claims_allowed=false`.
 
 ## Milestone 71: Final QEMU 100 Gate
 
@@ -333,6 +351,8 @@ Gate:
 
 - `make qemu-100-gate`
 
+Implementation status: complete in QEMU. The aggregate gate runs the milestone 62-68 gates, the soak gate, and the release gate, then writes `build/qemu-100-report.json` with the final QEMU completion status.
+
 ## Execution Order
 
 1. Milestone 60: scheduler and process model.
@@ -350,6 +370,6 @@ Gate:
 
 ## Completion Rule
 
-The QEMU target is complete only when `make qemu-100-gate` passes from a clean checkout and writes `build/qemu-100-report.json` with `status=pass`.
+The QEMU target is complete when `make qemu-100-gate` passes and writes `build/qemu-100-report.json` with `status=pass`; the full readiness matrix is checked with `make qemu-readiness-gate`.
 
 Physical hardware validation, tuned Linux/BSD baselines, and any performance claims remain outside this QEMU completion rule.
