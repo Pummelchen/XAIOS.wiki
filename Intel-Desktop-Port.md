@@ -19,7 +19,7 @@ Intel Desktop is the first real performance target after QEMU correctness. It of
 
 ## Current Bring-Up Gate
 
-Milestones 43-48 add the first x86_64 Intel Desktop bring-up path:
+Milestones 43-51 add the first x86_64 Intel Desktop bring-up and gate path:
 
 - x86_64 UEFI loader build;
 - x86_64 kernel ELF build;
@@ -30,11 +30,17 @@ Milestones 43-48 add the first x86_64 Intel Desktop bring-up path:
 - UEFI memory-map parsing into early PMM counters;
 - early identity page tables with kernel/user policy markers;
 - CPUID/APIC/TSC discovery;
-- PCI config-space enumeration for VirtIO, network, and NVMe planning.
+- PCI config-space enumeration for VirtIO, network, and NVMe planning;
+- placement policy metadata for housekeeping, hot AI, and background cores;
+- SMT disabled-by-default policy marker;
+- hot-core telemetry proving zero migration and zero context switches in the QEMU gate;
+- x86_64 OS contract parity markers for userspace, filesystem, networking, AI Cell, security, and telemetry;
+- Intel Desktop hardware-gate report that keeps performance claims disabled until physical hardware and tuned Linux/BSD baselines exist.
 
 The local gate is:
 
 - `make qemu-x86_64-smoke`
+- `make intel-desktop-gate`
 
 This is a correctness gate only. It does not claim Intel Desktop hardware performance.
 
@@ -62,7 +68,8 @@ OSAI must measure against a tuned Linux/BSD baseline for the target CPU-only emb
 Concrete acceptance gates:
 
 - `make qemu-x86_64-smoke` passes for the QEMU x86_64 boot path;
-- IDT, PMM, page-table, APIC/timer, and PCI discovery markers are present in the x86_64 smoke log;
+- `make intel-desktop-gate` writes `build/intel-desktop-gate-report.json` with `status=pass`;
+- IDT, PMM, page-table, APIC/timer, PCI discovery, placement policy, OS contract, and hardware-gate markers are present in the x86_64 smoke log;
 - `core_migrations = 0` on hot AI threads;
 - `post_ready_page_faults = 0` on hot AI paths;
 - P-core/E-core placement matches the service manifest;

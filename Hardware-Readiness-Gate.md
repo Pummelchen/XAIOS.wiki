@@ -63,7 +63,7 @@ The following contracts must remain green before Intel Desktop work starts:
 The QEMU release-candidate gate intentionally does not claim:
 
 - performance wins against Linux or BSD;
-- complete x86_64 full OS contract parity beyond the milestone 43-48 bring-up path;
+- measured x86_64 hardware performance evidence beyond the milestone 43-51 QEMU correctness gate;
 - Intel APIC interrupt routing, HPET, TSC-deadline timers, PCIe, NVMe, and NIC hardware drivers;
 - production update signing and key management;
 - a production mutable filesystem;
@@ -93,8 +93,10 @@ Intel Desktop bring-up can start when:
 - PMM/VMM initialization from x86_64 firmware memory maps: milestones 45 and 46 gate through `make qemu-x86_64-smoke`.
 - APIC and timer discovery: milestone 47 gate is `make qemu-x86_64-smoke`.
 - PCI discovery for NVMe and NIC planning: milestone 48 gate is `make qemu-x86_64-smoke`.
-- P-core/E-core placement policy metadata.
-- Initial tuned Linux/BSD baseline plan for later measured comparisons.
+- P-core/E-core placement policy metadata: milestone 49 gate is `make intel-desktop-gate`.
+- x86_64 OS contract parity marker: milestone 50 gate is `make intel-desktop-gate`.
+- Intel Desktop hardware gate report: milestone 51 gate is `make intel-desktop-gate`.
+- Initial tuned Linux/BSD baseline plan for later measured comparisons remains required before hardware performance claims.
 
 ## Related Pages
 

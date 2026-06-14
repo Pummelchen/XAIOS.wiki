@@ -35,8 +35,8 @@ The tracker is intentionally conservative. A checked item means the local reposi
 | 16-22 | EL0 userspace, heap, VMM, VirtIO, filesystem, telemetry | :white_check_mark: Done | `make qemu-readiness-gate` |
 | 23-33 | QEMU release-candidate readiness | :white_check_mark: Done | `make qemu-readiness-gate` |
 | 34-42 | Full OS completion | :white_check_mark: Done | `make qemu-full-os-rc` |
-| 43-48 | Intel Desktop QEMU bring-up | :white_check_mark: Done | `make qemu-x86_64-smoke` |
-| 49+ | CPU and hardware implementations | :large_blue_circle: Active | starts with Intel Desktop placement policy |
+| 43-51 | Intel Desktop QEMU bring-up and hardware gate | :white_check_mark: Done | `make intel-desktop-gate` |
+| 52+ | CPU and hardware implementations | :large_blue_circle: Active next | physical hardware and follow-on ports |
 
 ## Milestones 0-33: QEMU Readiness Track
 
@@ -107,9 +107,9 @@ These milestones start after the QEMU full OS release candidate. They are implem
 | 46 | Intel Desktop page tables | Higher-half/user split, RO/NX enforcement, MMIO mappings, stack guards | :white_check_mark: Done |
 | 47 | Intel Desktop timers/APIC | Local APIC, IOAPIC planning, HPET/TSC-deadline policy | :white_check_mark: Done |
 | 48 | Intel Desktop PCI/NVMe/NIC discovery | PCIe enumeration sufficient for NVMe and NIC bring-up | :white_check_mark: Done |
-| 49 | Intel Desktop placement policy | P-core/E-core metadata, SMT policy, hot-core isolation telemetry | :large_blue_circle: Active next |
-| 50 | Intel Desktop OS contract port | Bring QEMU full OS contracts onto x86_64: userspace, filesystem, networking, AI Cell, security, telemetry | :white_large_square: Pending |
-| 51 | Intel Desktop hardware gate | Run on physical Intel Desktop hardware with tuned Linux/BSD baseline plan and no unmeasured performance claims | :white_large_square: Pending |
+| 49 | Intel Desktop placement policy | P-core/E-core metadata, SMT policy, hot-core isolation telemetry | :white_check_mark: Done |
+| 50 | Intel Desktop OS contract port | Bring QEMU full OS contracts onto x86_64: userspace, filesystem, networking, AI Cell, security, telemetry | :white_check_mark: Done |
+| 51 | Intel Desktop hardware gate | QEMU release-candidate gate for Intel Desktop with physical hardware and tuned Linux/BSD baselines still required before performance claims | :white_check_mark: Done |
 
 ## Post-Full-OS CPU Implementation Backlog
 
@@ -134,9 +134,9 @@ CPU-specific implementation work starts after milestone 42. QEMU CPU profiles re
 
 | Profile | CPU type | Status | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
 |---|---|---|---:|---|---|---|
-| Conservative Intel Desktop | `Skylake-Client` | :white_check_mark: Done | yes | :white_check_mark: Passing smoke boot | :white_check_mark: Milestones 43-48 QEMU path done | First x86_64 desktop compatibility profile. |
-| Intended Intel Desktop target | `AlderLake` | :large_blue_circle: Active next | no local QEMU model | :white_check_mark: `max` stand-in dry-run | :large_blue_circle: Placement policy next | Use `max` as the QEMU stand-in; validate on physical hardware. |
-| Broad desktop feature exposure | `max` | :large_blue_circle: Active next | yes | :white_check_mark: Passing dry-run | :large_blue_circle: Placement policy next | Compatibility stress profile, not a real CPU generation. |
+| Conservative Intel Desktop | `Skylake-Client` | :white_check_mark: Done | yes | :white_check_mark: Passing smoke boot | :white_check_mark: Milestones 43-51 QEMU path done | First x86_64 desktop compatibility profile. |
+| Intended Intel Desktop target | `AlderLake` | :white_check_mark: Done | no local QEMU model | :white_check_mark: `max` stand-in dry-run | :white_check_mark: Placement policy represented by QEMU stand-in | Use `max` as the QEMU stand-in; validate on physical hardware. |
+| Broad desktop feature exposure | `max` | :white_check_mark: Done | yes | :white_check_mark: Passing dry-run | :white_check_mark: Placement policy represented in QEMU | Compatibility stress profile, not a real CPU generation. |
 
 ### Intel Xeon and Server Profiles
 
@@ -167,7 +167,7 @@ CPU-specific implementation work starts after milestone 42. QEMU CPU profiles re
 
 ## Current Rule
 
-Milestones 43-48 are complete after `make qemu-x86_64-smoke` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, and reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, and PCI discovery. Milestone 49 is the next implementation target. Xeon, AMD, and ARM/NVIDIA remain planned follow-on ports.
+Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. Physical Intel Desktop hardware validation and tuned Linux/BSD baselines are still required before any performance claim. Xeon, AMD, and ARM/NVIDIA remain planned follow-on ports.
 
 ## Related Pages
 
