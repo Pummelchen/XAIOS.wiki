@@ -32,6 +32,7 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Implementation Plan|Implementation-Plan]]
 - [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
 - [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
+- [[Example Apps|Example-Apps]]
 - [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 

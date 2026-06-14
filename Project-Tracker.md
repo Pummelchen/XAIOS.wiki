@@ -125,7 +125,7 @@ These milestones stay on macOS with QEMU while physical hardware is not yet avai
 | 53 | Fault injection | Controlled page/RO/NX faults plus expected bad syscall, malformed packet, block error, corrupt state, update, rollback, and AI Cell denial paths | :white_check_mark: Done |
 | 54 | ABI contract tests | Source-level syscall/capability, initramfs, telemetry, CPU-AI model, AI Cell, persistence, service, security, update, admin, and CPU matrix contract checks | :white_check_mark: Done |
 | 55 | Deterministic boot loop | Three repeated QEMU smoke boots with invariant checks for boot shape and zero hot-path migration/context switch counters | :white_check_mark: Done |
-| 56 | Userspace expansion | Userland control-plane checks for status, services, cells, telemetry, rollback, admin export, and remote-safe commands | :white_check_mark: Done |
+| 56 | Userspace expansion | Userland control-plane checks plus `/bin` example apps: shell smoke, hello, sysinfo, systest, smptest, nettest, and LSTM XOR benchmark | :white_check_mark: Done |
 | 57 | Network stack tests | UDP flow lifecycle, TCP timeout/retransmit, malformed drops, per-core queue ownership, and latency counter checks | :white_check_mark: Done |
 | 58 | CPU-only AI runtime simulator | Deterministic CPU-only model loader, tokenizer/runtime boundary, shared weights, private KV/cache, GPU rejection, admission, and checksum checks | :white_check_mark: Done |
 | 59 | Developer UX | Make target coverage, documentation markers, QEMU dry-run validation, and aggregate post-51 gate report | :white_check_mark: Done |
@@ -212,6 +212,7 @@ Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai
 - [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
 - [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
 - [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
+- [[Example Apps|Example-Apps]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[Roadmap]]
 - [[Implementation Plan|Implementation-Plan]]

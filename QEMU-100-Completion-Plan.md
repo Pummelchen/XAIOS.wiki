@@ -81,7 +81,7 @@ Gate:
 
 - `make qemu-process-gate`
 
-Implementation status: complete in QEMU. The kernel now tracks eight process slots, runnable/running/waiting/exited/failed states, parent ids, dispatch ticks, active-process telemetry, and repeated EL0 worker execution from `/bin/osai-worker`.
+Implementation status: complete in QEMU. The kernel now tracks sixteen process slots, runnable/running/waiting/exited/failed states, parent ids, dispatch ticks, active-process telemetry, repeated EL0 worker execution from `/bin/osai-worker`, and the QEMU example app suite under `/bin`.
 
 ## Milestone 61: Real Userspace Command Surface
 
