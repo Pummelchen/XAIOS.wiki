@@ -20,6 +20,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q9: Process Supervisor](#phase-q9-process-supervisor)
 - [Phase Q10: Network Stack Maturity](#phase-q10-network-stack-maturity)
 - [Phase Q11: CPU-Only Model Runtime](#phase-q11-cpu-only-model-runtime)
+- [Phase Q12: AI Cell Production Contract](#phase-q12-ai-cell-production-contract)
 
 ## Completion Rule
 
@@ -246,6 +247,25 @@ Required work:
 - Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates.
 
 Definition of done: QEMU boot proves a CPU-only model file is loaded from ROFS, admitted into a shared read-only model arena, used by multiple AI Cells with private KV/cache arenas, and rejected correctly for malformed or GPU-required model configurations. Telemetry includes model file loads/rejects, loaded bytes, manifest validations, tokenizer binds, CPU kernel dispatches, admission rejects, and checksum failures.
+
+## Phase Q12: AI Cell Production Contract
+
+Goal: turn AI Cell setup from fixture-style manifests into a stable resource contract that later platform ports can preserve.
+
+Required work:
+
+- Complete: define the `AIC1` version 1 descriptor ABI with fixed 112-byte layout.
+- Complete: require CPU-only AI, fixed core, shared-model, private KV/cache, NIC queue, and Git workspace flags.
+- Complete: validate descriptor magic, version, size, reserved fields, bounded names, and checksum.
+- Complete: admit descriptors through the existing AI Cell manifest validation path.
+- Complete: account PMM/VMM-backed arena reservations in current and peak page/byte counters.
+- Complete: bind AI Cells to real network queue ownership and release those queues during destroy.
+- Complete: track workspace bind and release lifecycle.
+- Complete: reject duplicate core leases, missing model arenas, duplicate NIC queues, and duplicate workspaces.
+- Complete: keep shared model weights reusable while private KV/cache remains per AI Cell.
+- Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for descriptor and resource-contract counters.
+
+Definition of done: QEMU boot proves valid AI Cell descriptors are accepted, malformed descriptors are rejected, resource conflicts fail closed, arenas are reserved and released, queue/workspace ownership is balanced, and the final telemetry reports zero currently reserved AI Cell arena pages with nonzero peak usage. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the AI Cell contract telemetry.
 
 ## Related Pages
 

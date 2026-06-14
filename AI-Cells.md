@@ -8,6 +8,7 @@ This page defines the AI Cell, the core resource unit in OSAI.
 
 - [Definition](#definition)
 - [Resource Contract](#resource-contract)
+- [Descriptor ABI](#descriptor-abi)
 - [Ownership Areas](#ownership-areas)
 - [Lifecycle](#lifecycle)
 - [Telemetry](#telemetry)
@@ -34,6 +35,44 @@ Each AI Cell declares:
 - permissions and capabilities.
 
 If the requested resources cannot be granted without violating another service contract, OSAI should refuse startup.
+
+## Descriptor ABI
+
+The QEMU AI Cell production contract uses the `AIC1` version 1 descriptor ABI.
+This ABI is part of the QEMU release-candidate contract and must stay stable
+until a new descriptor version is explicitly introduced.
+
+Descriptor fields:
+
+- magic: `AIC1` (`0x41494331`);
+- version: `1`;
+- descriptor size: `112` bytes;
+- cell id;
+- core mask;
+- model arena id;
+- NIC queue id;
+- Git workspace id;
+- private KV/cache byte budget;
+- source-index byte budget;
+- build-output byte budget;
+- log byte budget;
+- bounded 32-byte name;
+- checksum over the descriptor with the checksum field zeroed.
+
+Required flags:
+
+- CPU-only AI;
+- fixed core ownership;
+- shared model arena;
+- private KV/cache;
+- NIC queue ownership;
+- Git workspace ownership.
+
+Admission must reject malformed descriptors, missing required flags, missing
+model arenas, duplicate core leases, duplicate NIC queues, duplicate workspaces,
+and invalid workspace ids. Successful admission reserves memory through the
+PMM/VMM-backed arena path, binds the network queue, binds the workspace, and
+records the AI Cell lifecycle transition.
 
 ## Ownership Areas
 
