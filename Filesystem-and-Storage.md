@@ -41,29 +41,34 @@ Keep these domains separate:
 
 QEMU uses VirtIO block first. The current prototype uses a versioned read-only filesystem header stored in the VirtIO test image. The header records block size, data offset, image size, entry flags, manifest index, and per-file content hashes. The kernel rejects bad metadata, duplicate paths, hash mismatches, and config manifests that point at a missing or non-executable service.
 
-The full-OS track now also has an early mutable filesystem slice in a separate VirtIO block sector range. It is intentionally separate from the read-only boot filesystem and the single-sector persistence record.
+The full-OS track now also has a mutable filesystem slice in a separate VirtIO block sector range. It is intentionally separate from the read-only boot filesystem and the single-sector persistence record.
 
 | Area | Sector range | Purpose |
 |---|---:|---|
 | Read-only boot filesystem | starts at sector `1` | `/init`, `/bin/service-manager`, config, service descriptor |
 | Persistence records | sector `1536` | boot/service/workspace/sandbox/update snapshot records |
-| Mutable filesystem metadata | sectors `1600-1603` | checksum-protected mutable filesystem metadata |
-| Mutable filesystem data | sectors `1604-1619` | fixed-slot file data and rollback snapshots |
+| Mutable filesystem metadata | sectors `1600-1607` | checksum-protected mutable filesystem metadata |
+| Mutable filesystem journal | sectors `1608-1609` | pending transaction header and replay payload |
+| Mutable filesystem data | sectors `1610-1705` | allocator-backed file blocks and rollback snapshots |
 
 ## Mutable Filesystem Slice
 
-The first mutable filesystem implementation provides:
+The QEMU mutable filesystem implementation provides:
 
 - explicit read-write mount policy;
 - checksum-protected metadata;
-- path policy for `/state/`, `/config/`, and `/logs/`;
+- directory records and parent path validation;
+- paths under `/state`, `/config`, and `/logs`;
+- allocator-backed data blocks instead of fixed one-sector file slots;
+- multi-sector files;
 - create/update/read/delete operations;
-- fixed one-sector file slots;
 - per-file rollback snapshot sectors;
+- crash-consistency journal replay for pending file writes;
+- service, workspace, and update state records;
 - commit and rollback self-tests;
-- telemetry for mounts, formats, boot loads, files, writes, reads, deletes, commits, rollbacks, rejects, and checksum errors.
+- telemetry for mounts, formats, boot loads, files, directories, writes, reads, deletes, commits, rollbacks, replays, journal writes, allocations, frees, multi-sector files, state records, rejects, and checksum errors.
 
-This is not the final production filesystem. Remaining work includes a real block allocator, directory records, multi-sector files, transaction replay, and direct integration with service, workspace, and update state.
+This is still a QEMU filesystem contract, not a full POSIX filesystem. Later work can add a larger persistent state area, richer directory APIs, hardware-specific storage tuning, and user-facing filesystem syscalls.
 
 ## System Image
 

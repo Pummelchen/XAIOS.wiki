@@ -33,7 +33,7 @@ The tracker is intentionally conservative. A checked item means the local reposi
 | 8-15 | Kernel, memory, devices, AI Cell MVP | :white_check_mark: Done | `make qemu-smoke` |
 | 16-22 | EL0 userspace, heap, VMM, VirtIO, filesystem, telemetry | :white_check_mark: Done | `make qemu-readiness-gate` |
 | 23-33 | QEMU release-candidate readiness | :white_check_mark: Done | `make qemu-readiness-gate` |
-| 34-42 | Full OS completion | :large_blue_circle: Active next | future full-OS gate |
+| 34-42 | Full OS completion | :large_blue_circle: Active | future full-OS gate |
 | 43+ | CPU and hardware implementations | :white_large_square: Pending | starts after milestone 42 |
 
 ## Milestones 0-33: QEMU Readiness Track
@@ -83,8 +83,8 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 
 | Milestone | Phase | Deliverable | Status |
 |---:|---|---|---|
-| 34 | Full filesystem | First mutable filesystem slice done: separate VirtIO sector range, mount policy, checksums, file mutation, commit/rollback telemetry. Production allocator/directories remain. | :large_blue_circle: Active |
-| 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :white_large_square: Pending |
+| 34 | Full filesystem | Allocator-backed mutable filesystem with directories, multi-sector files, journal replay, service/workspace/update records, commit/rollback telemetry | :white_check_mark: Done |
+| 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :large_blue_circle: Active next |
 | 36 | Network stack maturity | Queue-backed UDP/TCP beyond smoke paths, timeouts, retransmit policy, per-core flow ownership | :white_large_square: Pending |
 | 37 | CPU-only model runtime | Real model file loader, tokenizer binding, CPU kernel dispatch boundary, admission checks | :white_large_square: Pending |
 | 38 | AI Cell production contract | Stable AI Cell descriptor ABI, resource admission, arena accounting, queue binding, workspace lifecycle | :white_large_square: Pending |

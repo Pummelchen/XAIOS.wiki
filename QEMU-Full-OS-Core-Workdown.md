@@ -181,13 +181,13 @@ Required work:
 - Complete: add create/update/read/delete file operations.
 - Complete: add commit and rollback boundaries for mutable files.
 - Complete: add QEMU smoke and benchmark gates for mutable filesystem telemetry.
-- Pending: add a real block allocator instead of fixed one-sector file slots.
-- Pending: add directory records and path traversal beyond fixed prefixes.
-- Pending: add larger files spanning multiple sectors.
-- Pending: add crash-consistency transaction replay.
-- Pending: connect service, workspace, and update state to the mutable filesystem.
+- Complete: add a real block allocator instead of fixed one-sector file slots.
+- Complete: add directory records and path traversal beyond fixed prefixes.
+- Complete: add larger files spanning multiple sectors.
+- Complete: add crash-consistency transaction replay.
+- Complete: connect service, workspace, and update state to the mutable filesystem.
 
-Definition of done: QEMU proves mutable filesystem mount, mutation, checksum validation, delete behavior, reboot load, and rollback behavior without weakening the read-only boot filesystem boundary. A later production-ready filesystem must replace the fixed-slot test layout with allocation, directories, multi-sector files, and transaction replay.
+Definition of done: QEMU proves mutable filesystem mount, mutation, checksum validation, allocation, directory records, multi-sector files, journal replay, delete behavior, reboot load, and rollback behavior without weakening the read-only boot filesystem boundary. A later production-ready filesystem can add a POSIX-like surface and larger storage area, but the QEMU contract no longer depends on fixed one-sector file slots.
 
 ## Related Pages
 
