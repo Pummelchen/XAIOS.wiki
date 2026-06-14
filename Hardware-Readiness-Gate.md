@@ -88,7 +88,7 @@ Intel Desktop bring-up can start when:
 
 ## First Intel Desktop Deliverables
 
-- UEFI x86_64 boot path.
+- UEFI x86_64 boot path: milestone 43 gate is `make qemu-x86_64-smoke`.
 - Serial console and early exception reporting.
 - PMM/VMM initialization from x86_64 firmware memory maps.
 - APIC and timer discovery.

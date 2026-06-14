@@ -7,6 +7,7 @@ This page defines the second platform target for OSAI.
 ## Contents
 
 - [Why Desktop Second](#why-desktop-second)
+- [Current Bring-Up Gate](#current-bring-up-gate)
 - [Placement Policy](#placement-policy)
 - [Hardware Focus](#hardware-focus)
 - [Benchmark Focus](#benchmark-focus)
@@ -15,6 +16,22 @@ This page defines the second platform target for OSAI.
 ## Why Desktop Second
 
 Intel Desktop is the first real performance target after QEMU correctness. It offers high single-core performance, common developer access, P-core/E-core scheduling challenges, NVMe, and PCIe NIC options.
+
+## Current Bring-Up Gate
+
+Milestone 43 adds the first x86_64 Intel Desktop boot path:
+
+- x86_64 UEFI loader build;
+- x86_64 kernel ELF build;
+- FAT boot image at `build/osai-x86_64.img`;
+- QEMU/OVMF boot through `qemu-system-x86_64`;
+- deterministic serial markers for loader handoff, boot-info validation, COM1 serial, and milestone success.
+
+The local gate is:
+
+- `make qemu-x86_64-smoke`
+
+This is a correctness gate only. It does not claim Intel Desktop hardware performance.
 
 ## Placement Policy
 
@@ -39,6 +56,7 @@ OSAI must measure against a tuned Linux/BSD baseline for the target CPU-only emb
 
 Concrete acceptance gates:
 
+- `make qemu-x86_64-smoke` passes for the QEMU x86_64 boot path;
 - `core_migrations = 0` on hot AI threads;
 - `post_ready_page_faults = 0` on hot AI paths;
 - P-core/E-core placement matches the service manifest;
