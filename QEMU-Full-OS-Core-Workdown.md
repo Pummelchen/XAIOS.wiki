@@ -22,6 +22,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q11: CPU-Only Model Runtime](#phase-q11-cpu-only-model-runtime)
 - [Phase Q12: AI Cell Production Contract](#phase-q12-ai-cell-production-contract)
 - [Phase Q13: Security Hardening](#phase-q13-security-hardening)
+- [Phase Q14: Update and Rollback System](#phase-q14-update-and-rollback-system)
 
 ## Completion Rule
 
@@ -285,6 +286,24 @@ Required work:
 - Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for the hardened policy.
 
 Definition of done: QEMU boot proves missing admin capability, bad update key, replayed update generation, sandbox path escape, credential material, rollback denial, and signed update authorization paths are all exercised and counted. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the security-hardening telemetry.
+
+## Phase Q14: Update and Rollback System
+
+Goal: make signed updates a transaction lifecycle with rollback points, boot fallback, failed-update recovery, and persisted update records.
+
+Required work:
+
+- Complete: add a kernel update transaction runtime.
+- Complete: persist update transaction records into `/state/updates/update.state`.
+- Complete: create update rollback points through the persistence layer.
+- Complete: stage signed update transactions after update/admin authorization.
+- Complete: commit staged update transactions.
+- Complete: mark failed staged updates and recover them through boot fallback.
+- Complete: roll back committed updates through an authorized rollback point.
+- Complete: emit telemetry for transactions, stages, commits, failures, recoveries, rollbacks, boot fallback, persisted records, rollback points, and rejects.
+- Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for the update rollback system.
+
+Definition of done: QEMU boot proves one staged update fails and recovers through boot fallback, and another staged update commits and rolls back through the same rollback path. Update records include generation, state, target, and rollback metadata. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the update rollback telemetry.
 
 ## Related Pages
 

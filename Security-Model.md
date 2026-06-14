@@ -63,6 +63,12 @@ The key id must match the QEMU development public key id. This is not a
 production signing scheme; it exists to exercise parser, policy, denial, replay,
 key, and telemetry paths until real key management is added.
 
+The QEMU update transaction runtime now persists update records at
+`/state/updates/update.state`. Records include the signed update generation,
+transaction state, target, and rollback label. The QEMU gate proves one failed
+staged update recovers through boot fallback and one committed update rolls back
+through the same rollback path.
+
 ## Sandbox Escape Rejection
 
 QEMU build/test sandbox manifests reject relative paths, `..` path components,

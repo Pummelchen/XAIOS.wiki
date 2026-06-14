@@ -89,8 +89,8 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 | 37 | CPU-only model runtime | Real model file loader, tokenizer binding, CPU kernel dispatch boundary, admission checks | :white_check_mark: Done |
 | 38 | AI Cell production contract | Stable AI Cell descriptor ABI, resource admission, arena accounting, queue binding, workspace lifecycle | :white_check_mark: Done |
 | 39 | Security hardening | Signed update policy, key handling, admin capability model, sandbox escape tests, rollback authorization | :white_check_mark: Done |
-| 40 | Update and rollback system | Install/update transaction records, rollback points, boot fallback, failed-update recovery | :large_blue_circle: Active next |
-| 41 | Admin control plane | SSH-only/admin shell plan, service inspection, status export, log retrieval, remote-safe commands | :white_large_square: Pending |
+| 40 | Update and rollback system | Install/update transaction records, rollback points, boot fallback, failed-update recovery | :white_check_mark: Done |
+| 41 | Admin control plane | SSH-only/admin shell plan, service inspection, status export, log retrieval, remote-safe commands | :large_blue_circle: Active next |
 | 42 | Full OS release candidate | Full QEMU OS gate with stable ABI, filesystem, process, networking, AI Cell, security, and telemetry contracts | :white_large_square: Pending |
 
 ## Post-Full-OS CPU Implementation Backlog
