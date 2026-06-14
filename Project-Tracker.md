@@ -14,6 +14,7 @@ The tracker is intentionally conservative. A checked item means the local reposi
 - [Milestones 34-42: Full OS Completion Track](#milestones-34-42-full-os-completion-track)
 - [Milestones 43-51: Intel Desktop QEMU Track](#milestones-43-51-intel-desktop-qemu-track)
 - [Milestones 52-59: QEMU-Only Hardening Track](#milestones-52-59-qemu-only-hardening-track)
+- [Milestones 60-71: QEMU 100 Completion Track](#milestones-60-71-qemu-100-completion-track)
 - [Post-Full-OS CPU Implementation Backlog](#post-full-os-cpu-implementation-backlog)
 - [Current Rule](#current-rule)
 - [Related Pages](#related-pages)
@@ -38,7 +39,8 @@ The tracker is intentionally conservative. A checked item means the local reposi
 | 34-42 | Full OS completion | :white_check_mark: Done | `make qemu-full-os-rc` |
 | 43-51 | Intel Desktop QEMU bring-up and hardware gate | :white_check_mark: Done | `make intel-desktop-gate` |
 | 52-59 | QEMU-only hardening after Intel Desktop QEMU path | :white_check_mark: Done | `make qemu-post51-gate` |
-| 60+ | CPU and hardware implementations | :large_blue_circle: Active later | physical hardware and follow-on ports |
+| 60-71 | QEMU 100 completion | :large_blue_circle: Active next | `make qemu-100-gate` |
+| 72+ | CPU and hardware implementations | :large_blue_circle: Active later | physical hardware and follow-on ports |
 
 ## Milestones 0-33: QEMU Readiness Track
 
@@ -128,9 +130,28 @@ These milestones stay on macOS with QEMU while physical hardware is not yet avai
 | 58 | CPU-only AI runtime simulator | Deterministic CPU-only model loader, tokenizer/runtime boundary, shared weights, private KV/cache, GPU rejection, admission, and checksum checks | :white_check_mark: Done |
 | 59 | Developer UX | Make target coverage, documentation markers, QEMU dry-run validation, and aggregate post-51 gate report | :white_check_mark: Done |
 
+## Milestones 60-71: QEMU 100 Completion Track
+
+These milestones define the remaining work to make OSAI complete for the macOS/QEMU target. They do not include physical hardware validation and do not authorize performance claims.
+
+| Milestone | Phase | Deliverable | Status | Gate |
+|---:|---|---|---|---|
+| 60 | Real scheduler and process model | Multiple EL0 processes, runnable/waiting/exited/failed states, wait/exit, parent/child supervision, cleanup telemetry | :large_blue_circle: Active next | `make qemu-process-gate` |
+| 61 | Real userspace command surface | `osctl` status, ps, services, cells, fs, net, telemetry, update, rollback, parser and permission tests | :white_large_square: Pending | `make qemu-osctl-gate` |
+| 62 | Minimal real filesystem surface | Directory listing, create/read/write/delete, rename, metadata, open/read/write/close syscalls, corruption and capacity tests | :white_large_square: Pending | `make qemu-filesystem-gate` |
+| 63 | App-agent workspace flow | Source fixture, source index, patch stage/apply/revert, deterministic build/test, Git sync metadata, rollback | :white_large_square: Pending | `make qemu-app-agent-gate` |
+| 64 | Network stack completion for QEMU | Packet buffer pool, UDP userspace API, TCP listen/connect/accept/established/close/timeout/reset, host-user test harness | :white_large_square: Pending | `make qemu-network-full-gate` |
+| 65 | CPU-only AI runtime MVP | Final QEMU model ABI, metadata parser, tokenizer table, deterministic tiny inference kernel, shared weights, private KV/cache | :white_large_square: Pending | `make qemu-cpu-ai-runtime-gate` |
+| 66 | AI Cell production semantics in QEMU | Cell create/start/stop/restart/destroy syscalls, resource enforcement, telemetry, conflict tests | :white_large_square: Pending | `make qemu-ai-cell-gate` |
+| 67 | Security and capability hardening | Capability audit, per-process and per-service capabilities, filesystem/workspace/update policy, secret-log denial, security matrix | :white_large_square: Pending | `make qemu-security-gate` |
+| 68 | Update, rollback, and recovery | Transaction format, staged/committed/failed states, boot fallback, rollback points, audit log, corrupted update tests | :white_large_square: Pending | `make qemu-update-gate` |
+| 69 | Long-run stability and stress | 25-boot default soak, optional 100-boot soak, process/fs/network/AI Cell/memory churn, leak telemetry | :white_large_square: Pending | `make qemu-soak-gate` |
+| 70 | QEMU release artifact | Reproducible QEMU release bundle with images, contracts, reports, manifest, checksums, boot logs, release notes | :white_large_square: Pending | `make qemu-release` |
+| 71 | Final QEMU 100 gate | Aggregate gate proving milestones 52-71 and writing the final QEMU target report | :white_large_square: Pending | `make qemu-100-gate` |
+
 ## Post-Full-OS CPU Implementation Backlog
 
-CPU-specific implementation work starts after milestone 42. QEMU CPU profiles remain useful for compatibility and command-shape testing, but real performance claims require physical hardware and tuned Linux/BSD baselines.
+CPU-specific implementation work starts after the QEMU target is complete or when hardware becomes available for a dedicated branch. QEMU CPU profiles remain useful for compatibility and command-shape testing, but real performance claims require physical hardware and tuned Linux/BSD baselines.
 
 ### ARM64 and ARM/NVIDIA Profiles
 
@@ -184,11 +205,12 @@ CPU-specific implementation work starts after milestone 42. QEMU CPU profiles re
 
 ## Current Rule
 
-Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Milestones 52-59 are complete when `make qemu-post51-gate` writes `build/qemu-post51-gate-report.json` with `status=pass`. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
+Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Milestones 52-59 are complete when `make qemu-post51-gate` writes `build/qemu-post51-gate-report.json` with `status=pass`. The macOS/QEMU target is 100% complete only when `make qemu-100-gate` writes `build/qemu-100-report.json` with `status=pass`. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
 
 ## Related Pages
 
 - [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
+- [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
 - [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[Roadmap]]

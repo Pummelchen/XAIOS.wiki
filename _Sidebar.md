@@ -31,6 +31,7 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Project Tracker|Project-Tracker]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
+- [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
 - [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 
@@ -49,6 +50,7 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Benchmark Result Format|Benchmark-Result-Format]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
+- [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
 - [[Project Tracker|Project-Tracker]]
 - [[Roadmap]]
 - [[Open Decisions|Open-Decisions]]
