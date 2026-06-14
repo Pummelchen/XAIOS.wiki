@@ -136,9 +136,9 @@ These milestones define the remaining work to make OSAI complete for the macOS/Q
 
 | Milestone | Phase | Deliverable | Status | Gate |
 |---:|---|---|---|---|
-| 60 | Real scheduler and process model | Multiple EL0 processes, runnable/waiting/exited/failed states, wait/exit, parent/child supervision, cleanup telemetry | :large_blue_circle: Active next | `make qemu-process-gate` |
-| 61 | Real userspace command surface | `osctl` status, ps, services, cells, fs, net, telemetry, update, rollback, parser and permission tests | :white_large_square: Pending | `make qemu-osctl-gate` |
-| 62 | Minimal real filesystem surface | Directory listing, create/read/write/delete, rename, metadata, open/read/write/close syscalls, corruption and capacity tests | :white_large_square: Pending | `make qemu-filesystem-gate` |
+| 60 | Real scheduler and process model | Multiple EL0 processes, runnable/waiting/exited/failed states, wait/exit, parent/child supervision, cleanup telemetry | :white_check_mark: Done | `make qemu-process-gate` |
+| 61 | Real userspace command surface | `osctl` status, ps, services, cells, fs, net, telemetry, update, rollback, parser and permission tests | :white_check_mark: Done | `make qemu-osctl-gate` |
+| 62 | Minimal real filesystem surface | Directory listing, create/read/write/delete, rename, metadata, open/read/write/close syscalls, corruption and capacity tests | :large_blue_circle: Active next | `make qemu-filesystem-gate` |
 | 63 | App-agent workspace flow | Source fixture, source index, patch stage/apply/revert, deterministic build/test, Git sync metadata, rollback | :white_large_square: Pending | `make qemu-app-agent-gate` |
 | 64 | Network stack completion for QEMU | Packet buffer pool, UDP userspace API, TCP listen/connect/accept/established/close/timeout/reset, host-user test harness | :white_large_square: Pending | `make qemu-network-full-gate` |
 | 65 | CPU-only AI runtime MVP | Final QEMU model ABI, metadata parser, tokenizer table, deterministic tiny inference kernel, shared weights, private KV/cache | :white_large_square: Pending | `make qemu-cpu-ai-runtime-gate` |

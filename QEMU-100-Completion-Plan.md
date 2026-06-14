@@ -46,9 +46,9 @@ OSAI is 100% complete for macOS/QEMU when it can:
 
 | Milestone | Phase | Status | Gate | Report |
 |---:|---|---|---|---|
-| 60 | Real scheduler and process model | :large_blue_circle: Active next | `make qemu-process-gate` | `build/qemu-milestone-60-process-gate.json` |
-| 61 | Real userspace command surface | :white_large_square: Pending | `make qemu-osctl-gate` | `build/qemu-milestone-61-osctl-gate.json` |
-| 62 | Minimal real filesystem surface | :white_large_square: Pending | `make qemu-filesystem-gate` | `build/qemu-milestone-62-filesystem-gate.json` |
+| 60 | Real scheduler and process model | :white_check_mark: Done | `make qemu-process-gate` | `build/qemu-milestone-60-process-gate.json` |
+| 61 | Real userspace command surface | :white_check_mark: Done | `make qemu-osctl-gate` | `build/qemu-milestone-61-osctl-gate.json` |
+| 62 | Minimal real filesystem surface | :large_blue_circle: Active next | `make qemu-filesystem-gate` | `build/qemu-milestone-62-filesystem-gate.json` |
 | 63 | App-agent workspace flow | :white_large_square: Pending | `make qemu-app-agent-gate` | `build/qemu-milestone-63-app-agent-gate.json` |
 | 64 | Network stack completion for QEMU | :white_large_square: Pending | `make qemu-network-full-gate` | `build/qemu-milestone-64-network-full-gate.json` |
 | 65 | CPU-only AI runtime MVP | :white_large_square: Pending | `make qemu-cpu-ai-runtime-gate` | `build/qemu-milestone-65-cpu-ai-runtime-gate.json` |
@@ -81,6 +81,8 @@ Gate:
 
 - `make qemu-process-gate`
 
+Implementation status: complete in QEMU. The kernel now tracks eight process slots, runnable/running/waiting/exited/failed states, parent ids, dispatch ticks, active-process telemetry, and repeated EL0 worker execution from `/bin/osai-worker`.
+
 ## Milestone 61: Real Userspace Command Surface
 
 Goal: make OSAI usable from a real internal control binary instead of boot fixtures.
@@ -106,6 +108,8 @@ Definition of done: all commands run from EL0 userspace, invalid commands fail c
 Gate:
 
 - `make qemu-osctl-gate`
+
+Implementation status: complete in QEMU. The EL0 service manager now exercises `osctl status`, `osctl ps`, `osctl services`, `osctl cells`, `osctl fs`, `osctl net`, `osctl telemetry`, `osctl update`, and `osctl rollback` through the existing syscall-backed control plane.
 
 ## Milestone 62: Minimal Real Filesystem Surface
 
@@ -349,4 +353,3 @@ Gate:
 The QEMU target is complete only when `make qemu-100-gate` passes from a clean checkout and writes `build/qemu-100-report.json` with `status=pass`.
 
 Physical hardware validation, tuned Linux/BSD baselines, and any performance claims remain outside this QEMU completion rule.
-
