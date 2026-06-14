@@ -8,6 +8,7 @@ This page defines the GitHub Wiki navigation sidebar.
 
 - [[Home]]
 - [[Project Purpose|Project-Purpose]]
+- [[Project Tracker|Project-Tracker]]
 - [[FAQ]]
 
 ## Architecture
@@ -27,6 +28,7 @@ This page defines the GitHub Wiki navigation sidebar.
 ## Implementation
 
 - [[Build System|Build-System]]
+- [[Project Tracker|Project-Tracker]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
 - [[Codex Work Packages|Codex-Work-Packages]]
@@ -47,6 +49,7 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Benchmark Result Format|Benchmark-Result-Format]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
+- [[Project Tracker|Project-Tracker]]
 - [[Roadmap]]
 - [[Open Decisions|Open-Decisions]]
 - [[Risk Register|Risk-Register]]

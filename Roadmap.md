@@ -8,6 +8,8 @@ This page gives a concise project roadmap.
 
 OSAI is in design and planning. The first engineering milestone is a bootable QEMU on macOS prototype.
 
+The detailed milestone checklist lives in [[Project Tracker|Project-Tracker]].
+
 Target order:
 
 1. QEMU on macOS for correctness and bootstrapping.
@@ -32,6 +34,7 @@ Target order:
 
 ## Related Pages
 
+- [[Project Tracker|Project-Tracker]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]

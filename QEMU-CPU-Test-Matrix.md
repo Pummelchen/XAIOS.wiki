@@ -6,6 +6,8 @@ This page defines the QEMU CPU models OSAI should test against before moving fro
 
 QEMU CPU testing is for boot, feature-detection, exception, memory-management, userspace, driver, and telemetry correctness. It is not a hardware performance benchmark and must not be used for Linux, BSD, Intel, ARM, NVIDIA, or Apple Silicon speedup claims.
 
+Implementation work for these CPU profiles starts after the full OS completion milestones in [[Project Tracker|Project-Tracker]].
+
 ## Contents
 
 - [Host QEMU Baseline](#host-qemu-baseline)
@@ -191,6 +193,7 @@ The x86_64 commands currently validate command construction and CPU-model availa
 ## Related Pages
 
 - [[QEMU on macOS|QEMU-on-macOS]]
+- [[Project Tracker|Project-Tracker]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
 - [[Intel Desktop Port|Intel-Desktop-Port]]
 - [[Intel Xeon Port|Intel-Xeon-Port]]

@@ -1,0 +1,163 @@
+# Project Tracker
+
+## Purpose
+
+This page tracks OSAI milestones from the original QEMU bring-up work through the full OS milestone, then lists the CPU implementation backlog that starts only after the full OS core is complete.
+
+The tracker is intentionally conservative. A checked item means the local repository and QEMU gate already have code, tests, or documentation proving that milestone. An unchecked item means it remains future engineering work.
+
+## Contents
+
+- [Status Legend](#status-legend)
+- [Current Phase Summary](#current-phase-summary)
+- [Milestones 0-33: QEMU Readiness Track](#milestones-0-33-qemu-readiness-track)
+- [Milestones 34-42: Full OS Completion Track](#milestones-34-42-full-os-completion-track)
+- [Post-Full-OS CPU Implementation Backlog](#post-full-os-cpu-implementation-backlog)
+- [Current Rule](#current-rule)
+- [Related Pages](#related-pages)
+
+## Status Legend
+
+| Marker | Meaning |
+|---|---|
+| :white_check_mark: Done | Implemented and covered by the current QEMU gates. |
+| :large_blue_circle: Active | Current or next planned engineering work. |
+| :white_large_square: Pending | Planned but not implemented yet. |
+| :warning: Blocked | Waiting on prerequisite design, code, hardware, or tooling. |
+
+## Current Phase Summary
+
+| Range | Phase | Status | Gate |
+|---:|---|---|---|
+| 0-7 | Repository, toolchain, boot foundation | :white_check_mark: Done | `make` |
+| 8-15 | Kernel, memory, devices, AI Cell MVP | :white_check_mark: Done | `make qemu-smoke` |
+| 16-22 | EL0 userspace, heap, VMM, VirtIO, filesystem, telemetry | :white_check_mark: Done | `make qemu-readiness-gate` |
+| 23-33 | QEMU release-candidate readiness | :white_check_mark: Done | `make qemu-readiness-gate` |
+| 34-42 | Full OS completion | :large_blue_circle: Active next | future full-OS gate |
+| 43+ | CPU and hardware implementations | :white_large_square: Pending | starts after milestone 42 |
+
+## Milestones 0-33: QEMU Readiness Track
+
+These milestones establish the current QEMU release-candidate readiness gate. They do not mean OSAI is a production-complete OS.
+
+| Milestone | Phase | Deliverable | Status |
+|---:|---|---|---|
+| 0 | Repository foundation | Clean repo layout, docs split, wiki, build artifact ignores | :white_check_mark: Done |
+| 1 | macOS toolchain | QEMU, LLVM, LLD, Python, mtools, firmware checks | :white_check_mark: Done |
+| 2 | Build system | Build scripts and AArch64 image generation | :white_check_mark: Done |
+| 3 | UEFI loader | AArch64 UEFI loader loads `kernel.elf` | :white_check_mark: Done |
+| 4 | Kernel entry | Kernel starts after UEFI `ExitBootServices` | :white_check_mark: Done |
+| 5 | Serial logging | Deterministic serial console and boot markers | :white_check_mark: Done |
+| 6 | UEFI memory map | Memory map passed from loader and parsed by kernel | :white_check_mark: Done |
+| 7 | Physical memory manager | PMM tracks total, free, and reserved pages | :white_check_mark: Done |
+| 8 | AArch64 VMM | Page tables, map/unmap checks, MMIO mappings | :white_check_mark: Done |
+| 9 | Exceptions | Controlled exception path and page fault reporting | :white_check_mark: Done |
+| 10 | Timer and GIC | Generic timer and interrupt-controller discovery | :white_check_mark: Done |
+| 11 | SMP state | PSCI CPU bring-up and per-core registry | :white_check_mark: Done |
+| 12 | VirtIO block | Split VirtIO block path with read/write/error/reset tests | :white_check_mark: Done |
+| 13 | VirtIO net | Split VirtIO net path with malformed/drop/reset tests | :white_check_mark: Done |
+| 14 | Minimal control plane | Early supervisor/control-plane boot logic | :white_check_mark: Done |
+| 15 | AI Cell MVP | AI Cell lifecycle, core lease metadata, shared model arena MVP | :white_check_mark: Done |
+| 16 | Real EL0 userspace | User/kernel split, EL0 return path, syscall ABI, real `/init` ELF | :white_check_mark: Done |
+| 17 | Kernel heap | PMM/VMM-backed heap and page-backed allocations | :white_check_mark: Done |
+| 18 | VMM enforcement | RO/NX tests, guard pages, segment separation, map/unmap APIs | :white_check_mark: Done |
+| 19 | VirtIO cleanup | Shared VirtIO transport plus block and net drivers | :white_check_mark: Done |
+| 20 | Filesystem payload | VirtIO-backed read-only filesystem with `/init` and config | :white_check_mark: Done |
+| 21 | AI Cell enforcement | Core, arena, NIC queue, workspace, and conflict checks | :white_check_mark: Done |
+| 22 | Telemetry harness | Standard boot markers and JSON-like counters | :white_check_mark: Done |
+| 23 | Process lifecycle | Process table, loaded/running/exited/failed states, kernel resume | :white_check_mark: Done |
+| 24 | Userspace control plane | `/bin/service-manager`, status, restart, rollback, update syscalls | :white_check_mark: Done |
+| 25 | Disk persistence | Serialized state records, reboot reload, rollback behavior | :white_check_mark: Done |
+| 26 | Networking depth | Queue-backed packet flow, UDP flow table, TCP timeout smoke path | :white_check_mark: Done |
+| 27 | CPU-only AI runtime depth | Model-loader boundary, tokenizer/runtime boundary, shared weights, private KV/cache | :white_check_mark: Done |
+| 28 | Security enforcement | Capability, filesystem, workspace, sandbox, update, rollback checks | :white_check_mark: Done |
+| 29 | QEMU release candidate | Single readiness gate across boot, runtime, security, docs | :white_check_mark: Done |
+| 30 | QEMU CPU matrix | ARM64 boot tiers and x86_64 command tiers | :white_check_mark: Done |
+| 31 | ABI freeze | Syscall ABI and telemetry schema frozen for QEMU RC | :white_check_mark: Done |
+| 32 | Format freeze | Filesystem, persistence, and service descriptor formats frozen | :white_check_mark: Done |
+| 33 | Hardware-readiness gate | `make qemu-readiness-gate` passes and emits readiness report | :white_check_mark: Done |
+
+## Milestones 34-42: Full OS Completion Track
+
+These milestones are the remaining QEMU full-OS work before starting CPU-specific implementation work. They should be completed in QEMU first so Intel, Xeon, AMD, and ARM/NVIDIA ports inherit a stable OS contract instead of half-finished platform-specific code.
+
+| Milestone | Phase | Deliverable | Status |
+|---:|---|---|---|
+| 34 | Full filesystem | Production-grade mutable filesystem area, mount policy, consistency checks, snapshot boundaries | :large_blue_circle: Active next |
+| 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :white_large_square: Pending |
+| 36 | Network stack maturity | Queue-backed UDP/TCP beyond smoke paths, timeouts, retransmit policy, per-core flow ownership | :white_large_square: Pending |
+| 37 | CPU-only model runtime | Real model file loader, tokenizer binding, CPU kernel dispatch boundary, admission checks | :white_large_square: Pending |
+| 38 | AI Cell production contract | Stable AI Cell descriptor ABI, resource admission, arena accounting, queue binding, workspace lifecycle | :white_large_square: Pending |
+| 39 | Security hardening | Signed update policy, key handling, admin capability model, sandbox escape tests, rollback authorization | :white_large_square: Pending |
+| 40 | Update and rollback system | Install/update transaction records, rollback points, boot fallback, failed-update recovery | :white_large_square: Pending |
+| 41 | Admin control plane | SSH-only/admin shell plan, service inspection, status export, log retrieval, remote-safe commands | :white_large_square: Pending |
+| 42 | Full OS release candidate | Full QEMU OS gate with stable ABI, filesystem, process, networking, AI Cell, security, and telemetry contracts | :white_large_square: Pending |
+
+## Post-Full-OS CPU Implementation Backlog
+
+CPU-specific implementation work starts after milestone 42. QEMU CPU profiles remain useful for compatibility and command-shape testing, but real performance claims require physical hardware and tuned Linux/BSD baselines.
+
+### ARM64 and ARM/NVIDIA Profiles
+
+| Profile | CPU type | QEMU support | Implementation status | Notes |
+|---|---|---:|---|---|
+| Apple Silicon local smoke | `host` | yes, HVF | :white_large_square: Pending after full OS | Fast local correctness profile on the M3 development host. |
+| ARMv8 weak baseline | `cortex-a53` | yes | :white_large_square: Pending after full OS | Minimum compatibility profile. |
+| ARMv8 common baseline | `cortex-a72` | yes | :white_large_square: Pending after full OS | Portable AArch64 fallback profile. |
+| Modern ARM client | `cortex-a76` | yes | :white_large_square: Pending after full OS | Useful for newer non-server ARM behavior. |
+| Newer ARM client | `cortex-a710` | yes | :white_large_square: Pending after full OS | Useful for ARMv9-style compatibility planning. |
+| ARM server baseline | `neoverse-n1` | yes | :white_large_square: Pending after full OS | Graviton2-class approximation. |
+| Modern ARM server | `neoverse-n2` | yes | :white_large_square: Pending after full OS | Practical substitute for some newer ARM server behavior. |
+| High-performance ARM server | `neoverse-v1` | yes | :white_large_square: Pending after full OS | High-end ARM server feature path. |
+| NVIDIA/Apple approximation | `neoverse-v2` | no local QEMU model | :white_large_square: Pending after full OS | Use `neoverse-n2`, `neoverse-v1`, or `max` until hardware validation. |
+| Future feature exposure | `max` | yes | :white_large_square: Pending after full OS | Broad QEMU feature exposure. |
+
+### Intel Desktop Profiles
+
+| Profile | CPU type | QEMU support | Implementation status | Notes |
+|---|---|---:|---|---|
+| Conservative Intel Desktop | `Skylake-Client` | yes | :white_large_square: Pending after full OS | First x86_64 desktop compatibility profile. |
+| Intended Intel Desktop target | `AlderLake` | no local QEMU model | :white_large_square: Pending after full OS | Use `max` as the QEMU stand-in; validate on physical hardware. |
+| Broad desktop feature exposure | `max` | yes | :white_large_square: Pending after full OS | Compatibility stress profile, not a real CPU generation. |
+
+### Intel Xeon and Server Profiles
+
+| Profile | CPU type | QEMU support | Implementation status | Notes |
+|---|---|---:|---|---|
+| Conservative Xeon baseline | `Skylake-Server` | yes | :white_large_square: Pending after full OS | First server x86_64 compatibility profile. |
+| Post-Skylake Xeon | `Cascadelake-Server` | yes | :white_large_square: Pending after full OS | Useful for server feature-detection paths. |
+| Xeon compatibility | `Cooperlake` | yes | :white_large_square: Pending after full OS | Server feature coverage. |
+| Modern Xeon baseline | `Icelake-Server` | yes | :white_large_square: Pending after full OS | Newer server features and paging planning. |
+| High-end Xeon | `SapphireRapids` | yes | :white_large_square: Pending after full OS | AMX/vector policy planning. |
+| Future Xeon | `GraniteRapids` | yes | :white_large_square: Pending after full OS | Forward compatibility. |
+| Future Xeon | `DiamondRapids` | yes | :white_large_square: Pending after full OS | Very new Intel server feature detection. |
+| Dense-core Xeon | `SierraForest` | yes | :white_large_square: Pending after full OS | Server E-core policy planning. |
+| Dense-core Xeon | `ClearwaterForest` | yes | :white_large_square: Pending after full OS | Forward dense-core compatibility. |
+| Server-edge Intel Atom | `Denverton` | yes | :white_large_square: Pending after full OS | Lower-power server/edge profile. |
+| Server-edge Intel Atom | `Snowridge` | yes | :white_large_square: Pending after full OS | Network-edge profile. |
+| Broad server feature exposure | `max` | yes | :white_large_square: Pending after full OS | Compatibility stress profile. |
+
+### AMD x86_64 Profiles
+
+| Profile | CPU type | QEMU support | Implementation status | Notes |
+|---|---|---:|---|---|
+| AMD EPYC baseline | `EPYC` | yes | :white_large_square: Pending after full OS | Zen-era server compatibility. |
+| AMD EPYC Rome | `EPYC-Rome` | yes | :white_large_square: Pending after full OS | Zen 2 server compatibility. |
+| AMD EPYC Milan | `EPYC-Milan` | yes | :white_large_square: Pending after full OS | Zen 3 server compatibility. |
+| AMD EPYC Genoa | `EPYC-Genoa` | yes | :white_large_square: Pending after full OS | Zen 4 server compatibility. |
+| AMD EPYC Turin | `EPYC-Turin` | yes | :white_large_square: Pending after full OS | Newer AMD server compatibility. |
+
+## Current Rule
+
+Do not start Intel Desktop, Intel Xeon, AMD, or ARM/NVIDIA implementation work until milestone 42 is complete. CPU matrices can be maintained as planning and QEMU compatibility data, but implementation comes after the full OS core is stable.
+
+## Related Pages
+
+- [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
+- [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
+- [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
+- [[Roadmap]]
+- [[Implementation Plan|Implementation-Plan]]
+- [[Intel Desktop Port|Intel-Desktop-Port]]
+- [[Intel Xeon Port|Intel-Xeon-Port]]
+- [[ARM NVIDIA Port|ARM-NVIDIA-Port]]
