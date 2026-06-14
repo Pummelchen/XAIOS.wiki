@@ -16,6 +16,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q5: CPU-Only AI Runtime Depth](#phase-q5-cpu-only-ai-runtime-depth)
 - [Phase Q6: Security Enforcement](#phase-q6-security-enforcement)
 - [Phase Q7: QEMU Release Candidate](#phase-q7-qemu-release-candidate)
+- [Phase Q8: Full Filesystem](#phase-q8-full-filesystem)
 
 ## Completion Rule
 
@@ -168,10 +169,31 @@ Release-candidate contract:
 - schema: `osai.qemu.release_candidate_contract.v1`
 - generated CPU report: `build/qemu-cpu-matrix-report.json`
 
+## Phase Q8: Full Filesystem
+
+Goal: move beyond the read-only boot filesystem and single-sector persistence records toward a real mutable filesystem area.
+
+Required work:
+
+- Complete: reserve a separate VirtIO-backed mutable filesystem sector range.
+- Complete: add checksum-protected filesystem metadata.
+- Complete: add explicit read-write mount policy.
+- Complete: add create/update/read/delete file operations.
+- Complete: add commit and rollback boundaries for mutable files.
+- Complete: add QEMU smoke and benchmark gates for mutable filesystem telemetry.
+- Pending: add a real block allocator instead of fixed one-sector file slots.
+- Pending: add directory records and path traversal beyond fixed prefixes.
+- Pending: add larger files spanning multiple sectors.
+- Pending: add crash-consistency transaction replay.
+- Pending: connect service, workspace, and update state to the mutable filesystem.
+
+Definition of done: QEMU proves mutable filesystem mount, mutation, checksum validation, delete behavior, reboot load, and rollback behavior without weakening the read-only boot filesystem boundary. A later production-ready filesystem must replace the fixed-slot test layout with allocation, directories, multi-sector files, and transaction replay.
+
 ## Related Pages
 
 - [[QEMU on macOS|QEMU-on-macOS]]
 - [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
 - [[Hardware Readiness Gate|Hardware-Readiness-Gate]]
+- [[Filesystem and Storage|Filesystem-and-Storage]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[Roadmap]]

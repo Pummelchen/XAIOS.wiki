@@ -83,7 +83,7 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 
 | Milestone | Phase | Deliverable | Status |
 |---:|---|---|---|
-| 34 | Full filesystem | Production-grade mutable filesystem area, mount policy, consistency checks, snapshot boundaries | :large_blue_circle: Active next |
+| 34 | Full filesystem | First mutable filesystem slice done: separate VirtIO sector range, mount policy, checksums, file mutation, commit/rollback telemetry. Production allocator/directories remain. | :large_blue_circle: Active |
 | 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :white_large_square: Pending |
 | 36 | Network stack maturity | Queue-backed UDP/TCP beyond smoke paths, timeouts, retransmit policy, per-core flow ownership | :white_large_square: Pending |
 | 37 | CPU-only model runtime | Real model file loader, tokenizer binding, CPU kernel dispatch boundary, admission checks | :white_large_square: Pending |

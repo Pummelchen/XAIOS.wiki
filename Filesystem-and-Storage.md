@@ -9,6 +9,7 @@ This page describes the minimal storage plan for OSAI.
 - [Storage Layout](#storage-layout)
 - [QEMU First](#qemu-first)
 - [System Image](#system-image)
+- [Mutable Filesystem Slice](#mutable-filesystem-slice)
 - [App Data and Worktrees](#app-data-and-worktrees)
 - [Rollback](#rollback)
 
@@ -40,6 +41,30 @@ Keep these domains separate:
 
 QEMU uses VirtIO block first. The current prototype uses a versioned read-only filesystem header stored in the VirtIO test image. The header records block size, data offset, image size, entry flags, manifest index, and per-file content hashes. The kernel rejects bad metadata, duplicate paths, hash mismatches, and config manifests that point at a missing or non-executable service.
 
+The full-OS track now also has an early mutable filesystem slice in a separate VirtIO block sector range. It is intentionally separate from the read-only boot filesystem and the single-sector persistence record.
+
+| Area | Sector range | Purpose |
+|---|---:|---|
+| Read-only boot filesystem | starts at sector `1` | `/init`, `/bin/service-manager`, config, service descriptor |
+| Persistence records | sector `1536` | boot/service/workspace/sandbox/update snapshot records |
+| Mutable filesystem metadata | sectors `1600-1603` | checksum-protected mutable filesystem metadata |
+| Mutable filesystem data | sectors `1604-1619` | fixed-slot file data and rollback snapshots |
+
+## Mutable Filesystem Slice
+
+The first mutable filesystem implementation provides:
+
+- explicit read-write mount policy;
+- checksum-protected metadata;
+- path policy for `/state/`, `/config/`, and `/logs/`;
+- create/update/read/delete operations;
+- fixed one-sector file slots;
+- per-file rollback snapshot sectors;
+- commit and rollback self-tests;
+- telemetry for mounts, formats, boot loads, files, writes, reads, deletes, commits, rollbacks, rejects, and checksum errors.
+
+This is not the final production filesystem. Remaining work includes a real block allocator, directory records, multi-sector files, transaction replay, and direct integration with service, workspace, and update state.
+
 ## System Image
 
 The system image should be reproducible and generated from scripts. Build artifacts belong in `build/`, `out/`, or another ignored output directory.
@@ -68,3 +93,4 @@ NVMe is the first real storage target after VirtIO. Queue ownership and NUMA loc
 - [[App Agents|App-Agents]]
 - [[Security Model|Security-Model]]
 - [[Driver Model|Driver-Model]]
+- [[Project Tracker|Project-Tracker]]
