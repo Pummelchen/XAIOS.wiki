@@ -17,6 +17,9 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q6: Security Enforcement](#phase-q6-security-enforcement)
 - [Phase Q7: QEMU Release Candidate](#phase-q7-qemu-release-candidate)
 - [Phase Q8: Full Filesystem](#phase-q8-full-filesystem)
+- [Phase Q9: Process Supervisor](#phase-q9-process-supervisor)
+- [Phase Q10: Network Stack Maturity](#phase-q10-network-stack-maturity)
+- [Phase Q11: CPU-Only Model Runtime](#phase-q11-cpu-only-model-runtime)
 
 ## Completion Rule
 
@@ -226,6 +229,23 @@ Required work:
 - Complete: expand smoke, benchmark, readiness, and RC contract gates.
 
 Definition of done: QEMU boot proves UDP flow reuse, UDP expiry, TCP establishment, TCP retransmit, TCP timeout, queue RX/TX/completion accounting, zero queue backpressure drops, and zero flow/core mismatches. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the mature networking telemetry.
+
+## Phase Q11: CPU-Only Model Runtime
+
+Goal: turn the earlier CPU-AI runtime boundary into a file-backed QEMU model runtime contract.
+
+Required work:
+
+- Complete: add `/models/cpu-ai-mvp.osaimodel` to the VirtIO-backed read-only filesystem.
+- Complete: increase the ROFS header to 1024 bytes so the filesystem can carry the model file cleanly.
+- Complete: validate model magic, version, quantization, flags, ranges, tokenizer size, private KV/cache requirement, and payload checksum.
+- Complete: reject missing model files, checksum failures, undersized tokenizer tables, GPU-required models, and undersized KV/cache bindings.
+- Complete: bind a tokenizer table from the model file instead of hardcoded token ids.
+- Complete: dispatch deterministic CPU decode through a runtime id and count kernel dispatches.
+- Complete: keep shared model weights read-only and private KV/cache per AI Cell.
+- Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates.
+
+Definition of done: QEMU boot proves a CPU-only model file is loaded from ROFS, admitted into a shared read-only model arena, used by multiple AI Cells with private KV/cache arenas, and rejected correctly for malformed or GPU-required model configurations. Telemetry includes model file loads/rejects, loaded bytes, manifest validations, tokenizer binds, CPU kernel dispatches, admission rejects, and checksum failures.
 
 ## Related Pages
 

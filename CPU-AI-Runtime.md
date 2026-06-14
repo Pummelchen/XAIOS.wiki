@@ -43,7 +43,20 @@ The loader should:
 
 Initial model format support is an open implementation choice. GGUF is a practical first candidate for quantized CPU-only local models. SafeTensors may be useful for tensor metadata and validation later, but no format should be treated as final until recorded in [[Open Decisions|Open-Decisions]].
 
-For the QEMU bring-up path, the current MVP uses a small internal manifest format to prove the OS contract before selecting a production model file format. The manifest records CPU-only flags, quantization, tokenizer id, runtime id, shared weight range, tokenizer metadata range, and required private KV/cache bytes. Invalid manifests, undersized KV/cache bindings, and GPU-required manifests fail closed and increment telemetry.
+For the QEMU full-OS path, the current MVP uses a small deterministic model file at `/models/cpu-ai-mvp.osaimodel` inside the VirtIO-backed read-only filesystem. This is a real file-loader boundary for QEMU correctness, not a production model format decision.
+
+The QEMU model file records:
+
+- magic and version;
+- CPU-only flags;
+- 8-bit quantization metadata;
+- shared weight range;
+- byte-table tokenizer range;
+- deterministic CPU runtime id;
+- required private KV/cache bytes;
+- FNV-1a payload checksum.
+
+Invalid manifests, checksum failures, undersized tokenizer tables, undersized KV/cache bindings, missing model files, and GPU-required manifests fail closed and increment telemetry.
 
 ## Model Arena Layout
 
@@ -65,7 +78,23 @@ The model arena is shared read-only. The KV/cache arena is private per embedded 
 
 Tokenization can run outside the hottest inference loop if that improves isolation. Tokenizer memory and source-context memory should be accounted separately from model weights and KV/cache.
 
-The QEMU MVP keeps tokenization and deterministic decode as separate runtime stages. This is not a production model implementation; it is a correctness gate that proves AI Cells bind shared read-only weights, private KV/cache arenas, and tokenizer/runtime state through explicit contracts.
+The QEMU MVP keeps tokenization and deterministic decode as separate runtime stages. The tokenizer binds a 256-entry byte table from the loaded model file. The CPU dispatch boundary calls the deterministic CPU kernel through the runtime id and records dispatch telemetry.
+
+This is not a production model implementation; it is a correctness gate that proves AI Cells bind shared read-only weights, private KV/cache arenas, and tokenizer/runtime state through explicit contracts.
+
+## QEMU Telemetry
+
+Milestone 37 requires QEMU telemetry for:
+
+- `cpu_ai_model_file_loads`;
+- `cpu_ai_model_file_rejects`;
+- `cpu_ai_model_bytes_loaded`;
+- `cpu_ai_manifest_validations`;
+- `cpu_ai_tokenizer_binds`;
+- `cpu_ai_kernel_dispatches`;
+- `cpu_ai_admission_rejects`;
+- `cpu_ai_checksum_failures`;
+- the earlier model-load, tokenizer-call, runtime-call, KV-write, shared-weight, and GPU-reject counters.
 
 ## Acceleration Boundary
 
