@@ -84,8 +84,8 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 | Milestone | Phase | Deliverable | Status |
 |---:|---|---|---|
 | 34 | Full filesystem | Allocator-backed mutable filesystem with directories, multi-sector files, journal replay, service/workspace/update records, commit/rollback telemetry | :white_check_mark: Done |
-| 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :large_blue_circle: Active next |
-| 36 | Network stack maturity | Queue-backed UDP/TCP beyond smoke paths, timeouts, retransmit policy, per-core flow ownership | :white_large_square: Pending |
+| 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :white_check_mark: Done |
+| 36 | Network stack maturity | Queue-backed UDP/TCP beyond smoke paths, timeouts, retransmit policy, per-core flow ownership | :large_blue_circle: Active next |
 | 37 | CPU-only model runtime | Real model file loader, tokenizer binding, CPU kernel dispatch boundary, admission checks | :white_large_square: Pending |
 | 38 | AI Cell production contract | Stable AI Cell descriptor ABI, resource admission, arena accounting, queue binding, workspace lifecycle | :white_large_square: Pending |
 | 39 | Security hardening | Signed update policy, key handling, admin capability model, sandbox escape tests, rollback authorization | :white_large_square: Pending |

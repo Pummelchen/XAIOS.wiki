@@ -189,6 +189,25 @@ Required work:
 
 Definition of done: QEMU proves mutable filesystem mount, mutation, checksum validation, allocation, directory records, multi-sector files, journal replay, delete behavior, reboot load, and rollback behavior without weakening the read-only boot filesystem boundary. A later production-ready filesystem can add a POSIX-like surface and larger storage area, but the QEMU contract no longer depends on fixed one-sector file slots.
 
+## Phase Q9: Process Supervisor
+
+Goal: make the service manager behave like a small supervisor instead of a single child-service smoke test.
+
+Required work:
+
+- Complete: track parent-child service tree edges.
+- Complete: store child parent metadata in the service record.
+- Complete: allow service configuration to apply to child services, not only `/init`.
+- Complete: enforce child restart policy and `max_restarts`.
+- Complete: add a controlled child crash path through the userspace service manager.
+- Complete: restart a failed child when policy allows it.
+- Complete: clean up service runtime state after exit or crash.
+- Complete: count service logs globally and per service.
+- Complete: count process address-space reclamation after EL0 process exit.
+- Complete: add smoke, benchmark, readiness, and contract gates for supervisor telemetry.
+
+Definition of done: `/bin/service-manager` defines `/svc/source-index` as a child of `/init`, starts it, proves restart denial while policy is `never`, reconfigures it to `always`, logs a service event, injects a controlled crash, and observes the supervisor cleanup/restart path. Telemetry includes `service_tree_edges`, `service_restarts`, `service_crashes`, `service_cleanups`, `service_log_records`, and `user_process_reclaims`.
+
 ## Related Pages
 
 - [[QEMU on macOS|QEMU-on-macOS]]
