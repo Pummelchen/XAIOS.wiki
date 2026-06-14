@@ -12,7 +12,8 @@ The tracker is intentionally conservative. A checked item means the local reposi
 - [Current Phase Summary](#current-phase-summary)
 - [Milestones 0-33: QEMU Readiness Track](#milestones-0-33-qemu-readiness-track)
 - [Milestones 34-42: Full OS Completion Track](#milestones-34-42-full-os-completion-track)
-- [Milestones 43+: CPU Implementation Track](#milestones-43-cpu-implementation-track)
+- [Milestones 43-51: Intel Desktop QEMU Track](#milestones-43-51-intel-desktop-qemu-track)
+- [Milestones 52-59: QEMU-Only Hardening Track](#milestones-52-59-qemu-only-hardening-track)
 - [Post-Full-OS CPU Implementation Backlog](#post-full-os-cpu-implementation-backlog)
 - [Current Rule](#current-rule)
 - [Related Pages](#related-pages)
@@ -36,7 +37,8 @@ The tracker is intentionally conservative. A checked item means the local reposi
 | 23-33 | QEMU release-candidate readiness | :white_check_mark: Done | `make qemu-readiness-gate` |
 | 34-42 | Full OS completion | :white_check_mark: Done | `make qemu-full-os-rc` |
 | 43-51 | Intel Desktop QEMU bring-up and hardware gate | :white_check_mark: Done | `make intel-desktop-gate` |
-| 52+ | CPU and hardware implementations | :large_blue_circle: Active next | physical hardware and follow-on ports |
+| 52-59 | QEMU-only hardening after Intel Desktop QEMU path | :white_check_mark: Done | `make qemu-post51-gate` |
+| 60+ | CPU and hardware implementations | :large_blue_circle: Active later | physical hardware and follow-on ports |
 
 ## Milestones 0-33: QEMU Readiness Track
 
@@ -95,7 +97,7 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 | 41 | Admin control plane | SSH-only/admin shell plan, service inspection, status export, log retrieval, remote-safe commands | :white_check_mark: Done |
 | 42 | Full OS release candidate | Full QEMU OS gate with stable ABI, filesystem, process, networking, AI Cell, security, and telemetry contracts | :white_check_mark: Done |
 
-## Milestones 43+: CPU Implementation Track
+## Milestones 43-51: Intel Desktop QEMU Track
 
 These milestones start after the QEMU full OS release candidate. They are implementation work for CPU and hardware targets, not performance claims.
 
@@ -110,6 +112,21 @@ These milestones start after the QEMU full OS release candidate. They are implem
 | 49 | Intel Desktop placement policy | P-core/E-core metadata, SMT policy, hot-core isolation telemetry | :white_check_mark: Done |
 | 50 | Intel Desktop OS contract port | Bring QEMU full OS contracts onto x86_64: userspace, filesystem, networking, AI Cell, security, telemetry | :white_check_mark: Done |
 | 51 | Intel Desktop hardware gate | QEMU release-candidate gate for Intel Desktop with physical hardware and tuned Linux/BSD baselines still required before performance claims | :white_check_mark: Done |
+
+## Milestones 52-59: QEMU-Only Hardening Track
+
+These milestones stay on macOS with QEMU while physical hardware is not yet available. They deepen correctness and regression coverage without claiming hardware performance.
+
+| Milestone | Phase | Deliverable | Status |
+|---:|---|---|---|
+| 52 | QEMU regression suite | Process, filesystem rollback, AI Cell conflict, network state, security denial, and telemetry regression report | :white_check_mark: Done |
+| 53 | Fault injection | Controlled page/RO/NX faults plus expected bad syscall, malformed packet, block error, corrupt state, update, rollback, and AI Cell denial paths | :white_check_mark: Done |
+| 54 | ABI contract tests | Source-level syscall/capability, initramfs, telemetry, CPU-AI model, AI Cell, persistence, service, security, update, admin, and CPU matrix contract checks | :white_check_mark: Done |
+| 55 | Deterministic boot loop | Three repeated QEMU smoke boots with invariant checks for boot shape and zero hot-path migration/context switch counters | :white_check_mark: Done |
+| 56 | Userspace expansion | Userland control-plane checks for status, services, cells, telemetry, rollback, admin export, and remote-safe commands | :white_check_mark: Done |
+| 57 | Network stack tests | UDP flow lifecycle, TCP timeout/retransmit, malformed drops, per-core queue ownership, and latency counter checks | :white_check_mark: Done |
+| 58 | CPU-only AI runtime simulator | Deterministic CPU-only model loader, tokenizer/runtime boundary, shared weights, private KV/cache, GPU rejection, admission, and checksum checks | :white_check_mark: Done |
+| 59 | Developer UX | Make target coverage, documentation markers, QEMU dry-run validation, and aggregate post-51 gate report | :white_check_mark: Done |
 
 ## Post-Full-OS CPU Implementation Backlog
 
@@ -167,7 +184,7 @@ CPU-specific implementation work starts after milestone 42. QEMU CPU profiles re
 
 ## Current Rule
 
-Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
+Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Milestones 52-59 are complete when `make qemu-post51-gate` writes `build/qemu-post51-gate-report.json` with `status=pass`. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
 
 ## Related Pages
 

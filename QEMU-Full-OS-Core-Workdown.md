@@ -25,6 +25,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q14: Update and Rollback System](#phase-q14-update-and-rollback-system)
 - [Phase Q15: Admin Control Plane](#phase-q15-admin-control-plane)
 - [Phase Q16: Full OS Release Candidate](#phase-q16-full-os-release-candidate)
+- [Phase Q17: Post-51 QEMU Hardening](#phase-q17-post-51-qemu-hardening)
 
 ## Completion Rule
 
@@ -341,6 +342,28 @@ Required work:
 - Complete: emit `build/qemu-full-os-rc-report.json` with `qemu_full_os_complete=true` only when every RC check passes.
 
 Definition of done: `make qemu-full-os-rc` exits 0, writes a report with schema `osai.qemu.full_os_release_candidate.v1`, marks milestone 42 complete, and allows Intel Desktop bring-up to become the next active implementation phase.
+
+## Phase Q17: Post-51 QEMU Hardening
+
+Goal: keep improving correctness on macOS/QEMU while physical Intel, Xeon, AMD, and ARM/NVIDIA hardware is not yet available.
+
+Current status:
+
+- Done: milestone 52 QEMU regression suite with `build/qemu-milestone-52-regression-suite.json`.
+- Done: milestone 53 fault injection suite with `build/qemu-milestone-53-fault-injection.json`.
+- Done: milestone 54 ABI contract tests with `build/qemu-milestone-54-abi-contract.json`.
+- Done: milestone 55 deterministic boot loop with `build/qemu-milestone-55-boot-loop.json`.
+- Done: milestone 56 userspace control-plane suite with `build/qemu-milestone-56-userspace-suite.json`.
+- Done: milestone 57 network stack suite with `build/qemu-milestone-57-network-suite.json`.
+- Done: milestone 58 CPU-only AI runtime simulator suite with `build/qemu-milestone-58-cpu-ai-suite.json`.
+- Done: milestone 59 developer UX suite with `build/qemu-milestone-59-developer-ux.json`.
+- Done: aggregate post-51 report with `build/qemu-post51-gate-report.json`.
+
+Definition of done: `make qemu-post51-gate` runs milestones 52-59 and writes a passing aggregate report. These are QEMU correctness gates only and do not replace physical hardware validation.
+
+Verification:
+
+- `make qemu-post51-gate`
 
 ## Related Pages
 

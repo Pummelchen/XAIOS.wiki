@@ -57,6 +57,7 @@ The following contracts must remain green before Intel Desktop work starts:
 - AI Cell lifecycle, core leases, shared model arena, private KV/cache, source index, Git workspace, sandbox, CPU-AI runtime, and low-latency network smoke paths emit telemetry.
 - Hot AI core telemetry reports zero migration and zero involuntary context switches under the QEMU gate.
 - CPU matrix tiers validate the default ARM64 host/HVF smoke path, ARM64 TCG boot probes, and Intel/AMD x86_64 smoke-boot profiles.
+- Post-51 QEMU-only hardening validates regression coverage, fault injection, ABI contracts, deterministic boot loops, userspace control-plane behavior, networking behavior, CPU-only AI runtime behavior, and developer UX through `make qemu-post51-gate`.
 
 ## Out of Scope Before Intel
 
