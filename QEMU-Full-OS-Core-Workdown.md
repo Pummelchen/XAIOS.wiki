@@ -24,6 +24,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q13: Security Hardening](#phase-q13-security-hardening)
 - [Phase Q14: Update and Rollback System](#phase-q14-update-and-rollback-system)
 - [Phase Q15: Admin Control Plane](#phase-q15-admin-control-plane)
+- [Phase Q16: Full OS Release Candidate](#phase-q16-full-os-release-candidate)
 
 ## Completion Rule
 
@@ -323,6 +324,23 @@ Required work:
 - Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for the admin control plane.
 
 Definition of done: QEMU boot proves `/bin/service-manager` runs admin policy, service status, status export, log retrieval, and remote-safe command checks from EL0. `python3 ./scripts/qemu-benchmark.py` reports `admin_control_plane_active=true`, and `make qemu-readiness-gate` requires the admin telemetry and contract section.
+
+## Phase Q16: Full OS Release Candidate
+
+Goal: close the QEMU full OS track with one final release-candidate gate before Intel Desktop implementation starts.
+
+Required work:
+
+- Complete: add `make qemu-full-os-rc` as the final QEMU full OS gate.
+- Complete: run the full `make qemu-readiness-gate` matrix from the final gate.
+- Complete: validate the frozen QEMU contract at `contracts/qemu-rc-v1.json`.
+- Complete: verify the source syscall/capability ABI matches the frozen contract.
+- Complete: validate benchmark, preview, readiness, and CPU matrix reports.
+- Complete: require all correctness benchmark gates to pass.
+- Complete: preserve `performance_claims_allowed=false`.
+- Complete: emit `build/qemu-full-os-rc-report.json` with `qemu_full_os_complete=true` only when every RC check passes.
+
+Definition of done: `make qemu-full-os-rc` exits 0, writes a report with schema `osai.qemu.full_os_release_candidate.v1`, marks milestone 42 complete, and allows Intel Desktop bring-up to become the next active implementation phase.
 
 ## Related Pages
 
