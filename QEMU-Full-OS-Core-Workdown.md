@@ -208,6 +208,25 @@ Required work:
 
 Definition of done: `/bin/service-manager` defines `/svc/source-index` as a child of `/init`, starts it, proves restart denial while policy is `never`, reconfigures it to `always`, logs a service event, injects a controlled crash, and observes the supervisor cleanup/restart path. Telemetry includes `service_tree_edges`, `service_restarts`, `service_crashes`, `service_cleanups`, `service_log_records`, and `user_process_reclaims`.
 
+## Phase Q10: Network Stack Maturity
+
+Goal: turn the QEMU network path from a queue-backed smoke fixture into a stricter TCP/UDP lifecycle contract.
+
+Required work:
+
+- Complete: route packets through deterministic flow-to-queue selection.
+- Complete: keep established UDP flows pinned to their owning queue and cell.
+- Complete: add explicit RX/TX/completion accounting for queue rings.
+- Complete: add UDP flow hit tracking.
+- Complete: add UDP idle expiry.
+- Complete: add TCP established/closed counters.
+- Complete: add TCP retransmit-before-timeout policy for SYN-received flows.
+- Complete: keep TCP timeout behavior after retransmit.
+- Complete: add telemetry for queue backpressure drops and flow/core mismatches.
+- Complete: expand smoke, benchmark, readiness, and RC contract gates.
+
+Definition of done: QEMU boot proves UDP flow reuse, UDP expiry, TCP establishment, TCP retransmit, TCP timeout, queue RX/TX/completion accounting, zero queue backpressure drops, and zero flow/core mismatches. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the mature networking telemetry.
+
 ## Related Pages
 
 - [[QEMU on macOS|QEMU-on-macOS]]

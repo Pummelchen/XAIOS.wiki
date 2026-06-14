@@ -8,6 +8,7 @@ This page defines the low-latency TCP/UDP networking direction for OSAI.
 
 - [Goal](#goal)
 - [Queue Ownership](#queue-ownership)
+- [QEMU Implementation Status](#qemu-implementation-status)
 - [Polling and Interrupts](#polling-and-interrupts)
 - [Copy Policy](#copy-policy)
 - [Metrics](#metrics)
@@ -25,6 +26,21 @@ Networking should support:
 - RSS or equivalent flow steering where hardware supports it;
 - stable packet processing on the owning core;
 - NIC queues assigned to AI Cells where hardware and safety allow.
+
+## QEMU Implementation Status
+
+Milestone 36 completes the QEMU network maturity contract. The current QEMU path proves:
+
+- deterministic flow-to-queue routing;
+- UDP flow reuse on the owning queue;
+- UDP idle expiry;
+- TCP establishment and closed-state accounting;
+- TCP retransmit-before-timeout policy for SYN-received flows;
+- queue RX/TX/completion telemetry;
+- zero queue backpressure drops in the QEMU gate;
+- zero flow/core mismatches in the QEMU gate.
+
+This is a correctness contract, not a physical NIC performance claim. Hardware-specific queue steering, interrupt moderation, and throughput tuning remain post-full-OS platform work.
 
 ## Polling and Interrupts
 
