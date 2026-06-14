@@ -11,6 +11,7 @@ This page describes the evolving security model for OSAI.
 - [Build and Test Sandboxes](#build-and-test-sandboxes)
 - [Administration](#administration)
 - [Updates and Rollback](#updates-and-rollback)
+- [Sandbox Escape Rejection](#sandbox-escape-rejection)
 
 ## Capability Model
 
@@ -23,6 +24,10 @@ The QEMU core now enforces the first local policy layer for:
 - Git workspace ownership for sync, patch apply, and patch revert;
 - build sandbox ownership for build and rollback operations;
 - service update and rollback authorization;
+- separate administrative capability checks;
+- signed update generation replay rejection;
+- signed update development-key id validation;
+- sandbox path escape rejection;
 - credential and private-key material rejection in logs, update strings, patch IDs, and benchmark records.
 
 These checks are still QEMU-stage policy fixtures. They are intended to prove fail-closed integration and telemetry before the production security model is finalized.
@@ -41,15 +46,29 @@ Build and test jobs should run in isolated cells or sandboxes. They should not i
 
 Administration should be SSH-only. Password login should be disabled by default. Serial access is for early bring-up and recovery.
 
+The QEMU security-hardening gate introduces `OSAI_CAP_ADMIN` as a separate
+administrative capability. Signed updates require both `OSAI_CAP_UPDATE` and
+`OSAI_CAP_ADMIN`; a process with update capability alone is still denied.
+
 ## Updates and Rollback
 
 Signed updates, patch review, audit logs, and rollback are required for safe code-changing agents.
 
 The QEMU signed-update check uses a strict development-key format:
 
-`osai-update:v1:sha256=<64 hex chars>:sig=OSAI-QEMU-DEV-KEY`
+`osai-update:v1:gen=<monotonic>:sha256=<64 hex>:key=OSAI-QEMU-DEV-PUBKEY:sig=<64 hex>`
 
-This is not a production signing scheme. It exists to exercise parser, policy, denial, and telemetry paths until real key management is added.
+The generation must be strictly monotonic. Replayed generations are rejected.
+The key id must match the QEMU development public key id. This is not a
+production signing scheme; it exists to exercise parser, policy, denial, replay,
+key, and telemetry paths until real key management is added.
+
+## Sandbox Escape Rejection
+
+QEMU build/test sandbox manifests reject relative paths, `..` path components,
+and duplicate slash escapes before a sandbox can be created. This prevents
+workspace and artifact paths from escaping their declared roots during the QEMU
+contract stage.
 
 ## Secret Rule
 

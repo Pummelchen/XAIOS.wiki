@@ -21,6 +21,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q10: Network Stack Maturity](#phase-q10-network-stack-maturity)
 - [Phase Q11: CPU-Only Model Runtime](#phase-q11-cpu-only-model-runtime)
 - [Phase Q12: AI Cell Production Contract](#phase-q12-ai-cell-production-contract)
+- [Phase Q13: Security Hardening](#phase-q13-security-hardening)
 
 ## Completion Rule
 
@@ -266,6 +267,24 @@ Required work:
 - Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for descriptor and resource-contract counters.
 
 Definition of done: QEMU boot proves valid AI Cell descriptors are accepted, malformed descriptors are rejected, resource conflicts fail closed, arenas are reserved and released, queue/workspace ownership is balanced, and the final telemetry reports zero currently reserved AI Cell arena pages with nonzero peak usage. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the AI Cell contract telemetry.
+
+## Phase Q13: Security Hardening
+
+Goal: make the QEMU security policy explicit enough that later update, admin, and hardware-port work cannot bypass it accidentally.
+
+Required work:
+
+- Complete: add `OSAI_CAP_ADMIN` as a separate administrative capability.
+- Complete: require both `OSAI_CAP_UPDATE` and `OSAI_CAP_ADMIN` for signed update authorization.
+- Complete: replace the earlier update-token stub with a structured development public-key signature format.
+- Complete: require strictly monotonic update generations and reject replayed updates.
+- Complete: track update key accepts and rejects.
+- Complete: reject sandbox path traversal and duplicate slash escape attempts.
+- Complete: preserve rollback authorization fail-closed behavior.
+- Complete: emit telemetry for admin denials, update authorization, replay rejection, key accept/reject, and sandbox escape rejection.
+- Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for the hardened policy.
+
+Definition of done: QEMU boot proves missing admin capability, bad update key, replayed update generation, sandbox path escape, credential material, rollback denial, and signed update authorization paths are all exercised and counted. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the security-hardening telemetry.
 
 ## Related Pages
 

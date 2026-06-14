@@ -23,7 +23,8 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 - Goal: keep the main repository ready for source implementation.
 - Allowed files: `.gitignore`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`.
 - Implementation requirements: no generated artifacts, no secrets, README links point to existing wiki pages.
-- Commands to run: `git status`, `rg -n "github_pat_|ghp_|BEGIN .*PRIVATE KEY" .`.
+- Commands to run: `git status`, and the repository secret-scan command from
+  `SECURITY.md`.
 - Tests: README link sanity.
 - Expected output or boot log: clean status except intended docs.
 - Definition of done: repo is clean and implementation-ready.
