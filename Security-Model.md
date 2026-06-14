@@ -50,6 +50,12 @@ The QEMU security-hardening gate introduces `OSAI_CAP_ADMIN` as a separate
 administrative capability. Signed updates require both `OSAI_CAP_UPDATE` and
 `OSAI_CAP_ADMIN`; a process with update capability alone is still denied.
 
+The QEMU admin-control-plane gate now runs admin commands from the EL0
+`/bin/service-manager` process. The admin surface records an SSH-only,
+no-password-login policy, inspects service status, persists status exports at
+`/state/services/admin.state`, retrieves log metadata, and rejects unsafe
+remote admin commands outside the allowlist.
+
 ## Updates and Rollback
 
 Signed updates, patch review, audit logs, and rollback are required for safe code-changing agents.

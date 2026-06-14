@@ -90,8 +90,8 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 | 38 | AI Cell production contract | Stable AI Cell descriptor ABI, resource admission, arena accounting, queue binding, workspace lifecycle | :white_check_mark: Done |
 | 39 | Security hardening | Signed update policy, key handling, admin capability model, sandbox escape tests, rollback authorization | :white_check_mark: Done |
 | 40 | Update and rollback system | Install/update transaction records, rollback points, boot fallback, failed-update recovery | :white_check_mark: Done |
-| 41 | Admin control plane | SSH-only/admin shell plan, service inspection, status export, log retrieval, remote-safe commands | :large_blue_circle: Active next |
-| 42 | Full OS release candidate | Full QEMU OS gate with stable ABI, filesystem, process, networking, AI Cell, security, and telemetry contracts | :white_large_square: Pending |
+| 41 | Admin control plane | SSH-only/admin shell plan, service inspection, status export, log retrieval, remote-safe commands | :white_check_mark: Done |
+| 42 | Full OS release candidate | Full QEMU OS gate with stable ABI, filesystem, process, networking, AI Cell, security, and telemetry contracts | :large_blue_circle: Active next |
 
 ## Post-Full-OS CPU Implementation Backlog
 
@@ -99,53 +99,53 @@ CPU-specific implementation work starts after milestone 42. QEMU CPU profiles re
 
 ### ARM64 and ARM/NVIDIA Profiles
 
-| Profile | CPU type | QEMU support | Implementation status | Notes |
-|---|---|---:|---|---|
-| Apple Silicon local smoke | `host` | yes, HVF | :white_large_square: Pending after full OS | Fast local correctness profile on the M3 development host. |
-| ARMv8 weak baseline | `cortex-a53` | yes | :white_large_square: Pending after full OS | Minimum compatibility profile. |
-| ARMv8 common baseline | `cortex-a72` | yes | :white_large_square: Pending after full OS | Portable AArch64 fallback profile. |
-| Modern ARM client | `cortex-a76` | yes | :white_large_square: Pending after full OS | Useful for newer non-server ARM behavior. |
-| Newer ARM client | `cortex-a710` | yes | :white_large_square: Pending after full OS | Useful for ARMv9-style compatibility planning. |
-| ARM server baseline | `neoverse-n1` | yes | :white_large_square: Pending after full OS | Graviton2-class approximation. |
-| Modern ARM server | `neoverse-n2` | yes | :white_large_square: Pending after full OS | Practical substitute for some newer ARM server behavior. |
-| High-performance ARM server | `neoverse-v1` | yes | :white_large_square: Pending after full OS | High-end ARM server feature path. |
-| NVIDIA/Apple approximation | `neoverse-v2` | no local QEMU model | :white_large_square: Pending after full OS | Use `neoverse-n2`, `neoverse-v1`, or `max` until hardware validation. |
-| Future feature exposure | `max` | yes | :white_large_square: Pending after full OS | Broad QEMU feature exposure. |
+| Profile | CPU type | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
+|---|---|---:|---|---|---|
+| Apple Silicon local smoke | `host` | yes, HVF | :white_check_mark: Passing default smoke | :white_large_square: Pending after full OS | Fast local correctness profile on the M3 development host. |
+| ARMv8 weak baseline | `cortex-a53` | yes | :white_check_mark: Passing boot probe | :white_large_square: Pending after full OS | Minimum compatibility profile. |
+| ARMv8 common baseline | `cortex-a72` | yes | :white_check_mark: Passing boot probe | :white_large_square: Pending after full OS | Portable AArch64 fallback profile. |
+| Modern ARM client | `cortex-a76` | yes | :white_large_square: Not in gate yet | :white_large_square: Pending after full OS | Useful for newer non-server ARM behavior. |
+| Newer ARM client | `cortex-a710` | yes | :white_large_square: Not in gate yet | :white_large_square: Pending after full OS | Useful for ARMv9-style compatibility planning. |
+| ARM server baseline | `neoverse-n1` | yes | :white_check_mark: Passing boot probe | :white_large_square: Pending after full OS | Graviton2-class approximation. |
+| Modern ARM server | `neoverse-n2` | yes | :white_check_mark: Passing boot probe | :white_large_square: Pending after full OS | Practical substitute for some newer ARM server behavior. |
+| High-performance ARM server | `neoverse-v1` | yes | :white_check_mark: Passing boot probe | :white_large_square: Pending after full OS | High-end ARM server feature path. |
+| NVIDIA/Apple approximation | `neoverse-v2` | no local QEMU model | :warning: Substitute required | :white_large_square: Pending after full OS | Use `neoverse-n2`, `neoverse-v1`, or `max` until hardware validation. |
+| Future feature exposure | `max` | yes | :white_check_mark: Passing boot probe | :white_large_square: Pending after full OS | Broad QEMU feature exposure. |
 
 ### Intel Desktop Profiles
 
-| Profile | CPU type | QEMU support | Implementation status | Notes |
-|---|---|---:|---|---|
-| Conservative Intel Desktop | `Skylake-Client` | yes | :white_large_square: Pending after full OS | First x86_64 desktop compatibility profile. |
-| Intended Intel Desktop target | `AlderLake` | no local QEMU model | :white_large_square: Pending after full OS | Use `max` as the QEMU stand-in; validate on physical hardware. |
-| Broad desktop feature exposure | `max` | yes | :white_large_square: Pending after full OS | Compatibility stress profile, not a real CPU generation. |
+| Profile | CPU type | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
+|---|---|---:|---|---|---|
+| Conservative Intel Desktop | `Skylake-Client` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | First x86_64 desktop compatibility profile. |
+| Intended Intel Desktop target | `AlderLake` | no local QEMU model | :white_check_mark: `max` stand-in dry-run | :white_large_square: Pending after full OS | Use `max` as the QEMU stand-in; validate on physical hardware. |
+| Broad desktop feature exposure | `max` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Compatibility stress profile, not a real CPU generation. |
 
 ### Intel Xeon and Server Profiles
 
-| Profile | CPU type | QEMU support | Implementation status | Notes |
-|---|---|---:|---|---|
-| Conservative Xeon baseline | `Skylake-Server` | yes | :white_large_square: Pending after full OS | First server x86_64 compatibility profile. |
-| Post-Skylake Xeon | `Cascadelake-Server` | yes | :white_large_square: Pending after full OS | Useful for server feature-detection paths. |
-| Xeon compatibility | `Cooperlake` | yes | :white_large_square: Pending after full OS | Server feature coverage. |
-| Modern Xeon baseline | `Icelake-Server` | yes | :white_large_square: Pending after full OS | Newer server features and paging planning. |
-| High-end Xeon | `SapphireRapids` | yes | :white_large_square: Pending after full OS | AMX/vector policy planning. |
-| Future Xeon | `GraniteRapids` | yes | :white_large_square: Pending after full OS | Forward compatibility. |
-| Future Xeon | `DiamondRapids` | yes | :white_large_square: Pending after full OS | Very new Intel server feature detection. |
-| Dense-core Xeon | `SierraForest` | yes | :white_large_square: Pending after full OS | Server E-core policy planning. |
-| Dense-core Xeon | `ClearwaterForest` | yes | :white_large_square: Pending after full OS | Forward dense-core compatibility. |
-| Server-edge Intel Atom | `Denverton` | yes | :white_large_square: Pending after full OS | Lower-power server/edge profile. |
-| Server-edge Intel Atom | `Snowridge` | yes | :white_large_square: Pending after full OS | Network-edge profile. |
-| Broad server feature exposure | `max` | yes | :white_large_square: Pending after full OS | Compatibility stress profile. |
+| Profile | CPU type | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
+|---|---|---:|---|---|---|
+| Conservative Xeon baseline | `Skylake-Server` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | First server x86_64 compatibility profile. |
+| Post-Skylake Xeon | `Cascadelake-Server` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Useful for server feature-detection paths. |
+| Xeon compatibility | `Cooperlake` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Server feature coverage. |
+| Modern Xeon baseline | `Icelake-Server` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Newer server features and paging planning. |
+| High-end Xeon | `SapphireRapids` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | AMX/vector policy planning. |
+| Future Xeon | `GraniteRapids` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Forward compatibility. |
+| Future Xeon | `DiamondRapids` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Very new Intel server feature detection. |
+| Dense-core Xeon | `SierraForest` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Server E-core policy planning. |
+| Dense-core Xeon | `ClearwaterForest` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Forward dense-core compatibility. |
+| Server-edge Intel Atom | `Denverton` | yes | :white_large_square: Not in gate yet | :white_large_square: Pending after full OS | Lower-power server/edge profile. |
+| Server-edge Intel Atom | `Snowridge` | yes | :white_large_square: Not in gate yet | :white_large_square: Pending after full OS | Network-edge profile. |
+| Broad server feature exposure | `max` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Compatibility stress profile. |
 
 ### AMD x86_64 Profiles
 
-| Profile | CPU type | QEMU support | Implementation status | Notes |
-|---|---|---:|---|---|
-| AMD EPYC baseline | `EPYC` | yes | :white_large_square: Pending after full OS | Zen-era server compatibility. |
-| AMD EPYC Rome | `EPYC-Rome` | yes | :white_large_square: Pending after full OS | Zen 2 server compatibility. |
-| AMD EPYC Milan | `EPYC-Milan` | yes | :white_large_square: Pending after full OS | Zen 3 server compatibility. |
-| AMD EPYC Genoa | `EPYC-Genoa` | yes | :white_large_square: Pending after full OS | Zen 4 server compatibility. |
-| AMD EPYC Turin | `EPYC-Turin` | yes | :white_large_square: Pending after full OS | Newer AMD server compatibility. |
+| Profile | CPU type | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
+|---|---|---:|---|---|---|
+| AMD EPYC baseline | `EPYC` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Zen-era server compatibility. |
+| AMD EPYC Rome | `EPYC-Rome` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Zen 2 server compatibility. |
+| AMD EPYC Milan | `EPYC-Milan` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Zen 3 server compatibility. |
+| AMD EPYC Genoa | `EPYC-Genoa` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Zen 4 server compatibility. |
+| AMD EPYC Turin | `EPYC-Turin` | yes | :white_check_mark: Passing dry-run | :white_large_square: Pending after full OS | Newer AMD server compatibility. |
 
 ## Current Rule
 

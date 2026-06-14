@@ -23,6 +23,7 @@ The QEMU hardware-readiness gate is useful, but it is not the same as a complete
 - [Phase Q12: AI Cell Production Contract](#phase-q12-ai-cell-production-contract)
 - [Phase Q13: Security Hardening](#phase-q13-security-hardening)
 - [Phase Q14: Update and Rollback System](#phase-q14-update-and-rollback-system)
+- [Phase Q15: Admin Control Plane](#phase-q15-admin-control-plane)
 
 ## Completion Rule
 
@@ -304,6 +305,24 @@ Required work:
 - Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for the update rollback system.
 
 Definition of done: QEMU boot proves one staged update fails and recovers through boot fallback, and another staged update commits and rolls back through the same rollback path. Update records include generation, state, target, and rollback metadata. `make qemu-smoke`, `python3 ./scripts/qemu-benchmark.py`, and `make qemu-readiness-gate` require the update rollback telemetry.
+
+## Phase Q15: Admin Control Plane
+
+Goal: make the QEMU admin surface explicit and testable before the final full OS release-candidate gate.
+
+Required work:
+
+- Complete: grant admin capability only to the EL0 service-manager process.
+- Complete: report the SSH-only, no-password-login admin policy.
+- Complete: inspect service status through `admin status <service>`.
+- Complete: persist admin status exports at `/state/services/admin.state`.
+- Complete: retrieve log metadata through `admin logs <service>`.
+- Complete: enforce a remote-safe admin command allowlist.
+- Complete: reject unsafe remote admin commands.
+- Complete: emit telemetry for policy exports, status exports, log reads, remote-safe accepts/rejects, and command denials.
+- Complete: expand smoke, benchmark, readiness, telemetry, and RC contract gates for the admin control plane.
+
+Definition of done: QEMU boot proves `/bin/service-manager` runs admin policy, service status, status export, log retrieval, and remote-safe command checks from EL0. `python3 ./scripts/qemu-benchmark.py` reports `admin_control_plane_active=true`, and `make qemu-readiness-gate` requires the admin telemetry and contract section.
 
 ## Related Pages
 
