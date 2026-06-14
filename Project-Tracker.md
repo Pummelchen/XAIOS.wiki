@@ -119,55 +119,55 @@ CPU-specific implementation work starts after milestone 42. QEMU CPU profiles re
 
 | Profile | CPU type | Status | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
 |---|---|---|---:|---|---|---|
-| Apple Silicon local smoke | `host` | :large_blue_circle: Ready | yes, HVF | :white_check_mark: Passing default smoke | :large_blue_circle: Ready for hardware planning | Fast local correctness profile on the M3 development host. |
-| ARMv8 weak baseline | `cortex-a53` | :large_blue_circle: Ready | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for hardware planning | Minimum compatibility profile. |
-| ARMv8 common baseline | `cortex-a72` | :large_blue_circle: Ready | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for hardware planning | Portable AArch64 fallback profile. |
-| Modern ARM client | `cortex-a76` | :white_large_square: Planned | yes | :white_large_square: Not in gate yet | :white_large_square: Planned after Intel Desktop | Useful for newer non-server ARM behavior. |
-| Newer ARM client | `cortex-a710` | :white_large_square: Planned | yes | :white_large_square: Not in gate yet | :white_large_square: Planned after Intel Desktop | Useful for ARMv9-style compatibility planning. |
-| ARM server baseline | `neoverse-n1` | :white_large_square: Planned | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel/Xeon | Graviton2-class approximation. |
-| Modern ARM server | `neoverse-n2` | :white_large_square: Planned | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel/Xeon | Practical substitute for some newer ARM server behavior. |
-| High-performance ARM server | `neoverse-v1` | :white_large_square: Planned | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel/Xeon | High-end ARM server feature path. |
+| Apple Silicon local smoke | `host` | :white_check_mark: QEMU gated | yes, HVF | :white_check_mark: Passing default smoke | :large_blue_circle: Ready for hardware planning | Fast local correctness profile on the M3 development host. |
+| ARMv8 weak baseline | `cortex-a53` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for hardware planning | Minimum compatibility profile. |
+| ARMv8 common baseline | `cortex-a72` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for hardware planning | Portable AArch64 fallback profile. |
+| Modern ARM client | `cortex-a76` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel Desktop | Useful for newer non-server ARM behavior. |
+| Newer ARM client | `cortex-a710` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel Desktop | Useful for ARMv9-style compatibility planning. |
+| ARM server baseline | `neoverse-n1` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel/Xeon | Graviton2-class approximation. |
+| Modern ARM server | `neoverse-n2` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel/Xeon | Practical substitute for some newer ARM server behavior. |
+| High-performance ARM server | `neoverse-v1` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel/Xeon | High-end ARM server feature path. |
 | NVIDIA/Apple approximation | `neoverse-v2` | :warning: Blocked | no local QEMU model | :warning: Substitute required | :white_large_square: Planned after Intel/Xeon | Use `neoverse-n2`, `neoverse-v1`, or `max` until hardware validation. |
-| Future feature exposure | `max` | :large_blue_circle: Ready | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for compatibility planning | Broad QEMU feature exposure. |
+| Future feature exposure | `max` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for compatibility planning | Broad QEMU feature exposure. |
 
 ### Intel Desktop Profiles
 
 | Profile | CPU type | Status | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
 |---|---|---|---:|---|---|---|
 | Conservative Intel Desktop | `Skylake-Client` | :white_check_mark: Done | yes | :white_check_mark: Passing smoke boot | :white_check_mark: Milestones 43-51 QEMU path done | First x86_64 desktop compatibility profile. |
-| Intended Intel Desktop target | `AlderLake` | :white_check_mark: Done | no local QEMU model | :white_check_mark: `max` stand-in dry-run | :white_check_mark: Placement policy represented by QEMU stand-in | Use `max` as the QEMU stand-in; validate on physical hardware. |
-| Broad desktop feature exposure | `max` | :white_check_mark: Done | yes | :white_check_mark: Passing dry-run | :white_check_mark: Placement policy represented in QEMU | Compatibility stress profile, not a real CPU generation. |
+| Intended Intel Desktop target | `AlderLake` | :white_check_mark: QEMU substitute gated | no local QEMU model | :white_check_mark: `max` smoke-boot stand-in | :white_check_mark: Placement policy represented by QEMU stand-in | Use `max` as the QEMU stand-in; validate on physical hardware. |
+| Broad desktop feature exposure | `max` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_check_mark: Placement policy represented in QEMU | Compatibility stress profile, not a real CPU generation. |
 
 ### Intel Xeon and Server Profiles
 
 | Profile | CPU type | Status | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
 |---|---|---|---:|---|---|---|
-| Conservative Xeon baseline | `Skylake-Server` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | First server x86_64 compatibility profile. |
-| Post-Skylake Xeon | `Cascadelake-Server` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Useful for server feature-detection paths. |
-| Xeon compatibility | `Cooperlake` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Server feature coverage. |
-| Modern Xeon baseline | `Icelake-Server` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Newer server features and paging planning. |
-| High-end Xeon | `SapphireRapids` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | AMX/vector policy planning. |
-| Future Xeon | `GraniteRapids` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Forward compatibility. |
-| Future Xeon | `DiamondRapids` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Very new Intel server feature detection. |
-| Dense-core Xeon | `SierraForest` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Server E-core policy planning. |
-| Dense-core Xeon | `ClearwaterForest` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Forward dense-core compatibility. |
-| Server-edge Intel Atom | `Denverton` | :white_large_square: Planned | yes | :white_large_square: Not in gate yet | :white_large_square: Planned after Intel Desktop | Lower-power server/edge profile. |
-| Server-edge Intel Atom | `Snowridge` | :white_large_square: Planned | yes | :white_large_square: Not in gate yet | :white_large_square: Planned after Intel Desktop | Network-edge profile. |
-| Broad server feature exposure | `max` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Compatibility stress profile. |
+| Conservative Xeon baseline | `Skylake-Server` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | First server x86_64 compatibility profile. |
+| Post-Skylake Xeon | `Cascadelake-Server` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Useful for server feature-detection paths. |
+| Xeon compatibility | `Cooperlake` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Server feature coverage. |
+| Modern Xeon baseline | `Icelake-Server` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Newer server features and paging planning. |
+| High-end Xeon | `SapphireRapids` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | AMX/vector policy planning. |
+| Future Xeon | `GraniteRapids` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Forward compatibility. |
+| Future Xeon | `DiamondRapids` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Very new Intel server feature detection. |
+| Dense-core Xeon | `SierraForest` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Server E-core policy planning. |
+| Dense-core Xeon | `ClearwaterForest` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Forward dense-core compatibility. |
+| Server-edge Intel Atom | `Denverton` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Lower-power server/edge profile. |
+| Server-edge Intel Atom | `Snowridge` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Network-edge profile. |
+| Broad server feature exposure | `max` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Compatibility stress profile. |
 
 ### AMD x86_64 Profiles
 
 | Profile | CPU type | Status | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
 |---|---|---|---:|---|---|---|
-| AMD EPYC baseline | `EPYC` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Zen-era server compatibility. |
-| AMD EPYC Rome | `EPYC-Rome` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Zen 2 server compatibility. |
-| AMD EPYC Milan | `EPYC-Milan` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Zen 3 server compatibility. |
-| AMD EPYC Genoa | `EPYC-Genoa` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Zen 4 server compatibility. |
-| AMD EPYC Turin | `EPYC-Turin` | :white_large_square: Planned | yes | :white_check_mark: Passing dry-run | :white_large_square: Planned after Intel Desktop | Newer AMD server compatibility. |
+| AMD EPYC baseline | `EPYC` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Zen-era server compatibility. |
+| AMD EPYC Rome | `EPYC-Rome` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Zen 2 server compatibility. |
+| AMD EPYC Milan | `EPYC-Milan` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Zen 3 server compatibility. |
+| AMD EPYC Genoa | `EPYC-Genoa` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Zen 4 server compatibility. |
+| AMD EPYC Turin | `EPYC-Turin` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing smoke boot | :white_large_square: Planned after Intel Desktop | Newer AMD server compatibility. |
 
 ## Current Rule
 
-Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. Physical Intel Desktop hardware validation and tuned Linux/BSD baselines are still required before any performance claim. Xeon, AMD, and ARM/NVIDIA remain planned follow-on ports.
+Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
 
 ## Related Pages
 

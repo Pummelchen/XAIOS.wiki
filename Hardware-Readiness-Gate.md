@@ -56,7 +56,7 @@ The following contracts must remain green before Intel Desktop work starts:
 - VirtIO block and VirtIO net self-tests pass.
 - AI Cell lifecycle, core leases, shared model arena, private KV/cache, source index, Git workspace, sandbox, CPU-AI runtime, and low-latency network smoke paths emit telemetry.
 - Hot AI core telemetry reports zero migration and zero involuntary context switches under the QEMU gate.
-- CPU matrix tiers validate the default ARM64 host/HVF smoke path, ARM64 TCG boot probes, and Intel/AMD x86_64 command profiles.
+- CPU matrix tiers validate the default ARM64 host/HVF smoke path, ARM64 TCG boot probes, and Intel/AMD x86_64 smoke-boot profiles.
 
 ## Out of Scope Before Intel
 

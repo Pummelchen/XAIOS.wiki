@@ -67,10 +67,12 @@ Initial ARM64 QEMU gate targets:
 1. `host`
 2. `cortex-a53`
 3. `cortex-a72`
-4. `neoverse-n1`
-5. `neoverse-n2`
-6. `neoverse-v1`
-7. `max`
+4. `cortex-a76`
+5. `cortex-a710`
+6. `neoverse-n1`
+7. `neoverse-n2`
+8. `neoverse-v1`
+9. `max`
 
 ## x86_64 Desktop CPU Matrix
 
@@ -143,14 +145,14 @@ Unsupported QEMU models should not block OSAI planning. They should become named
 | Tier | Purpose | CPU models |
 |---|---|---|
 | Fast local smoke | Run frequently during QEMU development | `host` with HVF, optionally `max` with HVF |
-| ARM64 compatibility | Validate AArch64 boot and kernel assumptions | `cortex-a53`, `cortex-a72`, `neoverse-n1`, `neoverse-n2`, `neoverse-v1`, `max` with TCG |
-| Intel x86_64 compatibility | Prepare non-performance Intel x86_64 boot path work | `Skylake-Client`, `Skylake-Server`, `Cascadelake-Server`, `Icelake-Server`, `SapphireRapids`, `GraniteRapids`, `DiamondRapids`, `SierraForest`, `ClearwaterForest`, `max` |
+| ARM64 compatibility | Validate AArch64 boot and kernel assumptions | `cortex-a53`, `cortex-a72`, `cortex-a76`, `cortex-a710`, `neoverse-n1`, `neoverse-n2`, `neoverse-v1`, `max` with TCG |
+| Intel x86_64 compatibility | Prepare non-performance Intel x86_64 boot path work | `Skylake-Client`, `Skylake-Server`, `Cascadelake-Server`, `Cooperlake`, `Icelake-Server`, `SapphireRapids`, `GraniteRapids`, `DiamondRapids`, `SierraForest`, `ClearwaterForest`, `Denverton`, `Snowridge`, `max` |
 | AMD x86_64 compatibility | Prepare non-performance AMD x86_64 boot path work | `EPYC`, `EPYC-Rome`, `EPYC-Milan`, `EPYC-Genoa`, `EPYC-Turin` |
-| Release gate | Run before declaring a QEMU readiness milestone | ARM64 compatibility plus x86_64 command/build checks |
+| Release gate | Run before declaring a QEMU readiness milestone | ARM64 compatibility plus x86_64 smoke-boot checks |
 
 The implemented QEMU release-candidate gate records these tiers in `build/qemu-cpu-matrix-report.json`.
 
-ARM64 alternate CPU tiers use a boot probe that must reach kernel start, SMP, VMM, VirtIO block, and persistence markers. The full userspace, networking, AI Cell, CPU-AI runtime, security, and telemetry smoke path remains covered by the default `host`/HVF QEMU smoke gate.
+ARM64 alternate CPU tiers use a boot probe that must reach kernel start, SMP, VMM, VirtIO block, and persistence markers. The full userspace, networking, AI Cell, CPU-AI runtime, security, and telemetry smoke path remains covered by the default `host`/HVF QEMU smoke gate. x86_64 tiers must reach the Intel Desktop milestone 43-51 smoke markers for each supported CPU model or compatibility substitute.
 
 ## Command Examples
 
@@ -161,34 +163,38 @@ OSAI_QEMU_CPU=host make qemu-smoke
 OSAI_QEMU_CPU=max make qemu-smoke
 OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a53 make qemu-smoke
 OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a72 make qemu-smoke
+OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a76 make qemu-smoke
+OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a710 make qemu-smoke
 OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=neoverse-n1 make qemu-smoke
 OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=neoverse-n2 make qemu-smoke
 OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=neoverse-v1 make qemu-smoke
 OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=max make qemu-smoke
 ```
 
-x86_64 command-shape examples:
+x86_64 smoke examples:
 
 ```sh
-OSAI_QEMU_X86_CPU=Skylake-Client ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=Skylake-Server ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=Cascadelake-Server ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=Cooperlake ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=Icelake-Server ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=SapphireRapids ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=GraniteRapids ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=DiamondRapids ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=SierraForest ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=ClearwaterForest ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=EPYC ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=EPYC-Rome ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=EPYC-Milan ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=EPYC-Genoa ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=EPYC-Turin ./scripts/run-qemu-x86_64.sh --dry-run
-OSAI_QEMU_X86_CPU=max ./scripts/run-qemu-x86_64.sh --dry-run
+OSAI_QEMU_X86_CPU=Skylake-Client make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=Skylake-Server make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=Cascadelake-Server make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=Cooperlake make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=Icelake-Server make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=SapphireRapids make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=GraniteRapids make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=DiamondRapids make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=SierraForest make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=ClearwaterForest make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=Denverton make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=Snowridge make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=EPYC make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=EPYC-Rome make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=EPYC-Milan make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=EPYC-Genoa make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=EPYC-Turin make qemu-x86_64-smoke
+OSAI_QEMU_X86_CPU=max make qemu-x86_64-smoke
 ```
 
-The x86_64 commands currently validate command construction and CPU-model availability. They do not yet prove a full x86_64 OSAI boot path.
+The x86_64 commands validate CPU-model availability and the milestone 43-51 QEMU smoke boot path. They do not prove physical hardware behavior or performance.
 
 ## Related Pages
 
