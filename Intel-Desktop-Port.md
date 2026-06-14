@@ -19,13 +19,18 @@ Intel Desktop is the first real performance target after QEMU correctness. It of
 
 ## Current Bring-Up Gate
 
-Milestone 43 adds the first x86_64 Intel Desktop boot path:
+Milestones 43-48 add the first x86_64 Intel Desktop bring-up path:
 
 - x86_64 UEFI loader build;
 - x86_64 kernel ELF build;
 - FAT boot image at `build/osai-x86_64.img`;
 - QEMU/OVMF boot through `qemu-system-x86_64`;
-- deterministic serial markers for loader handoff, boot-info validation, COM1 serial, and milestone success.
+- deterministic serial markers for loader handoff, boot-info validation, COM1 serial, and milestone success;
+- IDT installation with fault stubs and early exception reporting;
+- UEFI memory-map parsing into early PMM counters;
+- early identity page tables with kernel/user policy markers;
+- CPUID/APIC/TSC discovery;
+- PCI config-space enumeration for VirtIO, network, and NVMe planning.
 
 The local gate is:
 
@@ -57,6 +62,7 @@ OSAI must measure against a tuned Linux/BSD baseline for the target CPU-only emb
 Concrete acceptance gates:
 
 - `make qemu-x86_64-smoke` passes for the QEMU x86_64 boot path;
+- IDT, PMM, page-table, APIC/timer, and PCI discovery markers are present in the x86_64 smoke log;
 - `core_migrations = 0` on hot AI threads;
 - `post_ready_page_faults = 0` on hot AI paths;
 - P-core/E-core placement matches the service manifest;
