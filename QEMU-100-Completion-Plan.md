@@ -42,7 +42,7 @@ OSAI is 100% complete for macOS/QEMU when it can:
 - produce clear machine-readable reports proving every QEMU contract;
 - keep performance claims disabled until physical hardware testing exists.
 
-This completion definition is limited to the QEMU integration target. The current app suite includes a shell command engine, app-callable UDP/TCP QEMU paths, an SMP task-set syscall, and a CPU-AI decode syscall. Production SSH login, external host-to-guest network interoperability, POSIX-compatible arbitrary user threading, and a general ML runtime remain follow-on work.
+This completion definition is limited to the QEMU integration target. The current app suite includes a shell command engine, a QEMU-native remote-login command syscall, app-callable UDP/TCP and external-session QEMU paths, a user thread-group syscall, a CPU-AI decode syscall, and a generic CPU-only ML dispatcher. Imported OpenSSH, full public-network interoperability, drop-in POSIX pthreads, and hosted ML frameworks remain outside the QEMU completion definition.
 
 ## Progress Tracker
 

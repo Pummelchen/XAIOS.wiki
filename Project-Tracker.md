@@ -149,7 +149,7 @@ These milestones define the remaining work to make OSAI complete for the macOS/Q
 | 70 | QEMU release artifact | QEMU image manifest with contracts, reports, checksums, release metadata, and performance-claim lockout | :white_check_mark: Done | `make qemu-release` |
 | 71 | Final QEMU 100 gate | Aggregate gate proving milestones 62-71 and writing the final QEMU target report | :white_check_mark: Done | `make qemu-100-gate` |
 
-QEMU completion scope: milestones marked done are complete for the current macOS/QEMU integration target. Production SSH access, external host-to-guest network interoperability, POSIX-compatible user threading, and a general ML runtime remain future milestones after the current QEMU app surfaces.
+QEMU completion scope: milestones marked done are complete for the current macOS/QEMU integration target. The repository now includes QEMU-native remote-login, external-session TCP/UDP, user thread-group, and generic CPU-only ML syscall surfaces. Imported OpenSSH, full public-network interoperability, drop-in POSIX pthreads, and hosted ML frameworks remain outside the current QEMU completion definition.
 
 ## Post-Full-OS CPU Implementation Backlog
 

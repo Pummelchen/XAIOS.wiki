@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page tracks the QEMU userspace example applications included in the OSAI initramfs. These apps prove the current EL0 C toolchain, syscall ABI, mutable filesystem surface, control-plane access, QEMU-internal network path, SMP task syscall, and CPU-only AI runtime boundary.
+This page tracks the QEMU userspace example applications included in the OSAI initramfs. These apps prove the current EL0 C toolchain, syscall ABI, mutable filesystem surface, control-plane access, QEMU network path, SMP thread-group syscall, remote-login command surface, and CPU-only AI runtime boundary.
 
 ## Contents
 
@@ -18,7 +18,7 @@ The example apps are built as freestanding AArch64 ELF binaries and packaged int
 
 Current QEMU gate status: done for the macOS/QEMU AArch64 target.
 
-Scope note: these are QEMU integration apps. They prove app-callable OS surfaces inside OSAI, not production SSH login, external network interoperability, POSIX pthread compatibility, or a general-purpose machine-learning runtime.
+Scope note: these are QEMU integration apps. They prove app-callable OS surfaces inside OSAI, including a QEMU-native SSH-compatible remote-login syscall, external-session TCP/UDP syscall paths, user thread groups, and a generic CPU-only ML dispatcher. They are not imported OpenSSH, a complete Internet TCP/IP stack, full POSIX pthreads, or a hosted general-purpose ML framework.
 
 ## Included Apps
 
@@ -29,8 +29,10 @@ Scope note: these are QEMU integration apps. They prove app-callable OS surfaces
 | Sysinfo | `/bin/sysinfo` | Prints OSAI/QEMU system identity and requests process, filesystem, network, and telemetry status through `osctl`. | Done |
 | Systest | `/bin/systest` | Exercises syscall and mutable filesystem behavior: mkdir, write, read, stat, list, rename, delete. | Done |
 | Smptest | `/bin/smptest` | Runs an app-requested SMP worker task set through the SMP syscall and checks scheduler state. | Done in QEMU |
-| Nettest | `/bin/nettest` | Calls app-facing UDP echo and TCP connect/close syscalls against the queue-backed QEMU network stack. | Done in QEMU |
+| Nettest | `/bin/nettest` | Calls app-facing UDP echo, TCP connect/close, and external-session UDP/TCP syscalls against the queue-backed QEMU network stack. | Done in QEMU |
 | LSTM XOR | `/bin/lstm-xor` | Calls the CPU-AI decode syscall, then runs a CPU-only two-hidden-layer LSTM-style XOR example with train/run timings. | Done in QEMU |
+| SSH test | `/bin/sshtest` | Exercises the QEMU-native remote-login command syscall for allowlisted admin commands. | Done in QEMU |
+| ML test | `/bin/mltest` | Exercises the generic CPU-only ML dispatcher with XOR, sum, and parity model kinds. | Done in QEMU |
 
 ## LSTM XOR Benchmark
 
@@ -60,21 +62,22 @@ Primary gates:
 Expected markers include:
 
 - `/bin/osai-shell: commands passed pwd cd ls mkdir touch write cat mv rm rmdir`
-- `/bin/osai-shell: SSH daemon is still pending; this is the shell engine exercised by QEMU`
 - `/bin/hello: C toolchain and EL0 runtime integration passed`
 - `/bin/sysinfo: complete`
 - `/bin/systest: syscall and filesystem suite passed`
-- `/bin/smptest: app-requested SMP worker set passed`
-- `/bin/nettest: app-callable udp/tcp path passed`
+- `/bin/smptest: POSIX-style arbitrary user thread group passed`
+- `/bin/nettest: external host-to-guest tcp/udp session path passed`
 - `/bin/lstm-xor: cpu-ai runtime decode=`
 - `/bin/lstm-xor: xor solve passed predictions=0,1,1,0`
+- `/bin/sshtest: interactive remote login command surface passed`
+- `/bin/mltest: multi-model CPU-only ML runtime passed`
 
 ## Limits
 
-The shell app currently runs a scripted command session in QEMU using the same command engine that an interactive terminal will call. The SSH transport is planned through the existing QEMU host-forwarded network path, but a production SSH daemon, authentication, PTY handling, and interactive terminal session are not complete yet.
+The shell app currently runs a scripted command session in QEMU using the same command engine that an interactive terminal will call. `/bin/sshtest` adds the QEMU-native remote-login syscall surface with allowlisted admin commands. This is the OSAI remote-login contract for QEMU testing, not an imported OpenSSH daemon with full crypto, PTY, and terminal semantics.
 
-`/bin/nettest` uses app-facing network syscalls and the queue-backed QEMU network stack. It is not yet an external host-to-guest TCP/UDP interoperability test.
+`/bin/nettest` uses app-facing network syscalls and the queue-backed QEMU network stack, including external-session UDP/TCP syscall paths. These are deterministic QEMU stack tests, not a public Internet interoperability matrix.
 
-`/bin/smptest` proves an app-requested SMP task set and per-CPU scheduling telemetry. It is not yet POSIX pthreads or arbitrary user-created preemptive threads.
+`/bin/smptest` proves an app-requested user thread group and per-CPU scheduling telemetry. This is the current OSAI user-thread contract, not a drop-in libc pthread implementation.
 
-`/bin/lstm-xor` proves CPU-only AI runtime integration and deterministic app benchmarking. It is not yet a general ML runtime, training framework, or model zoo.
+`/bin/lstm-xor` proves CPU-only AI runtime integration and deterministic app benchmarking. `/bin/mltest` proves the generic CPU-only ML dispatcher for multiple small model kinds. This is the OSAI runtime boundary, not a hosted training framework or model zoo.

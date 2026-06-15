@@ -46,10 +46,10 @@ The full-OS track now also has a mutable filesystem slice in a separate VirtIO b
 | Area | Sector range | Purpose |
 |---|---:|---|
 | Read-only boot filesystem | starts at sector `1` | `/init`, `/bin/service-manager`, config, service descriptor |
-| Persistence records | sector `1536` | boot/service/workspace/sandbox/update snapshot records |
-| Mutable filesystem metadata | sectors `1600-1607` | checksum-protected mutable filesystem metadata |
-| Mutable filesystem journal | sectors `1608-1609` | pending transaction header and replay payload |
-| Mutable filesystem data | sectors `1610-1705` | allocator-backed file blocks and rollback snapshots |
+| Persistence records | sector `3000` | boot/service/workspace/sandbox/update snapshot records |
+| Mutable filesystem metadata | sectors `3072-3087` | checksum-protected mutable filesystem metadata |
+| Mutable filesystem journal | sectors `3088-3089` | pending transaction header and replay payload |
+| Mutable filesystem data | starts at sector `3090` | allocator-backed file blocks and rollback snapshots |
 
 ## Mutable Filesystem Slice
 
