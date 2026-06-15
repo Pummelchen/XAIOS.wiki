@@ -147,9 +147,9 @@ These milestones define the remaining work to make OSAI complete for the macOS/Q
 | 68 | Update, rollback, and recovery | Transaction format, staged/committed/failed states, boot fallback, rollback points, update rejection tests | :white_check_mark: Done | `make qemu-update-gate` |
 | 69 | Long-run stability and stress | Configurable soak loop, repeated QEMU smoke boots, report generation, leak-sensitive telemetry checks | :white_check_mark: Done | `make qemu-soak-gate` |
 | 70 | QEMU release artifact | QEMU image manifest with contracts, reports, checksums, release metadata, and performance-claim lockout | :white_check_mark: Done | `make qemu-release` |
-| 71 | Final QEMU 100 gate | Aggregate gate proving milestones 62-71 and writing the final QEMU target report | :white_check_mark: Done | `make qemu-100-gate` |
+| 71 | Final QEMU 100 gate | Aggregate gate proving milestones 62-71, OpenSSH bridge access, and writing the final QEMU target report | :white_check_mark: Done | `make qemu-100-gate` |
 
-QEMU completion scope: milestones marked done are complete for the current macOS/QEMU integration target. The repository now includes QEMU-native remote-login, external-session TCP/UDP, user thread-group, and generic CPU-only ML syscall surfaces. Imported OpenSSH, full public-network interoperability, drop-in POSIX pthreads, and hosted ML frameworks remain outside the current QEMU completion definition.
+QEMU completion scope: milestones marked done are complete for the current macOS/QEMU integration target. The repository now includes QEMU-native remote-login, an OpenSSH-compatible local bridge, external-session TCP/UDP, user thread-group, and generic CPU-only ML syscall surfaces. Full public-network interoperability, drop-in POSIX pthreads, and hosted ML frameworks remain outside the current QEMU completion definition.
 
 ## Post-Full-OS CPU Implementation Backlog
 

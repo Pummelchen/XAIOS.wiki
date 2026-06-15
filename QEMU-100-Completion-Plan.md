@@ -42,7 +42,7 @@ OSAI is 100% complete for macOS/QEMU when it can:
 - produce clear machine-readable reports proving every QEMU contract;
 - keep performance claims disabled until physical hardware testing exists.
 
-This completion definition is limited to the QEMU integration target. The current app suite includes a shell command engine, a QEMU-native remote-login command syscall, app-callable UDP/TCP and external-session QEMU paths, a user thread-group syscall, a CPU-AI decode syscall, and a generic CPU-only ML dispatcher. Imported OpenSSH, full public-network interoperability, drop-in POSIX pthreads, and hosted ML frameworks remain outside the QEMU completion definition.
+This completion definition is limited to the QEMU integration target. The current app suite includes a shell command engine, a QEMU-native remote-login command syscall, an OpenSSH-compatible local bridge for `ssh -p 2222 admin@localhost`, app-callable UDP/TCP and external-session QEMU paths, a user thread-group syscall, a CPU-AI decode syscall, and a generic CPU-only ML dispatcher. Full public-network interoperability, drop-in POSIX pthreads, and hosted ML frameworks remain outside the QEMU completion definition.
 
 ## Progress Tracker
 
@@ -59,7 +59,7 @@ This completion definition is limited to the QEMU integration target. The curren
 | 68 | Update, rollback, and recovery | :white_check_mark: Done | `make qemu-update-gate` | `build/qemu-milestone-68-update-gate.json` |
 | 69 | Long-run stability and stress | :white_check_mark: Done | `make qemu-soak-gate` | `build/qemu-milestone-69-soak-gate.json` |
 | 70 | QEMU release artifact | :white_check_mark: Done | `make qemu-release` | `build/qemu-release-manifest.json` |
-| 71 | Final QEMU 100 gate | :white_check_mark: Done | `make qemu-100-gate` | `build/qemu-100-report.json` |
+| 71 | Final QEMU 100 gate | :white_check_mark: Done | `make qemu-100-gate` plus `make qemu-ssh-smoke` | `build/qemu-100-report.json` |
 
 ## Milestone 60: Real Scheduler and Process Model
 

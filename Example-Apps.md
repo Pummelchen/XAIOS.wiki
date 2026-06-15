@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page tracks the QEMU userspace example applications included in the OSAI initramfs. These apps prove the current EL0 C toolchain, syscall ABI, mutable filesystem surface, control-plane access, QEMU network path, SMP thread-group syscall, remote-login command surface, and CPU-only AI runtime boundary.
+This page tracks the QEMU userspace example applications included in the OSAI initramfs. These apps prove the current EL0 C toolchain, syscall ABI, mutable filesystem surface, control-plane access, QEMU network path, SMP thread-group syscall, remote-login command surface, OpenSSH client bridge, and CPU-only AI runtime boundary.
 
 ## Contents
 
@@ -18,7 +18,7 @@ The example apps are built as freestanding AArch64 ELF binaries and packaged int
 
 Current QEMU gate status: done for the macOS/QEMU AArch64 target.
 
-Scope note: these are QEMU integration apps. They prove app-callable OS surfaces inside OSAI, including a QEMU-native SSH-compatible remote-login syscall, external-session TCP/UDP syscall paths, user thread groups, and a generic CPU-only ML dispatcher. They are not imported OpenSSH, a complete Internet TCP/IP stack, full POSIX pthreads, or a hosted general-purpose ML framework.
+Scope note: these are QEMU integration apps. They prove app-callable OS surfaces inside OSAI, including a QEMU-native remote-login syscall, an OpenSSH-compatible local bridge on `localhost:2222`, external-session TCP/UDP syscall paths, user thread groups, and a generic CPU-only ML dispatcher. They are not a complete Internet TCP/IP stack, full POSIX pthreads, or a hosted general-purpose ML framework.
 
 ## Included Apps
 
@@ -33,6 +33,21 @@ Scope note: these are QEMU integration apps. They prove app-callable OS surfaces
 | LSTM XOR | `/bin/lstm-xor` | Calls the CPU-AI decode syscall, then runs a CPU-only two-hidden-layer LSTM-style XOR example with train/run timings. | Done in QEMU |
 | SSH test | `/bin/sshtest` | Exercises the QEMU-native remote-login command syscall for allowlisted admin commands. | Done in QEMU |
 | ML test | `/bin/mltest` | Exercises the generic CPU-only ML dispatcher with XOR, sum, and parity model kinds. | Done in QEMU |
+
+## SSH Access
+
+The local developer SSH workflow is:
+
+```sh
+make osai-ssh-bridge
+ssh -p 2222 admin@localhost
+```
+
+The bridge speaks the OpenSSH protocol to the host client and exposes the same OSAI remote-login command contract used by `/bin/sshtest`. The gate is:
+
+```sh
+make qemu-ssh-smoke
+```
 
 ## LSTM XOR Benchmark
 
@@ -58,6 +73,7 @@ Primary gates:
 - `make qemu-osctl-gate`
 - `make qemu-filesystem-gate`
 - `make qemu-abi-contract`
+- `make qemu-ssh-smoke`
 
 Expected markers include:
 
@@ -74,7 +90,7 @@ Expected markers include:
 
 ## Limits
 
-The shell app currently runs a scripted command session in QEMU using the same command engine that an interactive terminal will call. `/bin/sshtest` adds the QEMU-native remote-login syscall surface with allowlisted admin commands. This is the OSAI remote-login contract for QEMU testing, not an imported OpenSSH daemon with full crypto, PTY, and terminal semantics.
+The shell app currently runs a scripted command session in QEMU using the same command engine that an interactive terminal will call. `/bin/sshtest` adds the QEMU-native remote-login syscall surface with allowlisted admin commands. `make osai-ssh-bridge` exposes that command surface to a real OpenSSH client as `admin@localhost:2222`.
 
 `/bin/nettest` uses app-facing network syscalls and the queue-backed QEMU network stack, including external-session UDP/TCP syscall paths. These are deterministic QEMU stack tests, not a public Internet interoperability matrix.
 
