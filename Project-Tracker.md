@@ -125,9 +125,9 @@ These milestones stay on macOS with QEMU while physical hardware is not yet avai
 | 53 | Fault injection | Controlled page/RO/NX faults plus expected bad syscall, malformed packet, block error, corrupt state, update, rollback, and AI Cell denial paths | :white_check_mark: Done |
 | 54 | ABI contract tests | Source-level syscall/capability, initramfs, telemetry, CPU-AI model, AI Cell, persistence, service, security, update, admin, and CPU matrix contract checks | :white_check_mark: Done |
 | 55 | Deterministic boot loop | Three repeated QEMU smoke boots with invariant checks for boot shape and zero hot-path migration/context switch counters | :white_check_mark: Done |
-| 56 | Userspace expansion | Userland control-plane checks plus `/bin` example apps: shell smoke, hello, sysinfo, systest, smptest, nettest, and LSTM XOR benchmark | :white_check_mark: Done |
-| 57 | Network stack tests | UDP flow lifecycle, TCP timeout/retransmit, malformed drops, per-core queue ownership, and latency counter checks | :white_check_mark: Done |
-| 58 | CPU-only AI runtime simulator | Deterministic CPU-only model loader, tokenizer/runtime boundary, shared weights, private KV/cache, GPU rejection, admission, and checksum checks | :white_check_mark: Done |
+| 56 | Userspace expansion | Userland control-plane checks plus `/bin` example apps: shell command engine, hello, sysinfo, systest, app-requested smptest, app-callable nettest, and CPU-AI-backed LSTM XOR benchmark | :white_check_mark: Done |
+| 57 | Network stack tests | UDP flow lifecycle, TCP timeout/retransmit, malformed drops, per-core queue ownership, latency counters, and app-facing UDP/TCP QEMU syscall paths | :white_check_mark: Done |
+| 58 | CPU-only AI runtime simulator | Deterministic CPU-only model loader, tokenizer/runtime boundary, shared weights, private KV/cache, GPU rejection, admission, checksum checks, and app-facing decode syscall | :white_check_mark: Done |
 | 59 | Developer UX | Make target coverage, documentation markers, QEMU dry-run validation, and aggregate post-51 gate report | :white_check_mark: Done |
 
 ## Milestones 60-71: QEMU 100 Completion Track
@@ -148,6 +148,8 @@ These milestones define the remaining work to make OSAI complete for the macOS/Q
 | 69 | Long-run stability and stress | Configurable soak loop, repeated QEMU smoke boots, report generation, leak-sensitive telemetry checks | :white_check_mark: Done | `make qemu-soak-gate` |
 | 70 | QEMU release artifact | QEMU image manifest with contracts, reports, checksums, release metadata, and performance-claim lockout | :white_check_mark: Done | `make qemu-release` |
 | 71 | Final QEMU 100 gate | Aggregate gate proving milestones 62-71 and writing the final QEMU target report | :white_check_mark: Done | `make qemu-100-gate` |
+
+QEMU completion scope: milestones marked done are complete for the current macOS/QEMU integration target. Production SSH access, external host-to-guest network interoperability, POSIX-compatible user threading, and a general ML runtime remain future milestones after the current QEMU app surfaces.
 
 ## Post-Full-OS CPU Implementation Backlog
 
