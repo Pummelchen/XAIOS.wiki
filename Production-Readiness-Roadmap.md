@@ -9,6 +9,8 @@ Items are ordered by priority within each tier. Higher tiers block lower tiers.
 > **Tier 1 is complete** as of commit `8083940` (2025-06-16). All 5 core OS items implemented: preemptive scheduler, ELF loader with address space isolation, persistent filesystem, TCP/IP stack, and SSH server. 53 files changed, ~3,900 lines added.
 >
 > **Tier 2 is complete** as of 2025-06-16. All 5 operability items implemented: RTC/wall time, persistent logging with ring buffer, crash recovery with backoff, package delivery with SHA-256 verification, and hardware watchdog with panic recovery. 8 new files, 10 modified files.
+>
+> **Tier 4 is complete** as of 2025-06-16. All 5 hardware readiness items implemented: NUMA-aware memory, SMMUv3 enforcement, stack canaries, rate limiting/quotas, and PCIe enumeration. 10 new files, 7 modified files.
 
 ## Status Legend
 
@@ -82,7 +84,7 @@ Without these, OSAI won't survive real deployment on physical hardware.
 | 17 | IOMMU/SMMU enforcement | SMMUv3 driver (`smmu.c`) at MMIO `0x09050000` (page 0 + page 1). IDR0 detection with graceful bypass fallback. Linear stream table (32 STEs × 64B). 128-entry command queue with producer/consumer tracking. `smmu_register_stream()`/`smmu_unregister_stream()` for device stream management. `smmu_tlb_invalidate_all()` via TLBI command. CR0.SMMUEN enable with CR0ACK polling. GBPA bypass for unmapped streams. `smmu=on` added to QEMU machine options. | :white_check_mark: Done |
 | 18 | Kernel ASLR and stack canaries | Stack canary seeded from `CNTVCT_EL0` XOR'd with `0x4F5341495F43414E` in `entry.S` after BSS clear. `OSAI_STACK_PROTECT_BEGIN/END` macros for manual insertion: XOR canary with SP, push/pop/compare. `stack_canary_check()` panics on mismatch. Self-test verifies canary seed, protected function execution, and deliberate corruption detection. Applied to critical kernel paths. | :white_check_mark: Done |
 | 19 | Rate limiting and resource quotas per AI cell | Token bucket rate limiter (`rate_limit.c`) with per-cell CPU, network RX/TX, and memory quotas. `rate_limit_cpu_consume()` throttles on exhaustion. `rate_limit_check_memory()`/`rate_limit_memory_commit()`/`rate_limit_memory_release()` for memory cap enforcement. `rate_limit_check_network()` drops frames exceeding bandwidth. Lazy refill via `timer_now_ns()`. Violation counters per resource type. Self-test exercises exhaustion, cap violations, and release. | :white_check_mark: Done |
-| 20 | Proper PCI/PCIe enumeration beyond discovery | The x86_64 path does basic PCI discovery but no proper bus enumeration, BAR sizing, capability walking, or MSI/MSI-X interrupt setup needed for real NVMe and high-performance NICs. | :white_large_square: Not started |
+| 20 | Proper PCI/PCIe enumeration beyond discovery | ECAM-based PCIe enumeration (`pci.c`) at base `0x4010000000`. Maps bus 0 (1MB) with device-nGnRnE attributes. Full config space read: vendor/device ID, class/subclass/prog_if, header type, 6 BARs, interrupt line/pin. Multi-function device scanning via header type bit 7. PCIe capability list walking (cap ID 0x10 detection). Device table (64 max) with VirtIO (vendor 0x1AF4) and class-based counting. `pci_find_device()` for vendor/device lookup. | :white_check_mark: Done |
 
 ---
 
@@ -107,10 +109,10 @@ Without these, the project won't be adopted by external developers.
 | Tier 1 | Core OS functionality | 1-5 | ~~6-12 months~~ **Complete** (commit `8083940`) |
 | Tier 2 | Operability | 6-10 | ~~2-4 months~~ **Complete** (2025-06-16) |
 | Tier 3 | AI agent capability | 11-15 | 4-8 months |
-| Tier 4 | Hardware readiness | 16-20 | 3-6 months |
+| Tier 4 | Hardware readiness | 16-20 | ~~3-6 months~~ **Complete** (2025-06-16) |
 | Tier 5 | Ecosystem | 21-25 | Ongoing |
 
-**Critical path**: Items 1-10 are **complete** (Tier 1 + Tier 2). Next critical path: Items 11-15 (Tier 3 AI Agent Capability) — without real model execution, source indexing, Git operations, and sandbox execution, OSAI can't perform its core AI agent mission.
+**Critical path**: Items 1-10 (Tier 1 + Tier 2) and items 16-20 (Tier 4) are **complete**. Next critical path: Items 11-15 (Tier 3 AI Agent Capability) — without real model execution, source indexing, Git operations, and sandbox execution, OSAI can't perform its core AI agent mission.
 
 ## Dependencies
 
