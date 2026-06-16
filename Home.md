@@ -44,6 +44,7 @@ OSAI cannot exceed physical silicon limits. The expected gains come from reducin
 - [[Open Decisions|Open-Decisions]]
 - [[Risk Register|Risk-Register]]
 - [[Roadmap]]
+- [[Production Readiness Roadmap|Production-Readiness-Roadmap]]
 - [[Glossary]]
 - [[FAQ]]
 
@@ -76,5 +77,6 @@ OSAI cannot exceed physical silicon limits. The expected gains come from reducin
 - [[Open Decisions|Open-Decisions]]
 - [[Risk Register|Risk-Register]]
 - [[Roadmap]]
+- [[Production Readiness Roadmap|Production-Readiness-Roadmap]]
 - [[Glossary]]
 - [[FAQ]]
