@@ -6,11 +6,16 @@ This page defines what OSAI needs to become useful for production deployment. Th
 
 Items are ordered by priority within each tier. Higher tiers block lower tiers.
 
-> **Tier 1 is complete** as of commit `8083940` (2025-06-16). All 5 core OS items implemented: preemptive scheduler, ELF loader with address space isolation, persistent filesystem, TCP/IP stack, and SSH server. 53 files changed, ~3,900 lines added.
+> **Tier 1 is complete** as of commit `8083940` (2026-06-16). All 5 core OS items implemented: preemptive scheduler, ELF loader with address space isolation, persistent filesystem, TCP/IP stack, and SSH server. 53 files changed, ~3,900 lines added.
 >
-> **Tier 2 is complete** as of 2025-06-16. All 5 operability items implemented: RTC/wall time, persistent logging with ring buffer, crash recovery with backoff, package delivery with SHA-256 verification, and hardware watchdog with panic recovery. 8 new files, 10 modified files.
+> **Tier 2 is complete** as of 2026-06-16. All 5 operability items implemented: RTC/wall time, persistent logging with ring buffer, crash recovery with backoff, package delivery with SHA-256 verification, and hardware watchdog with panic recovery. 8 new files, 10 modified files.
 >
-> **Tier 4 is complete** as of 2025-06-16. All 5 hardware readiness items implemented: NUMA-aware memory, SMMUv3 enforcement, stack canaries, rate limiting/quotas, and PCIe enumeration. 10 new files, 7 modified files.
+> **Tier 4 is complete** as of 2026-06-16. All 5 hardware readiness items implemented: NUMA-aware memory, SMMUv3 enforcement, stack canaries, rate limiting/quotas, and PCIe enumeration. 10 new files, 7 modified files.
+> - [x] **Item 16: NUMA-aware memory allocation** — `numa.c`, per-node free-stacks, `pmm_alloc_page_on_node()` ✅ Done
+> - [x] **Item 17: IOMMU/SMMU enforcement** — `smmu.c`, SMMUv3 driver at `0x09050000`, stream tables, TLB invalidate ✅ Done
+> - [x] **Item 18: Kernel ASLR and stack canaries** — `stack_canary.c`, CNTVCT_EL0 seed in `entry.S`, BEGIN/END macros ✅ Done
+> - [x] **Item 19: Rate limiting and resource quotas** — `rate_limit.c`, token bucket, CPU/memory/network enforcement ✅ Done
+> - [x] **Item 20: PCI/PCIe enumeration** — `pci.c`, ECAM at `0x4010000000`, multi-function scan, capability walking ✅ Done
 
 ## Status Legend
 
@@ -107,9 +112,9 @@ Without these, the project won't be adopted by external developers.
 | Tier | Scope | Items | Rough estimate |
 |---|---|---:|---|
 | Tier 1 | Core OS functionality | 1-5 | ~~6-12 months~~ **Complete** (commit `8083940`) |
-| Tier 2 | Operability | 6-10 | ~~2-4 months~~ **Complete** (2025-06-16) |
+| Tier 2 | Operability | 6-10 | ~~2-4 months~~ **Complete** (2026-06-16) |
 | Tier 3 | AI agent capability | 11-15 | 4-8 months |
-| Tier 4 | Hardware readiness | 16-20 | ~~3-6 months~~ **Complete** (2025-06-16) |
+| Tier 4 | Hardware readiness | 16-20 | ~~3-6 months~~ **Complete** (2026-06-16) |
 | Tier 5 | Ecosystem | 21-25 | Ongoing |
 
 **Critical path**: Items 1-10 (Tier 1 + Tier 2) and items 16-20 (Tier 4) are **complete**. Next critical path: Items 11-15 (Tier 3 AI Agent Capability) — without real model execution, source indexing, Git operations, and sandbox execution, OSAI can't perform its core AI agent mission.
