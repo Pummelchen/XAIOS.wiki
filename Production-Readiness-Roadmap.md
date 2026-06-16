@@ -102,7 +102,7 @@ Without these, the project won't be adopted by external developers.
 | 21 | Selective POSIX compatibility layer | Not full POSIX, but enough to run common tools: a shell with pipes/redirection, `cat`, `ls`, `cp`, basic `sed`/`grep`. Developers need to debug and inspect the system interactively. | :white_large_square: Not started |
 | 22 | CI/CD pipeline with automated QEMU regression | The gate scripts exist but there's no GitHub Actions or CI configuration. Every push needs automated smoke boot, regression tests, and report generation. | :white_large_square: Not started |
 | 23 | Performance benchmarking against Linux/BSD baselines | No comparative data exists. Production credibility requires running the same workloads on tuned Linux (with isolcpus, CPU pinning, kernel bypass) and showing where OSAI actually wins. | :white_large_square: Not started |
-| 24 | Developer documentation for external contributors | No API docs, no architecture guide beyond the wiki, no "getting started" for someone who wants to write an app-agent or contribute a driver. | :white_large_square: Not started |
+| 24 | Developer documentation for external contributors | API reference (`docs/API.md`), system architecture guide (`docs/ARCHITECTURE.md`), and getting-started guide (`docs/GETTING-STARTED.md`) for app-agent developers and driver contributors. `CONTRIBUTING.md` expanded with code style, dev environment setup, and app/module contribution guides. | :white_check_mark: Done |
 | 25 | Licensing decision | MIT License adopted. `LICENSE` file contains full MIT text (2024-2026, OSAI Contributors). Permissive license allowing use, modification, and distribution with attribution. | :white_check_mark: Done |
 
 ---
