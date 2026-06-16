@@ -103,7 +103,7 @@ Without these, the project won't be adopted by external developers.
 | 22 | CI/CD pipeline with automated QEMU regression | The gate scripts exist but there's no GitHub Actions or CI configuration. Every push needs automated smoke boot, regression tests, and report generation. | :white_large_square: Not started |
 | 23 | Performance benchmarking against Linux/BSD baselines | No comparative data exists. Production credibility requires running the same workloads on tuned Linux (with isolcpus, CPU pinning, kernel bypass) and showing where OSAI actually wins. | :white_large_square: Not started |
 | 24 | Developer documentation for external contributors | No API docs, no architecture guide beyond the wiki, no "getting started" for someone who wants to write an app-agent or contribute a driver. | :white_large_square: Not started |
-| 25 | Licensing decision | Still "to be decided." No one can use or contribute to an unlicensed project in production. | :white_large_square: Not started |
+| 25 | Licensing decision | MIT License adopted. `LICENSE` file contains full MIT text (2024-2026, OSAI Contributors). Permissive license allowing use, modification, and distribution with attribution. | :white_check_mark: Done |
 
 ---
 
