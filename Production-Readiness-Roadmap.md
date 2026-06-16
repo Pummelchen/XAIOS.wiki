@@ -78,7 +78,7 @@ Without these, OSAI won't survive real deployment on physical hardware.
 
 | # | Item | Description | Status |
 |---:|---|---|---|
-| 16 | NUMA-aware memory allocation | The PMM treats all memory as flat. On Xeon and multi-socket systems, memory locality is critical for performance. The allocator must be NUMA-node-aware from the start. | :white_large_square: Not started |
+| 16 | NUMA-aware memory allocation | NUMA topology module (`numa.c`) creates single node spanning all conventional memory on QEMU virt. Per-node free-stacks (262K pages/node max). `pmm_alloc_page_on_node(node_id)`, `pmm_alloc_page_near(preferred)` for locality-aware allocation. `pmm_node_of_page()` for page-to-node lookup. Existing `pmm_alloc_page()` delegates to node 0 with multi-node fallback. Self-test verifies topology, alloc/free, node lookup. | :white_check_mark: Done |
 | 17 | IOMMU/SMMU enforcement | Currently defined in the architecture but not implemented. DMA-capable devices (NICs, NVMe) can read/write arbitrary physical memory without protection. This is a security and stability requirement. | :white_large_square: Not started |
 | 18 | Kernel ASLR and stack canaries | No memory layout randomization or stack protection. The kernel text/data addresses are deterministic across boots. Production needs basic exploit mitigations. | :white_large_square: Not started |
 | 19 | Rate limiting and resource quotas per AI cell | AI cells declare resources upfront but there's no runtime enforcement of CPU time, memory bandwidth, or network bandwidth quotas during operation. A misbehaving cell could starve others. | :white_large_square: Not started |
