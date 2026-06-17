@@ -16,6 +16,13 @@ Items are ordered by priority within each tier. Higher tiers block lower tiers.
 > - [x] **Item 18: Kernel ASLR and stack canaries** — `stack_canary.c`, CNTVCT_EL0 seed in `entry.S`, BEGIN/END macros ✅ Done
 > - [x] **Item 19: Rate limiting and resource quotas** — `rate_limit.c`, token bucket, CPU/memory/network enforcement ✅ Done
 > - [x] **Item 20: PCI/PCIe enumeration** — `pci.c`, ECAM at `0x4010000000`, multi-function scan, capability walking ✅ Done
+>
+> **Tier 5 is complete** as of 2026-06-17. All 5 ecosystem items implemented: POSIX shell with pipes/redirects/sed, CI/CD pipeline, performance benchmarking, developer documentation, and MIT licensing. 9 new files, 7 modified files.
+> - [x] **Item 21: Selective POSIX compatibility** — `handle_sed()`, `parse_and_execute_pipeline()`, pipes via `/tmp/_pipe_stage`, `posix-shell.c` userspace app ✅ Done
+> - [x] **Item 22: CI/CD pipeline** — `.github/workflows/ci.yml` with compile-check, ABI validation, QEMU smoke test, regression suite ✅ Done
+> - [x] **Item 23: Performance benchmarking** — `benchmark-baseline.py`, `METHODOLOGY.md`, `baseline-v1.json`, optional Linux baseline comparison ✅ Done
+> - [x] **Item 24: Developer documentation** — `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/GETTING-STARTED.md`, expanded `CONTRIBUTING.md` ✅ Done
+> - [x] **Item 25: Licensing** — MIT License (2024-2026, OSAI Contributors) ✅ Done
 
 ## Status Legend
 
@@ -99,9 +106,9 @@ Without these, the project won't be adopted by external developers.
 
 | # | Item | Description | Status |
 |---:|---|---|---|
-| 21 | Selective POSIX compatibility layer | Not full POSIX, but enough to run common tools: a shell with pipes/redirection, `cat`, `ls`, `cp`, basic `sed`/`grep`. Developers need to debug and inspect the system interactively. | :white_large_square: Not started |
-| 22 | CI/CD pipeline with automated QEMU regression | The gate scripts exist but there's no GitHub Actions or CI configuration. Every push needs automated smoke boot, regression tests, and report generation. | :white_large_square: Not started |
-| 23 | Performance benchmarking against Linux/BSD baselines | No comparative data exists. Production credibility requires running the same workloads on tuned Linux (with isolcpus, CPU pinning, kernel bypass) and showing where OSAI actually wins. | :white_large_square: Not started |
+| 21 | Selective POSIX compatibility layer | `handle_sed()` for `s/old/new/[g]` substitution in `remote_login.c`. `parse_and_execute_pipeline()` with `find_unquoted_char()` for pipe (`|`) and redirect (`>`) support via temp files (`/tmp/_pipe_stage`). Userspace `/bin/posix-shell` scripted test exercising echo/grep/head/tail/cat pipes, file redirects, and sed. 25+ commands in shell interpreter. | :white_check_mark: Done |
+| 22 | CI/CD pipeline with automated QEMU regression | `.github/workflows/ci.yml` with 4 jobs: compile-check (`-fsyntax-only` for all kernel/userspace C files, excluding x86_64), ABI contract validation (`qemu-abi-contract.py`), build-and-smoke (`make image` + `qemu-smoke.py`), and regression suite. Makefile `compile-check` and `qemu-baseline` targets. | :white_check_mark: Done |
+| 23 | Performance benchmarking against Linux/BSD baselines | `benchmark-baseline.py` runs OSAI smoke test, extracts telemetry, optionally boots Linux kernel in QEMU for comparison (via `OSAI_LINUX_KERNEL`/`OSAI_LINUX_INITRD` env vars). `benchmarks/METHODOLOGY.md` documents QEMU TCG caveats. `baseline-v1.json` example format. No performance claims from QEMU data. | :white_check_mark: Done |
 | 24 | Developer documentation for external contributors | API reference (`docs/API.md`), system architecture guide (`docs/ARCHITECTURE.md`), and getting-started guide (`docs/GETTING-STARTED.md`) for app-agent developers and driver contributors. `CONTRIBUTING.md` expanded with code style, dev environment setup, and app/module contribution guides. | :white_check_mark: Done |
 | 25 | Licensing decision | MIT License adopted. `LICENSE` file contains full MIT text (2024-2026, OSAI Contributors). Permissive license allowing use, modification, and distribution with attribution. | :white_check_mark: Done |
 
@@ -115,9 +122,9 @@ Without these, the project won't be adopted by external developers.
 | Tier 2 | Operability | 6-10 | ~~2-4 months~~ **Complete** (2026-06-16) |
 | Tier 3 | AI agent capability | 11-15 | 4-8 months |
 | Tier 4 | Hardware readiness | 16-20 | ~~3-6 months~~ **Complete** (2026-06-16) |
-| Tier 5 | Ecosystem | 21-25 | Ongoing |
+| Tier 5 | Ecosystem | 21-25 | ~~1-2 months~~ **Complete** (2026-06-17) |
 
-**Critical path**: Items 1-10 (Tier 1 + Tier 2) and items 16-20 (Tier 4) are **complete**. Next critical path: Items 11-15 (Tier 3 AI Agent Capability) — without real model execution, source indexing, Git operations, and sandbox execution, OSAI can't perform its core AI agent mission.
+**Critical path**: Items 1-10 (Tier 1 + Tier 2), items 16-20 (Tier 4), and items 21-25 (Tier 5) are **complete**. Next critical path: Items 11-15 (Tier 3 AI Agent Capability) — without real model execution, source indexing, Git operations, and sandbox execution, OSAI can't perform its core AI agent mission.
 
 ## Dependencies
 
