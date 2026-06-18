@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page tracks project risks that could make OSAI hard to build, hard to benchmark, or unsafe to operate.
+This page tracks project risks that could make XAI OS hard to build, hard to benchmark, or unsafe to operate.
 
 ## Risk Table
 

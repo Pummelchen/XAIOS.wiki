@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes the full operating-system shape of OSAI.
+This page describes the full operating-system shape of XAI OS.
 
 ## Contents
 
@@ -11,11 +11,11 @@ This page describes the full operating-system shape of OSAI.
 - [Runtime Responsibilities](#runtime-responsibilities)
 - [AI Cell Model](#ai-cell-model)
 - [Control Plane and Hot Path](#control-plane-and-hot-path)
-- [What OSAI Does Not Do](#what-osai-does-not-do)
+- [What XAI OS Does Not Do](#what-xaios-does-not-do)
 
 ## System Shape
 
-OSAI is a server-only OS for CPU-only AI app agents. It is optimized around fixed resource ownership instead of general-purpose desktop interactivity or broad POSIX compatibility first.
+XAI OS is a server-only OS for CPU-only AI app agents. It is optimized around fixed resource ownership instead of general-purpose desktop interactivity or broad POSIX compatibility first.
 
 The native execution unit is the [[AI Cell|AI-Cells]]. An AI Cell owns fixed CPU cores, fixed memory arenas, fixed model-weight mappings, fixed KV/cache arenas, fixed NIC queues, fixed source-code indexes, fixed build/test sandboxes, fixed Git workspaces, and fixed telemetry counters.
 
@@ -52,7 +52,7 @@ The user/app runtime owns:
 
 ## AI Cell Model
 
-An AI Cell declares its resource contract before it starts. OSAI either grants that contract or refuses the service start. This avoids hidden contention after an agent reaches READY.
+An AI Cell declares its resource contract before it starts. XAI OS either grants that contract or refuses the service start. This avoids hidden contention after an agent reaches READY.
 
 See [[AI Cells|AI-Cells]], [[Memory System|Memory-System]], and [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]].
 
@@ -97,9 +97,9 @@ human/API request
 | Service supervision | Start, stop, and restart cells | Control-plane cores only |
 | SSH/admin | Manage system and services | Public-key auth only |
 
-## What OSAI Does Not Do
+## What XAI OS Does Not Do
 
-OSAI is not:
+XAI OS is not:
 
 - a Linux distribution;
 - a BSD fork;

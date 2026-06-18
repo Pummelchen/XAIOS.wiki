@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes app-local AI agents and the code-changing workflow OSAI is designed to support.
+This page describes app-local AI agents and the code-changing workflow XAI OS is designed to support.
 
 ## Contents
 

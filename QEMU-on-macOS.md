@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the first engineering target for OSAI.
+This page defines the first engineering target for XAI OS.
 
 ## Contents
 

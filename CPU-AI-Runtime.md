@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes the CPU-only model runtime assumptions for OSAI.
+This page describes the CPU-only model runtime assumptions for XAI OS.
 
 ## Contents
 
@@ -14,13 +14,13 @@ This page describes the CPU-only model runtime assumptions for OSAI.
 
 ## CPU-Only Model Serving
 
-OSAI targets CPU-bound AI models. The runtime should support quantized local models and predictable inference loops without CUDA, Metal, GPU, or NPU dependency.
+XAI OS targets CPU-bound AI models. The runtime should support quantized local models and predictable inference loops without CUDA, Metal, GPU, or NPU dependency.
 
 The first runtime should be minimal and measurable. It does not need to support every model format before the OS proves boot, memory, core isolation, networking, and telemetry.
 
 ## Shared Weights and Private State
 
-Shared read-only model weights are central to OSAI. A host running many app agents should avoid loading duplicate copies of the same model.
+Shared read-only model weights are central to XAI OS. A host running many app agents should avoid loading duplicate copies of the same model.
 
 Each agent gets:
 
@@ -43,7 +43,7 @@ The loader should:
 
 Initial model format support is an open implementation choice. GGUF is a practical first candidate for quantized CPU-only local models. SafeTensors may be useful for tensor metadata and validation later, but no format should be treated as final until recorded in [[Open Decisions|Open-Decisions]].
 
-For the QEMU full-OS path, the current MVP uses a small deterministic model file at `/models/cpu-ai-mvp.osaimodel` inside the VirtIO-backed read-only filesystem. This is a real file-loader boundary for QEMU correctness, not a production model format decision.
+For the QEMU full-OS path, the current MVP uses a small deterministic model file at `/models/cpu-ai-mvp.xaiosmodel` inside the VirtIO-backed read-only filesystem. This is a real file-loader boundary for QEMU correctness, not a production model format decision.
 
 The QEMU model file records:
 

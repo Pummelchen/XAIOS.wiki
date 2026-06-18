@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This page defines directly actionable Codex work packages for building OSAI one focused commit at a time.
+This page defines directly actionable Codex work packages for building XAI OS one focused commit at a time.
 
-## How to Use Codex on OSAI
+## How to Use Codex on XAI OS
 
 - Complete one work package per commit or pull request.
 - Read the related wiki pages before editing code.
@@ -61,7 +61,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 - Allowed files: `boot/uefi/`, `scripts/build-image.sh`, `Makefile`.
 - Implementation requirements: PE/COFF output, serial/console log, no kernel assumptions.
 - Commands to run: `make image`, `make qemu`.
-- Tests: loader prints `OSAI loader starting`.
+- Tests: loader prints `XAIOS loader starting`.
 - Expected output or boot log: deterministic loader startup line.
 - Definition of done: QEMU reaches loader.
 - Expected commit message: `Add UEFI loader skeleton`
@@ -70,7 +70,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-004: ELF64 Kernel Loading
 
 - Goal: load and validate `kernel.elf`.
-- Allowed files: `boot/uefi/`, `kernel/core/`, `kernel/include/osai/`.
+- Allowed files: `boot/uefi/`, `kernel/core/`, `kernel/include/xaios/`.
 - Implementation requirements: validate ELF64 headers, load segments, gather boot info.
 - Commands to run: `make image`, `make qemu`.
 - Tests: missing and invalid kernel paths.
@@ -82,11 +82,11 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-005: Kernel Entry and Serial Logging
 
 - Goal: implement freestanding kernel entry and early logging.
-- Allowed files: `kernel/core/`, `kernel/include/osai/`.
+- Allowed files: `kernel/core/`, `kernel/include/xaios/`.
 - Implementation requirements: no libc, no heap, serial log, panic path.
 - Commands to run: `make qemu`, `make test`.
 - Tests: panic smoke test.
-- Expected output or boot log: `OSAI kernel starting`.
+- Expected output or boot log: `XAIOS kernel starting`.
 - Definition of done: kernel logs and panics cleanly.
 - Expected commit message: `Add kernel entry and serial logging`
 - Forbidden shortcuts: using host runtime functions.
@@ -106,7 +106,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-007: Virtual Memory Manager
 
 - Goal: build kernel page-table management.
-- Allowed files: `kernel/mm/`, `kernel/arch/aarch64/`, `kernel/include/osai/`.
+- Allowed files: `kernel/mm/`, `kernel/arch/aarch64/`, `kernel/include/xaios/`.
 - Implementation requirements: RX text, RO rodata, RW data, MMIO metadata, NX where supported.
 - Commands to run: `make test`, `make qemu`.
 - Tests: translation checks for text, rodata, data, and MMIO; read-only and NX fault smoke tests after exception diagnostics exist.
@@ -130,7 +130,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-009: Timers
 
 - Goal: provide monotonic time without a hot-core tick scheduler.
-- Allowed files: `kernel/arch/aarch64/timer.c`, `kernel/arch/aarch64/gic.c`, `kernel/include/osai/`.
+- Allowed files: `kernel/arch/aarch64/timer.c`, `kernel/arch/aarch64/gic.c`, `kernel/include/xaios/`.
 - Implementation requirements: detect generic counter frequency, monotonic abstraction, GIC distributor discovery, no periodic hot-core scheduler tick.
 - Commands to run: `make test`, `make qemu`.
 - Tests: time increases and remains monotonic.
@@ -190,7 +190,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-014: AI Cell Metadata Model
 
 - Goal: define AI Cell identity, manifest, and lifecycle states.
-- Allowed files: `kernel/runtime/`, `kernel/include/osai/`, `kernel/sched/`, `userspace/osctl/`.
+- Allowed files: `kernel/runtime/`, `kernel/include/xaios/`, `kernel/sched/`, `userspace/osctl/`.
 - Implementation requirements: states, resource fields, validation errors.
 - Commands to run: `make test`.
 - Tests: parse valid/invalid manifests.
@@ -202,7 +202,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-015: Core Lease API
 
 - Goal: assign fixed cores to AI Cells.
-- Allowed files: `kernel/sched/core_lease.c`, `kernel/core/`, `runtime/include/osai/`.
+- Allowed files: `kernel/sched/core_lease.c`, `kernel/core/`, `runtime/include/xaios/`.
 - Implementation requirements: create/release lease, conflict detection, no migration.
 - Commands to run: `make qemu`.
 - Tests: lease CPU 1 to fixed loop; conflict fails.
@@ -214,7 +214,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-016: Memory Arena API
 
 - Goal: create explicit memory arenas.
-- Allowed files: `kernel/mm/arena.c`, `runtime/include/osai/mem.h`, `tests/`.
+- Allowed files: `kernel/mm/arena.c`, `runtime/include/xaios/mem.h`, `tests/`.
 - Implementation requirements: model, KV/cache, source index, build output, log arenas.
 - Commands to run: `make test`.
 - Tests: allocate, map, unmap, permission checks.
@@ -250,7 +250,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-019: Low-Latency TCP Design Skeleton
 
 - Goal: define minimal TCP control path and future hot path.
-- Allowed files: `kernel/net/tcp_min.c`, `kernel/net/`, `runtime/include/osai/net.h`.
+- Allowed files: `kernel/net/tcp_min.c`, `kernel/net/`, `runtime/include/xaios/net.h`.
 - Implementation requirements: connection state skeleton, owner core metadata, no generic socket buffer hot path.
 - Commands to run: `make test`.
 - Tests: state transitions and reset/error paths.
@@ -262,7 +262,7 @@ Every package includes ID, title, goal, allowed files, implementation requiremen
 ## WP-020: CPU AI Runtime Skeleton
 
 - Goal: add CPU-only runtime boundary.
-- Allowed files: `ai/runtime/`, `ai/tokenizer/`, `ai/kernels/`, `runtime/include/osai/`.
+- Allowed files: `ai/runtime/`, `ai/tokenizer/`, `ai/kernels/`, `runtime/include/xaios/`.
 - Implementation requirements: scalar fallback, feature dispatch stubs, shared model/private KV hooks.
 - Commands to run: `make test`.
 - Tests: deterministic decode stub.

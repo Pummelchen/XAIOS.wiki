@@ -1,6 +1,6 @@
-# OSAI Master Tracker
+# XAI OS Master Tracker
 
-> **Single source of truth** for all OSAI milestones, production readiness, CPU profiles, and hardware validation.
+> **Single source of truth** for all XAI OS milestones, production readiness, CPU profiles, and hardware validation.
 > Last updated: 2026-06-17
 
 ## Status Legend
@@ -153,7 +153,7 @@
 |---:|---|---|---|
 | 1 | Real preemptive scheduler | Round-robin on CPU 0 with GICv3 PPI timer (INTID 30). Full context save/restore (34 regs). CPUs 1-3 leased AI cores. | ✅ Done |
 | 2 | Real ELF loader with address space isolation | Full ELF64 parser, per-process L2/L3 page tables, nG bit, TLBI VMALLE1IS on switch. | ✅ Done |
-| 3 | Persistent filesystem across reboots | Separate `osai-persistent.img` VirtIO block. MFS v3: 64 nodes, 16 blocks/file, 256 sectors. `fsck_volume()` on mount. | ✅ Done |
+| 3 | Persistent filesystem across reboots | Separate `xaios-persistent.img` VirtIO block. MFS v3: 64 nodes, 16 blocks/file, 256 sectors. `fsck_volume()` on mount. | ✅ Done |
 | 4 | Real TCP/IP stack with external connectivity | Persistent VirtIO-net, ARP cache, IPv4, ICMP echo. Static IP 10.0.2.15 via SLIRP. Socket syscall ABI. | ✅ Done |
 | 5 | Real SSH server | Userspace `/bin/sshd` port 22. SHA-256, HMAC-SHA256, AES-128-CTR, Curve25519. SSH-2 KEX + auth + session. | ✅ Done |
 
@@ -189,7 +189,7 @@
 |---:|---|---|---|
 | 16 | NUMA-aware memory allocation | `numa.c`, per-node free-stacks, `pmm_alloc_page_on_node()`, `pmm_alloc_page_near()`. Self-test verifies topology and alloc/free. | ✅ Done |
 | 17 | IOMMU/SMMU enforcement | SMMUv3 driver at `0x09050000`. Stream tables, 128-entry command queue, TLB invalidate. `smmu=on` in QEMU options. | ✅ Done |
-| 18 | Kernel ASLR and stack canaries | `CNTVCT_EL0` seed, `OSAI_STACK_PROTECT_BEGIN/END` macros. `stack_canary_check()` panics on mismatch. | ✅ Done |
+| 18 | Kernel ASLR and stack canaries | `CNTVCT_EL0` seed, `XAIOS_STACK_PROTECT_BEGIN/END` macros. `stack_canary_check()` panics on mismatch. | ✅ Done |
 | 19 | Rate limiting and resource quotas | Token bucket (`rate_limit.c`), per-cell CPU/memory/network quotas. Violation counters. Self-test exercises exhaustion. | ✅ Done |
 | 20 | PCI/PCIe enumeration | ECAM at `0x4010000000`. Full config space read, multi-function scan, PCIe capability walking. `pci_find_device()`. | ✅ Done |
 
@@ -203,7 +203,7 @@
 | 22 | CI/CD pipeline | `.github/workflows/ci.yml`: compile-check, ABI validation, QEMU smoke test, regression suite. | ✅ Done |
 | 23 | Performance benchmarking | `benchmark-baseline.py`, `METHODOLOGY.md`, `baseline-v1.json`, optional Linux baseline comparison. | ✅ Done |
 | 24 | Developer documentation | `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/GETTING-STARTED.md`, expanded `CONTRIBUTING.md`. | ✅ Done |
-| 25 | Licensing | MIT License (2024-2026, OSAI Contributors). | ✅ Done |
+| 25 | Licensing | MIT License (2024-2026, XAI OS Contributors). | ✅ Done |
 
 ---
 
@@ -279,8 +279,8 @@
 
 | # | Test | Description | Status |
 |---:|---|---|---|
-| V1 | AArch64 boot on Apple Silicon | Boot OSAI UEFI image in VMware Fusion on Apple Silicon host | ⬜ Pending |
-| V2 | x86_64 boot via emulation | Boot x86_64 OSAI image in VMware Fusion (TCG/emulation path) | ⬜ Pending |
+| V1 | AArch64 boot on Apple Silicon | Boot XAI OS UEFI image in VMware Fusion on Apple Silicon host | ⬜ Pending |
+| V2 | x86_64 boot via emulation | Boot x86_64 XAI OS image in VMware Fusion (TCG/emulation path) | ⬜ Pending |
 | V3 | VirtIO block and net | Verify VirtIO block read/write and VirtIO net RX/TX under Fusion | ⬜ Pending |
 | V4 | Multi-core SMP | PSCI CPU bring-up and per-core registry under Fusion hypervisor | ⬜ Pending |
 | V5 | Smoke test parity | All QEMU smoke markers pass under VMware Fusion | ⬜ Pending |
@@ -292,8 +292,8 @@
 
 | # | Test | Description | Status |
 |---:|---|---|---|
-| P1 | AArch64 boot on Apple Silicon | Boot OSAI UEFI image in Parallels Desktop on Apple Silicon host | ⬜ Pending |
-| P2 | x86_64 boot via emulation | Boot x86_64 OSAI image in Parallels Desktop | ⬜ Pending |
+| P1 | AArch64 boot on Apple Silicon | Boot XAI OS UEFI image in Parallels Desktop on Apple Silicon host | ⬜ Pending |
+| P2 | x86_64 boot via emulation | Boot x86_64 XAI OS image in Parallels Desktop | ⬜ Pending |
 | P3 | VirtIO block and net | Verify VirtIO block read/write and VirtIO net RX/TX under Parallels | ⬜ Pending |
 | P4 | Multi-core SMP | PSCI CPU bring-up and per-core registry under Parallels hypervisor | ⬜ Pending |
 | P5 | Smoke test parity | All QEMU smoke markers pass under Parallels | ⬜ Pending |

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines what OSAI needs to become useful for production deployment. The QEMU target is complete (milestones 0-71), but the OS is still a single-boot, cooperative, self-test-oriented prototype. This roadmap covers the gap between "QEMU complete" and "production useful."
+This page defines what XAI OS needs to become useful for production deployment. The QEMU target is complete (milestones 0-71), but the OS is still a single-boot, cooperative, self-test-oriented prototype. This roadmap covers the gap between "QEMU complete" and "production useful."
 
 Items are ordered by priority within each tier. Higher tiers block lower tiers.
 
@@ -29,7 +29,7 @@ Items are ordered by priority within each tier. Higher tiers block lower tiers.
 > - [x] **Item 22: CI/CD pipeline** — `.github/workflows/ci.yml` with compile-check, ABI validation, QEMU smoke test, regression suite ✅ Done
 > - [x] **Item 23: Performance benchmarking** — `benchmark-baseline.py`, `METHODOLOGY.md`, `baseline-v1.json`, optional Linux baseline comparison ✅ Done
 > - [x] **Item 24: Developer documentation** — `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/GETTING-STARTED.md`, expanded `CONTRIBUTING.md` ✅ Done
-> - [x] **Item 25: Licensing** — MIT License (2024-2026, OSAI Contributors) ✅ Done
+> - [x] **Item 25: Licensing** — MIT License (2024-2026, XAI OS Contributors) ✅ Done
 
 ## Status Legend
 
@@ -58,8 +58,8 @@ Without these, nothing real can run. These are the critical-path items.
 | # | Item | Description | Status |
 |---:|---|---|---|
 | 1 | Real preemptive scheduler with concurrent execution | Round-robin scheduler on CPU 0 with GICv3 PPI timer interrupts (INTID 30). Full context save/restore (34 registers). CPUs 1-3 remain leased AI cores with no-migration guarantee. `scheduler_tick()` drives preemption and address space switching. | :white_check_mark: Done |
-| 2 | Real ELF loader with proper address space isolation | Full ELF64 parser validating magic/class/machine (EM_AARCH64). Per-process L2/L3 page table sub-trees with shared L0/L1. Non-Global (nG) bit on user PTEs. `osai_process_aspace_t` tracks private physical pages. Address space swap on context switch with TLBI VMALLE1IS. | :white_check_mark: Done |
-| 3 | Persistent filesystem across reboots | Separate `osai-persistent.img` VirtIO block device surviving reboots. MFS v3: 64 nodes, 16 blocks/file, 256 data sectors. `fsck_volume()` consistency check on mount. Handle-based multi-device `virtio_blk` API. | :white_check_mark: Done |
+| 2 | Real ELF loader with proper address space isolation | Full ELF64 parser validating magic/class/machine (EM_AARCH64). Per-process L2/L3 page table sub-trees with shared L0/L1. Non-Global (nG) bit on user PTEs. `xaios_process_aspace_t` tracks private physical pages. Address space swap on context switch with TLBI VMALLE1IS. | :white_check_mark: Done |
+| 3 | Persistent filesystem across reboots | Separate `xaios-persistent.img` VirtIO block device surviving reboots. MFS v3: 64 nodes, 16 blocks/file, 256 data sectors. `fsck_volume()` consistency check on mount. Handle-based multi-device `virtio_blk` API. | :white_check_mark: Done |
 | 4 | Real TCP/IP stack with external connectivity | Persistent VirtIO-net driver with live TX/RX queues. ARP cache, IPv4 headers, ICMP echo reply. Static IP 10.0.2.15 via QEMU SLIRP. Socket syscall ABI (LISTEN/ACCEPT/RECV/SEND/CLOSE). `network_poll_tick()` for scheduler-driven RX. | :white_check_mark: Done |
 | 5 | Real SSH server | Userspace `/bin/sshd` on port 22. Crypto from scratch: SHA-256 (FIPS 180-4), HMAC-SHA256 (RFC 2104), AES-128-CTR (FIPS 197), Curve25519 (RFC 7748). SSH-2 protocol: KEX, user auth, session channels. Baked-in test keypair, hardcoded admin:admin. | :white_check_mark: Done |
 
@@ -81,7 +81,7 @@ Without these, the system is not manageable in any real deployment.
 
 ## Tier 3: AI Agent Capability
 
-Without these, OSAI can't do its actual job — running embedded AI agents that improve applications.
+Without these, XAI OS can't do its actual job — running embedded AI agents that improve applications.
 
 | # | Item | Description | Status |
 |---:|---|---|---|
@@ -89,19 +89,19 @@ Without these, OSAI can't do its actual job — running embedded AI agents that 
 | 12 | Real source-code indexing | `source_index_scan_source()` walks C source character-by-character: skips comments/strings, identifies `typedef`/`struct`/`enum`/`union` as TYPE symbols, function declarations via type-keyword + identifier + `(`. `query_symbol_count()` API. `source_index_scan_count()` counter. Self-test with 4-line C fixture. | :white_check_mark: Done |
 | 13 | Real Git operations | `git_workspace_compute_blob_hash()` formats "blob <size>\0<content>" and hashes with SHA-256. `git_workspace_compute_diff()` line-by-line comparison producing unified diff hunks (max 8). `blob_hash_count()` and `diff_count()` counters. Self-test verifies hello-world hash and 1-hunk diff. | :white_check_mark: Done |
 | 14 | Real build/test sandbox execution | Bytecode VM: 8 `int64_t` registers, 9 opcodes (NOP/LOAD_IMM/ADD/MUL/EMIT/CMP/JNZ/HALT/EMIT_STR). `sandbox_execute_build()` runs program in BUILDING state, emits bytes to arena. Max cycles = insn_count × 64. `sandbox_vm_exec_count()` counter. Self-test emits "OK". | :white_check_mark: Done |
-| 15 | App-agent command protocol | `agent_protocol.c` with 128-byte request (magic=0x41475251) and response (magic=0x41475253) headers. 6 commands: INFERENCE, INDEX_QUERY, GIT_STATUS, GIT_DIFF, BUILD, PING. Syscall 34 (`OSAI_SYSCALL_AGENT_DISPATCH`) with `OSAI_CAP_AGENT` capability. `agenttest.c` userspace app testing 4 commands + bad-magic rejection. | :white_check_mark: Done |
+| 15 | App-agent command protocol | `agent_protocol.c` with 128-byte request (magic=0x41475251) and response (magic=0x41475253) headers. 6 commands: INFERENCE, INDEX_QUERY, GIT_STATUS, GIT_DIFF, BUILD, PING. Syscall 34 (`XAIOS_SYSCALL_AGENT_DISPATCH`) with `XAIOS_CAP_AGENT` capability. `agenttest.c` userspace app testing 4 commands + bad-magic rejection. | :white_check_mark: Done |
 
 ---
 
 ## Tier 4: Hardware Readiness
 
-Without these, OSAI won't survive real deployment on physical hardware.
+Without these, XAI OS won't survive real deployment on physical hardware.
 
 | # | Item | Description | Status |
 |---:|---|---|---|
 | 16 | NUMA-aware memory allocation | NUMA topology module (`numa.c`) creates single node spanning all conventional memory on QEMU virt. Per-node free-stacks (262K pages/node max). `pmm_alloc_page_on_node(node_id)`, `pmm_alloc_page_near(preferred)` for locality-aware allocation. `pmm_node_of_page()` for page-to-node lookup. Existing `pmm_alloc_page()` delegates to node 0 with multi-node fallback. Self-test verifies topology, alloc/free, node lookup. | :white_check_mark: Done |
 | 17 | IOMMU/SMMU enforcement | SMMUv3 driver (`smmu.c`) at MMIO `0x09050000` (page 0 + page 1). IDR0 detection with graceful bypass fallback. Linear stream table (32 STEs × 64B). 128-entry command queue with producer/consumer tracking. `smmu_register_stream()`/`smmu_unregister_stream()` for device stream management. `smmu_tlb_invalidate_all()` via TLBI command. CR0.SMMUEN enable with CR0ACK polling. GBPA bypass for unmapped streams. `smmu=on` added to QEMU machine options. | :white_check_mark: Done |
-| 18 | Kernel ASLR and stack canaries | Stack canary seeded from `CNTVCT_EL0` XOR'd with `0x4F5341495F43414E` in `entry.S` after BSS clear. `OSAI_STACK_PROTECT_BEGIN/END` macros for manual insertion: XOR canary with SP, push/pop/compare. `stack_canary_check()` panics on mismatch. Self-test verifies canary seed, protected function execution, and deliberate corruption detection. Applied to critical kernel paths. | :white_check_mark: Done |
+| 18 | Kernel ASLR and stack canaries | Stack canary seeded from `CNTVCT_EL0` XOR'd with `0x5841494F535F4341` in `entry.S` after BSS clear. `XAIOS_STACK_PROTECT_BEGIN/END` macros for manual insertion: XOR canary with SP, push/pop/compare. `stack_canary_check()` panics on mismatch. Self-test verifies canary seed, protected function execution, and deliberate corruption detection. Applied to critical kernel paths. | :white_check_mark: Done |
 | 19 | Rate limiting and resource quotas per AI cell | Token bucket rate limiter (`rate_limit.c`) with per-cell CPU, network RX/TX, and memory quotas. `rate_limit_cpu_consume()` throttles on exhaustion. `rate_limit_check_memory()`/`rate_limit_memory_commit()`/`rate_limit_memory_release()` for memory cap enforcement. `rate_limit_check_network()` drops frames exceeding bandwidth. Lazy refill via `timer_now_ns()`. Violation counters per resource type. Self-test exercises exhaustion, cap violations, and release. | :white_check_mark: Done |
 | 20 | Proper PCI/PCIe enumeration beyond discovery | ECAM-based PCIe enumeration (`pci.c`) at base `0x4010000000`. Maps bus 0 (1MB) with device-nGnRnE attributes. Full config space read: vendor/device ID, class/subclass/prog_if, header type, 6 BARs, interrupt line/pin. Multi-function device scanning via header type bit 7. PCIe capability list walking (cap ID 0x10 detection). Device table (64 max) with VirtIO (vendor 0x1AF4) and class-based counting. `pci_find_device()` for vendor/device lookup. | :white_check_mark: Done |
 
@@ -115,9 +115,9 @@ Without these, the project won't be adopted by external developers.
 |---:|---|---|---|
 | 21 | Selective POSIX compatibility layer | `handle_sed()` for `s/old/new/[g]` substitution in `remote_login.c`. `parse_and_execute_pipeline()` with `find_unquoted_char()` for pipe and redirect (`>`) support via temp files (`/tmp/_pipe_stage`). Userspace `/bin/posix-shell` scripted test exercising echo/grep/head/tail/cat pipes, file redirects, and sed. 25+ commands in shell interpreter. | :white_check_mark: Done |
 | 22 | CI/CD pipeline with automated QEMU regression | `.github/workflows/ci.yml` with 4 jobs: compile-check (`-fsyntax-only` for all kernel/userspace C files, excluding x86_64), ABI contract validation (`qemu-abi-contract.py`), build-and-smoke (`make image` + `qemu-smoke.py`), and regression suite. Makefile `compile-check` and `qemu-baseline` targets. | :white_check_mark: Done |
-| 23 | Performance benchmarking against Linux/BSD baselines | `benchmark-baseline.py` runs OSAI smoke test, extracts telemetry, optionally boots Linux kernel in QEMU for comparison (via `OSAI_LINUX_KERNEL`/`OSAI_LINUX_INITRD` env vars). `benchmarks/METHODOLOGY.md` documents QEMU TCG caveats. `baseline-v1.json` example format. No performance claims from QEMU data. | :white_check_mark: Done |
+| 23 | Performance benchmarking against Linux/BSD baselines | `benchmark-baseline.py` runs XAI OS smoke test, extracts telemetry, optionally boots Linux kernel in QEMU for comparison (via `XAIOS_LINUX_KERNEL`/`XAIOS_LINUX_INITRD` env vars). `benchmarks/METHODOLOGY.md` documents QEMU TCG caveats. `baseline-v1.json` example format. No performance claims from QEMU data. | :white_check_mark: Done |
 | 24 | Developer documentation for external contributors | API reference (`docs/API.md`), system architecture guide (`docs/ARCHITECTURE.md`), and getting-started guide (`docs/GETTING-STARTED.md`) for app-agent developers and driver contributors. `CONTRIBUTING.md` expanded with code style, dev environment setup, and app/module contribution guides. | :white_check_mark: Done |
-| 25 | Licensing decision | MIT License adopted. `LICENSE` file contains full MIT text (2024-2026, OSAI Contributors). Permissive license allowing use, modification, and distribution with attribution. | :white_check_mark: Done |
+| 25 | Licensing decision | MIT License adopted. `LICENSE` file contains full MIT text (2024-2026, XAI OS Contributors). Permissive license allowing use, modification, and distribution with attribution. | :white_check_mark: Done |
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page explains the headline OSAI targets and their caveats.
+This page explains the headline XAI OS targets and their caveats.
 
 ## Contents
 
@@ -25,7 +25,7 @@ These are design targets until benchmarked:
 
 ## Caveats
 
-OSAI cannot exceed physical silicon limits. It cannot make DRAM, LPDDR, cache fabric, or CPU cores faster than the hardware.
+XAI OS cannot exceed physical silicon limits. It cannot make DRAM, LPDDR, cache fabric, or CPU cores faster than the hardware.
 
 The design targets depend on removing avoidable overhead: thread migration, context switching, page faults after warmup, generic socket buffers, background kernel work, duplicate model copies, bad NUMA placement, interrupt noise, and shared-resource contention.
 
@@ -53,7 +53,7 @@ QEMU on macOS is excluded from performance claims.
 
 ## Claim Boundary
 
-OSAI should only claim measured improvements for CPU-only embedded app agents under documented conditions. Broad claims that OSAI beats Linux/BSD in general are not valid.
+XAI OS should only claim measured improvements for CPU-only embedded app agents under documented conditions. Broad claims that XAI OS beats Linux/BSD in general are not valid.
 
 ## Related Pages
 

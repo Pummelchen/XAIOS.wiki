@@ -1,10 +1,10 @@
-# OSAI Wiki
+# XAI OS Wiki
 
 ## Purpose
 
-This wiki is the canonical detailed design and implementation guide for OSAI. The main repository `README.md` is the short entry point; the wiki holds the architecture, platform plans, benchmarking strategy, roadmap, and Codex build tasks.
+This wiki is the canonical detailed design and implementation guide for XAI OS. The main repository `README.md` is the short entry point; the wiki holds the architecture, platform plans, benchmarking strategy, roadmap, and Codex build tasks.
 
-OSAI is a design-stage server-only operating system for CPU-only AI app agents. It targets applications that embed local AI agents capable of understanding their own source code, accepting human instructions, generating patches, rebuilding, testing, syncing with Git, and improving the running application.
+XAI OS is a design-stage server-only operating system for CPU-only AI app agents. It targets applications that embed local AI agents capable of understanding their own source code, accepting human instructions, generating patches, rebuilding, testing, syncing with Git, and improving the running application.
 
 ## Current QEMU Bring-Up Status
 
@@ -21,7 +21,7 @@ These are design targets until measured against tuned Linux/BSD baselines.
 | Sustained usable CPU-core performance | 2-12% higher |
 | Scheduler jitter/migration | Near-zero on hot AI paths |
 
-OSAI cannot exceed physical silicon limits. The expected gains come from reducing scheduler migration, context switching, page faults after warmup, generic network overhead, memory duplication, bad NUMA placement, and unrelated interrupts.
+XAI OS cannot exceed physical silicon limits. The expected gains come from reducing scheduler migration, context switching, page faults after warmup, generic network overhead, memory duplication, bad NUMA placement, and unrelated interrupts.
 
 ## Implementation Order
 

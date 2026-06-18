@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the fourth platform target for OSAI: ARM/NVIDIA N1X-compatible and GB10-class systems.
+This page defines the fourth platform target for XAI OS: ARM/NVIDIA N1X-compatible and GB10-class systems.
 
 ## Contents
 
@@ -50,7 +50,7 @@ Default policy:
 
 ## Success Criteria
 
-OSAI boots, runs AI Cell lifecycle tests, keeps hot workers on intended cores, and reports platform-specific memory and latency counters.
+XAI OS boots, runs AI Cell lifecycle tests, keeps hot workers on intended cores, and reports platform-specific memory and latency counters.
 
 Additional criteria:
 

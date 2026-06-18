@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the QEMU CPU models OSAI should test against before moving from QEMU correctness work to hardware-specific ports.
+This page defines the QEMU CPU models XAI OS should test against before moving from QEMU correctness work to hardware-specific ports.
 
 QEMU CPU testing is for boot, feature-detection, exception, memory-management, userspace, driver, and telemetry correctness. It is not a hardware performance benchmark and must not be used for Linux, BSD, Intel, ARM, NVIDIA, or Apple Silicon speedup claims.
 
@@ -35,7 +35,7 @@ Apple Silicon can use AArch64 QEMU with HVF for fast local correctness testing. 
 Important accelerator distinction:
 
 - AArch64 HVF on this host accepts only a small CPU set: `host`, `max`, `cortex-a53`, and `cortex-a57`.
-- Most named ARM CPU models listed by `qemu-system-aarch64 -cpu help` require `OSAI_QEMU_ACCEL=tcg`.
+- Most named ARM CPU models listed by `qemu-system-aarch64 -cpu help` require `XAIOS_QEMU_ACCEL=tcg`.
 - The fast local smoke target should therefore use `host` with HVF.
 - The broader ARM64 compatibility matrix should use TCG.
 
@@ -50,7 +50,7 @@ Important accelerator distinction:
 
 ## ARM64 CPU Matrix
 
-| CPU model | Supported by local QEMU | Accelerator | OSAI role | Notes |
+| CPU model | Supported by local QEMU | Accelerator | XAI OS role | Notes |
 |---|---:|---|---|---|
 | `host` | yes | HVF | Fast Apple Silicon local smoke target | Uses host CPU exposure with HVF where available. |
 | `cortex-a53` | yes | HVF or TCG | Weak ARMv8 baseline | Good for minimum architectural compatibility. |
@@ -76,17 +76,17 @@ Initial ARM64 QEMU gate targets:
 
 ## x86_64 Desktop CPU Matrix
 
-OSAI should not spend QEMU gate coverage on Intel desktop models older than Skylake. The local QEMU build exposes older models such as Broadwell, Haswell, IvyBridge, and SandyBridge, but they are intentionally excluded from the recommended matrix.
+XAI OS should not spend QEMU gate coverage on Intel desktop models older than Skylake. The local QEMU build exposes older models such as Broadwell, Haswell, IvyBridge, and SandyBridge, but they are intentionally excluded from the recommended matrix.
 
-| CPU model | Supported by local QEMU | OSAI role | Notes |
+| CPU model | Supported by local QEMU | XAI OS role | Notes |
 |---|---:|---|---|
 | `Skylake-Client` | yes | Conservative Intel Desktop compatibility | Good first client-class x86_64 profile. |
-| `AlderLake` | no | Intended Intel Desktop hardware profile | Use an OSAI compatibility profile until QEMU gains native support. |
+| `AlderLake` | no | Intended Intel Desktop hardware profile | Use an XAI OS compatibility profile until QEMU gains native support. |
 | `max` | yes | Broad x86_64 feature exposure target | QEMU exposes all features supported by the current accelerator. |
 
 Recommended QEMU desktop profile mapping:
 
-| OSAI profile | QEMU CPU model | Reason |
+| XAI OS profile | QEMU CPU model | Reason |
 |---|---|---|
 | `intel-desktop-conservative` | `Skylake-Client` | Stable baseline for x86_64 client boot paths. |
 | `intel-desktop-alderlake-compat` | `max` | Best available local compatibility stand-in for Alder Lake-style feature exposure. |
@@ -95,9 +95,9 @@ The `intel-desktop-alderlake-compat` profile is not a real Alder Lake emulation 
 
 ## x86_64 Server CPU Matrix
 
-OSAI server-class QEMU testing should focus on Intel server CPUs from Skylake onward.
+XAI OS server-class QEMU testing should focus on Intel server CPUs from Skylake onward.
 
-| CPU model | Supported by local QEMU | OSAI role | Notes |
+| CPU model | Supported by local QEMU | XAI OS role | Notes |
 |---|---:|---|---|
 | `Skylake-Server` | yes | Conservative Xeon baseline | Good first server-class boot and feature-detection target. |
 | `Cascadelake-Server` | yes | Post-Skylake Xeon target | Useful for ARCH_CAPABILITIES and no-TSX variants. |
@@ -114,9 +114,9 @@ OSAI server-class QEMU testing should focus on Intel server CPUs from Skylake on
 
 ## x86_64 AMD CPU Matrix
 
-OSAI should also track AMD EPYC models from the same general era as Intel Skylake and newer. These are QEMU correctness profiles only, not AMD hardware performance targets yet.
+XAI OS should also track AMD EPYC models from the same general era as Intel Skylake and newer. These are QEMU correctness profiles only, not AMD hardware performance targets yet.
 
-| CPU model | Supported by local QEMU | OSAI role | Notes |
+| CPU model | Supported by local QEMU | XAI OS role | Notes |
 |---|---:|---|---|
 | `EPYC` | yes | First-generation AMD EPYC baseline | Useful for Zen-era server compatibility. |
 | `EPYC-Rome` | yes | AMD EPYC Rome target | Useful for Zen 2 server compatibility. |
@@ -138,7 +138,7 @@ The local QEMU build does not expose named Ryzen desktop CPU models. If AMD desk
 | `MeteorLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
 | `ArrowLake` | Not listed by local QEMU 11.0.1 | `max` for compatibility exposure, physical hardware later |
 
-Unsupported QEMU models should not block OSAI planning. They should become named OSAI platform profiles with explicit substitute QEMU models and later physical-hardware validation requirements.
+Unsupported QEMU models should not block XAI OS planning. They should become named XAI OS platform profiles with explicit substitute QEMU models and later physical-hardware validation requirements.
 
 ## Recommended Gate Tiers
 
@@ -159,39 +159,39 @@ ARM64 alternate CPU tiers use a boot probe that must reach kernel start, SMP, VM
 ARM64 examples:
 
 ```sh
-OSAI_QEMU_CPU=host make qemu-smoke
-OSAI_QEMU_CPU=max make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a53 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a72 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a76 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=cortex-a710 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=neoverse-n1 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=neoverse-n2 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=neoverse-v1 make qemu-smoke
-OSAI_QEMU_ACCEL=tcg OSAI_QEMU_CPU=max make qemu-smoke
+XAIOS_QEMU_CPU=host make qemu-smoke
+XAIOS_QEMU_CPU=max make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a53 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a72 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a76 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a710 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=neoverse-n1 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=neoverse-n2 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=neoverse-v1 make qemu-smoke
+XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=max make qemu-smoke
 ```
 
 x86_64 smoke examples:
 
 ```sh
-OSAI_QEMU_X86_CPU=Skylake-Client make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=Skylake-Server make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=Cascadelake-Server make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=Cooperlake make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=Icelake-Server make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=SapphireRapids make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=GraniteRapids make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=DiamondRapids make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=SierraForest make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=ClearwaterForest make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=Denverton make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=Snowridge make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=EPYC make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=EPYC-Rome make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=EPYC-Milan make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=EPYC-Genoa make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=EPYC-Turin make qemu-x86_64-smoke
-OSAI_QEMU_X86_CPU=max make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Skylake-Client make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Skylake-Server make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Cascadelake-Server make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Cooperlake make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Icelake-Server make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=SapphireRapids make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=GraniteRapids make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=DiamondRapids make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=SierraForest make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=ClearwaterForest make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Denverton make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=Snowridge make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=EPYC make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=EPYC-Rome make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=EPYC-Milan make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=EPYC-Genoa make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=EPYC-Turin make qemu-x86_64-smoke
+XAIOS_QEMU_X86_CPU=max make qemu-x86_64-smoke
 ```
 
 The x86_64 commands validate CPU-model availability and the milestone 43-51 QEMU smoke boot path. They do not prove physical hardware behavior or performance.

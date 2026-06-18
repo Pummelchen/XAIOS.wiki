@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This page explains why OSAI exists and what product problem it targets.
+This page explains why XAI OS exists and what product problem it targets.
 
 ## Market Thesis
 
-Many applications are operationally dumb: they execute business logic but cannot inspect, repair, extend, or redeploy themselves. OSAI targets a future where normal applications embed small CPU-only AI agents that can help maintain and improve the application from inside its own operational boundary.
+Many applications are operationally dumb: they execute business logic but cannot inspect, repair, extend, or redeploy themselves. XAI OS targets a future where normal applications embed small CPU-only AI agents that can help maintain and improve the application from inside its own operational boundary.
 
 An app-local agent should be able to:
 
@@ -40,7 +40,7 @@ human request
   -> hot reload or redeploy
 ```
 
-OSAI exists to make this loop low-latency, observable, and predictable.
+XAI OS exists to make this loop low-latency, observable, and predictable.
 
 ## Primary User Story
 
@@ -48,7 +48,7 @@ A developer or operator asks an application-specific agent to make a focused cha
 
 ## Why This Needs an OS
 
-A userspace daemon can index code and run tools, but it cannot reliably provide exclusive core ownership, IRQ routing, page-fault policy, NIC queue ownership, NUMA locality, or system-wide memory-bandwidth admission control. OSAI treats those as operating-system resources because CPU-only AI performance depends on removing interference across scheduling, memory, networking, and build/test load.
+A userspace daemon can index code and run tools, but it cannot reliably provide exclusive core ownership, IRQ routing, page-fault policy, NIC queue ownership, NUMA locality, or system-wide memory-bandwidth admission control. XAI OS treats those as operating-system resources because CPU-only AI performance depends on removing interference across scheduling, memory, networking, and build/test load.
 
 ## Non-Goals
 

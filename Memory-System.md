@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page explains OSAI's memory model for CPU-only AI workloads.
+This page explains XAI OS's memory model for CPU-only AI workloads.
 
 ## Contents
 
@@ -20,7 +20,7 @@ Raw DRAM or LPDDR bandwidth is the physical ceiling. Effective CPU-only AI bandw
 
 ## Arenas
 
-OSAI should use explicit arenas for:
+XAI OS should use explicit arenas for:
 
 - shared read-only model weights;
 - private KV/cache state;
@@ -50,7 +50,7 @@ On ARM/NVIDIA N1X-compatible systems, memory policy must account for LPDDR or un
 
 ## Admission Control
 
-OSAI should refuse to start or scale an AI Cell when memory bandwidth pressure would violate existing service contracts.
+XAI OS should refuse to start or scale an AI Cell when memory bandwidth pressure would violate existing service contracts.
 
 ## Platform Notes
 

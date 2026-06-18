@@ -4,7 +4,7 @@
 
 This page defines the gate between the QEMU on macOS correctness track and the first Intel Desktop hardware bring-up.
 
-OSAI must not treat QEMU results as hardware performance evidence. QEMU validates boot contracts, resource ownership, userspace control flow, telemetry shape, security policy behavior, persistence metadata, and preview packaging.
+XAI OS must not treat QEMU results as hardware performance evidence. QEMU validates boot contracts, resource ownership, userspace control flow, telemetry shape, security policy behavior, persistence metadata, and preview packaging.
 
 ## QEMU Gates
 
@@ -19,11 +19,11 @@ That command runs the full local QEMU matrix and then validates the generated ar
 - `build/qemu-cpu-matrix-report.json`
 - `build/qemu-readiness-report.json`
 
-The benchmark schema is `osai.qemu.correctness_benchmark.v1`.
-The preview schema is `osai.qemu.preview.v1`.
-The CPU matrix schema is `osai.qemu.cpu_matrix.v1`.
-The readiness schema is `osai.qemu.hardware_readiness_gate.v1`.
-The frozen QEMU release-candidate contract schema is `osai.qemu.release_candidate_contract.v1`.
+The benchmark schema is `xaios.qemu.correctness_benchmark.v1`.
+The preview schema is `xaios.qemu.preview.v1`.
+The CPU matrix schema is `xaios.qemu.cpu_matrix.v1`.
+The readiness schema is `xaios.qemu.hardware_readiness_gate.v1`.
+The frozen QEMU release-candidate contract schema is `xaios.qemu.release_candidate_contract.v1`.
 
 These reports are correctness artifacts only and explicitly do not authorize Linux, BSD, or hardware performance claims.
 
@@ -38,7 +38,7 @@ writes:
 - `build/qemu-full-os-rc-report.json`
 
 The full OS RC report schema is
-`osai.qemu.full_os_release_candidate.v1`. Intel Desktop implementation starts
+`xaios.qemu.full_os_release_candidate.v1`. Intel Desktop implementation starts
 only after that report has `status=pass` and `qemu_full_os_complete=true`.
 
 ## Frozen QEMU Contracts

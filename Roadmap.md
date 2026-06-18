@@ -6,7 +6,7 @@ This page gives a concise project roadmap.
 
 ## Current Status
 
-OSAI is in design and planning. The first engineering milestone is a bootable QEMU on macOS prototype.
+XAI OS is in design and planning. The first engineering milestone is a bootable QEMU on macOS prototype.
 
 The detailed milestone checklist lives in [[Project Tracker|Project-Tracker]].
 

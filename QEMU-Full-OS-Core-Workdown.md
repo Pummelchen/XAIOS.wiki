@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page tracks the work required to move OSAI from a QEMU readiness gate to a real QEMU full OS core.
+This page tracks the work required to move XAI OS from a QEMU readiness gate to a real QEMU full OS core.
 
 The QEMU hardware-readiness gate is useful, but it is not the same as a complete OS. Intel hardware work should not start until the QEMU core has stable process, userspace control-plane, persistence, networking, CPU-AI runtime, security, telemetry, and filesystem contracts.
 
@@ -42,7 +42,7 @@ Current status:
 - Done: `sys_exit` marks the current process exited or failed.
 - Done: EL0 exit returns to a kernel continuation.
 - Done: process lifecycle telemetry.
-- Done: child service descriptor parsing from `/etc/osai-init.conf`.
+- Done: child service descriptor parsing from `/etc/xaios-init.conf`.
 - Done: `/init` defines, starts, and reports the child `/svc/source-index` service record through `osctl`.
 - Done: invalid-transition and failed-exit lifecycle tests.
 
@@ -175,7 +175,7 @@ Definition of done: a single QEMU release-candidate gate proves process, userspa
 Release-candidate contract:
 
 - `contracts/qemu-rc-v1.json`
-- schema: `osai.qemu.release_candidate_contract.v1`
+- schema: `xaios.qemu.release_candidate_contract.v1`
 - generated CPU report: `build/qemu-cpu-matrix-report.json`
 
 ## Phase Q8: Full Filesystem
@@ -242,7 +242,7 @@ Goal: turn the earlier CPU-AI runtime boundary into a file-backed QEMU model run
 
 Required work:
 
-- Complete: add `/models/cpu-ai-mvp.osaimodel` to the VirtIO-backed read-only filesystem.
+- Complete: add `/models/cpu-ai-mvp.xaiosmodel` to the VirtIO-backed read-only filesystem.
 - Complete: increase the ROFS header to 1024 bytes so the filesystem can carry the model file cleanly.
 - Complete: validate model magic, version, quantization, flags, ranges, tokenizer size, private KV/cache requirement, and payload checksum.
 - Complete: reject missing model files, checksum failures, undersized tokenizer tables, GPU-required models, and undersized KV/cache bindings.
@@ -278,8 +278,8 @@ Goal: make the QEMU security policy explicit enough that later update, admin, an
 
 Required work:
 
-- Complete: add `OSAI_CAP_ADMIN` as a separate administrative capability.
-- Complete: require both `OSAI_CAP_UPDATE` and `OSAI_CAP_ADMIN` for signed update authorization.
+- Complete: add `XAIOS_CAP_ADMIN` as a separate administrative capability.
+- Complete: require both `XAIOS_CAP_UPDATE` and `XAIOS_CAP_ADMIN` for signed update authorization.
 - Complete: replace the earlier update-token stub with a structured development public-key signature format.
 - Complete: require strictly monotonic update generations and reject replayed updates.
 - Complete: track update key accepts and rejects.
@@ -341,7 +341,7 @@ Required work:
 - Complete: preserve `performance_claims_allowed=false`.
 - Complete: emit `build/qemu-full-os-rc-report.json` with `qemu_full_os_complete=true` only when every RC check passes.
 
-Definition of done: `make qemu-full-os-rc` exits 0, writes a report with schema `osai.qemu.full_os_release_candidate.v1`, marks milestone 42 complete, and allows Intel Desktop bring-up to become the next active implementation phase.
+Definition of done: `make qemu-full-os-rc` exits 0, writes a report with schema `xaios.qemu.full_os_release_candidate.v1`, marks milestone 42 complete, and allows Intel Desktop bring-up to become the next active implementation phase.
 
 ## Phase Q17: Post-51 QEMU Hardening
 

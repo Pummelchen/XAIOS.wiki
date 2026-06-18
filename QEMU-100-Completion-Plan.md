@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the remaining work required to make OSAI 100% complete for the macOS/QEMU target.
+This page defines the remaining work required to make XAI OS 100% complete for the macOS/QEMU target.
 
 This is a QEMU-hosted OS completion target. It does not mean physical Intel Desktop, Intel Xeon, AMD, or ARM/NVIDIA hardware is complete, and it does not authorize performance claims against Linux, BSD, or real hardware.
 
@@ -27,7 +27,7 @@ This is a QEMU-hosted OS completion target. It does not mean physical Intel Desk
 
 ## Definition of QEMU Complete
 
-OSAI is 100% complete for macOS/QEMU when it can:
+XAI OS is 100% complete for macOS/QEMU when it can:
 
 - boot reliably in QEMU;
 - run multiple real EL0 user processes;
@@ -83,11 +83,11 @@ Gate:
 
 - `make qemu-process-gate`
 
-Implementation status: complete in QEMU. The kernel now tracks sixteen process slots, runnable/running/waiting/exited/failed states, parent ids, dispatch ticks, active-process telemetry, repeated EL0 worker execution from `/bin/osai-worker`, and the QEMU example app suite under `/bin`.
+Implementation status: complete in QEMU. The kernel now tracks sixteen process slots, runnable/running/waiting/exited/failed states, parent ids, dispatch ticks, active-process telemetry, repeated EL0 worker execution from `/bin/xaios-worker`, and the QEMU example app suite under `/bin`.
 
 ## Milestone 61: Real Userspace Command Surface
 
-Goal: make OSAI usable from a real internal control binary instead of boot fixtures.
+Goal: make XAI OS usable from a real internal control binary instead of boot fixtures.
 
 Required work:
 
@@ -140,7 +140,7 @@ Implementation status: complete in QEMU. The mutable filesystem now exposes dire
 
 ## Milestone 63: App-Agent Workspace Flow
 
-Goal: make the OSAI app-agent thesis real inside QEMU.
+Goal: make the XAI OS app-agent thesis real inside QEMU.
 
 Required work:
 
@@ -294,17 +294,17 @@ Required work:
 - Add memory allocation and free churn.
 - Add telemetry leak checks.
 
-Definition of done: the developer soak passes, no monotonic resource leak appears, and extended 25-boot or 100-boot soak runs can be requested manually through `OSAI_QEMU_SOAK_BOOTS`.
+Definition of done: the developer soak passes, no monotonic resource leak appears, and extended 25-boot or 100-boot soak runs can be requested manually through `XAIOS_QEMU_SOAK_BOOTS`.
 
 Gate:
 
 - `make qemu-soak-gate`
 
-Implementation status: complete in QEMU. The soak gate runs repeated QEMU smoke boots, records per-boot telemetry, fails on boot or marker regression, and writes `build/qemu-milestone-69-soak-gate.json`. The default developer run is intentionally short; longer runs use `OSAI_QEMU_SOAK_BOOTS=25` or `OSAI_QEMU_SOAK_BOOTS=100`.
+Implementation status: complete in QEMU. The soak gate runs repeated QEMU smoke boots, records per-boot telemetry, fails on boot or marker regression, and writes `build/qemu-milestone-69-soak-gate.json`. The default developer run is intentionally short; longer runs use `XAIOS_QEMU_SOAK_BOOTS=25` or `XAIOS_QEMU_SOAK_BOOTS=100`.
 
 ## Milestone 70: QEMU Release Artifact
 
-Goal: make QEMU OSAI reproducible and reviewable.
+Goal: make QEMU XAI OS reproducible and reviewable.
 
 Required work:
 

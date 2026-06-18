@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes OSAI's no-migration and hot-core isolation model.
+This page describes XAI OS's no-migration and hot-core isolation model.
 
 ## Contents
 

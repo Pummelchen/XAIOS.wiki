@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page tracks OSAI milestones from the original QEMU bring-up work through the full OS milestone, then lists the CPU implementation backlog that starts only after the full OS core is complete.
+This page tracks XAI OS milestones from the original QEMU bring-up work through the full OS milestone, then lists the CPU implementation backlog that starts only after the full OS core is complete.
 
 The tracker is intentionally conservative. A checked item means the local repository and QEMU gate already have code, tests, or documentation proving that milestone. An unchecked item means it remains future engineering work.
 
@@ -44,7 +44,7 @@ The tracker is intentionally conservative. A checked item means the local reposi
 
 ## Milestones 0-33: QEMU Readiness Track
 
-These milestones establish the current QEMU release-candidate readiness gate. They do not mean OSAI is a production-complete OS.
+These milestones establish the current QEMU release-candidate readiness gate. They do not mean XAI OS is a production-complete OS.
 
 | Milestone | Phase | Deliverable | Status |
 |---:|---|---|---|
@@ -132,7 +132,7 @@ These milestones stay on macOS with QEMU while physical hardware is not yet avai
 
 ## Milestones 60-71: QEMU 100 Completion Track
 
-These milestones define the remaining work to make OSAI complete for the macOS/QEMU target. They do not include physical hardware validation and do not authorize performance claims.
+These milestones define the remaining work to make XAI OS complete for the macOS/QEMU target. They do not include physical hardware validation and do not authorize performance claims.
 
 | Milestone | Phase | Deliverable | Status | Gate |
 |---:|---|---|---|---|
@@ -207,7 +207,7 @@ CPU-specific implementation work starts after the QEMU target is complete or whe
 
 ## Current Rule
 
-Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/osai-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Milestones 52-59 are complete when `make qemu-post51-gate` writes `build/qemu-post51-gate-report.json` with `status=pass`. The macOS/QEMU target is complete when `make qemu-100-gate` writes `build/qemu-100-report.json` with `status=pass`; the latest readiness check also passes `make qemu-readiness-gate`. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
+Milestones 43-51 are complete after `make intel-desktop-gate` builds `build/xaios-x86_64.img`, boots it through x86_64 OVMF in QEMU, reaches the Intel Desktop serial markers for boot, IDT exceptions, memory-map parsing, page tables, timer/APIC discovery, PCI discovery, placement policy, OS contract parity, and hardware gate, then writes `build/intel-desktop-gate-report.json` with `status=pass`. The broader CPU-profile matrix is complete when `make qemu-cpu-matrix` passes every supported ARM64 boot probe and every supported x86_64 smoke boot listed above. Milestones 52-59 are complete when `make qemu-post51-gate` writes `build/qemu-post51-gate-report.json` with `status=pass`. The macOS/QEMU target is complete when `make qemu-100-gate` writes `build/qemu-100-report.json` with `status=pass`; the latest readiness check also passes `make qemu-readiness-gate`. Physical Intel Desktop, Xeon, AMD, and ARM/NVIDIA hardware validation and tuned Linux/BSD baselines are still required before any performance claim.
 
 ## Related Pages
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines how OSAI should be tested and benchmarked.
+This page defines how XAI OS should be tested and benchmarked.
 
 ## Contents
 
@@ -64,7 +64,7 @@ Benchmark tools should emit JSON that follows [[Benchmark Result Format|Benchmar
 {
   "benchmark": "tcp_latency",
   "platform": "intel_desktop",
-  "os": "osai",
+  "os": "xaios",
   "baseline": "linux-tuned",
   "hardware": {
     "cpu": "example",

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the AI Cell, the core resource unit in OSAI.
+This page defines the AI Cell, the core resource unit in XAI OS.
 
 ## Contents
 
@@ -34,7 +34,7 @@ Each AI Cell declares:
 - telemetry counters;
 - permissions and capabilities.
 
-If the requested resources cannot be granted without violating another service contract, OSAI should refuse startup.
+If the requested resources cannot be granted without violating another service contract, XAI OS should refuse startup.
 
 ## Descriptor ABI
 

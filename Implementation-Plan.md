@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page is the implementation roadmap for building OSAI from an empty source tree to a developer-preview CPU-only AI operating system.
+This page is the implementation roadmap for building XAI OS from an empty source tree to a developer-preview CPU-only AI operating system.
 
 ## Contents
 
@@ -82,7 +82,7 @@ Goal: establish kernel entry, logging, panic, assertions, and status/types.
 
 Deliverables: freestanding kernel entry, serial logger, panic path, assertion helper.
 
-Files/directories: `kernel/core/`, `kernel/include/osai/`.
+Files/directories: `kernel/core/`, `kernel/include/xaios/`.
 
 Implementation requirements: no libc; no heap; no red zone; panic includes file, line, and message.
 
@@ -100,7 +100,7 @@ Goal: implement PMM, VMM, kernel heap, hugepage metadata, and arena foundations.
 
 Deliverables: page allocator, page tables, mapping API, control-plane heap, model arena metadata.
 
-Files/directories: `kernel/mm/`, `kernel/arch/aarch64/`, `kernel/include/osai/`.
+Files/directories: `kernel/mm/`, `kernel/arch/aarch64/`, `kernel/include/xaios/`.
 
 Implementation requirements: reserve kernel, boot info, ACPI, MMIO, framebuffer, and loader regions; map kernel text RX, rodata RO, data RW; support 4 KiB pages first and hugepage metadata later.
 
@@ -172,7 +172,7 @@ Goal: run minimal init and expose a basic admin/control path.
 
 Deliverables: service lifecycle, VirtIO-backed versioned read-only filesystem, parsed config manifest, real EL0 `/init` ELF loading, explicit syscall table, process/capability metadata, user pointer validation, bad syscall tests, userspace service-manager policy, `/init`, `osctl` skeleton.
 
-Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/osai/`, `runtime/src/`.
+Files/directories: `kernel/user/`, `userspace/init/`, `userspace/osctl/`, `runtime/include/xaios/`, `runtime/src/`.
 
 Implementation requirements: service states, invalid command handling, EL0 syscall entry, user/kernel permission split, user-accessible ELF text/rodata/stack mappings, guarded user stack pages, and bad syscall handling.
 
@@ -190,7 +190,7 @@ Goal: implement AI Cell manifests, resource validation, lifecycle, telemetry, an
 
 Deliverables: manifest validation, core lease integration, memory arena reservation, NIC queue/workspace binding, cell state machine, counters.
 
-Files/directories: `kernel/runtime/`, `kernel/sched/`, `userspace/services/`, `runtime/include/osai/cell.h`.
+Files/directories: `kernel/runtime/`, `kernel/sched/`, `userspace/services/`, `runtime/include/xaios/cell.h`.
 
 Implementation requirements: invalid resource requests fail; conflicts fail; lifecycle transitions are logged; KV/cache and source-index arenas reserve PMM pages and VMM mappings.
 
@@ -208,7 +208,7 @@ Goal: implement model arena, KV/cache arena, source index arena, and shared read
 
 Deliverables: generic arena APIs, read-only shared model mapping, private KV/cache mapping, source-index arenas, build-output arenas, log arenas, prefault support, arena counters.
 
-Files/directories: `kernel/mm/arena.c`, `kernel/runtime/model_arena.c`, `kernel/runtime/ai_cell.c`, `kernel/include/osai/arena.h`, `runtime/include/osai/mem.h`, `ai/runtime/`.
+Files/directories: `kernel/mm/arena.c`, `kernel/runtime/model_arena.c`, `kernel/runtime/ai_cell.c`, `kernel/include/xaios/arena.h`, `runtime/include/xaios/mem.h`, `ai/runtime/`.
 
 Implementation requirements: model weights are read-only and shared; KV/cache is private; source indexes, build outputs, logs, and telemetry have explicit arena kinds; no swap; post-READY faults counted.
 
@@ -226,7 +226,7 @@ Goal: build latency-first TCP/UDP paths for embedded app agent command traffic.
 
 Deliverables: per-core queue ownership, flow steering, UDP MVP, TCP design skeleton, latency counters.
 
-Files/directories: `kernel/net/`, `runtime/include/osai/net.h`, `bench/tcp_latency/`, `bench/udp_latency/`.
+Files/directories: `kernel/net/`, `runtime/include/xaios/net.h`, `bench/tcp_latency/`, `bench/udp_latency/`.
 
 Implementation requirements: owner core per flow; polling active, interrupt fallback idle; copy-small/zero-copy-large policy.
 
@@ -312,7 +312,7 @@ Do not: allow accidental cross-node memory.
 
 ## Phase 15: ARM/NVIDIA Port
 
-Goal: port OSAI to ARM/NVIDIA N1X-compatible AArch64 systems.
+Goal: port XAI OS to ARM/NVIDIA N1X-compatible AArch64 systems.
 
 Deliverables: AArch64 boot, page tables, exceptions, GIC, SMMU, cluster policy, platform telemetry.
 
@@ -340,7 +340,7 @@ Implementation requirements: no password login by default; capability revocation
 
 Tests: security policy tests, rollback test, CI QEMU boot, benchmark JSON validation.
 
-Definition of done: external developer can boot OSAI, run sample CPU-only embedded app agent workflow, and compare basic counters.
+Definition of done: external developer can boot XAI OS, run sample CPU-only embedded app agent workflow, and compare basic counters.
 
 Risks: release before safety model is enforceable.
 

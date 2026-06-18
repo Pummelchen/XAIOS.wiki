@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes the evolving security model for OSAI.
+This page describes the evolving security model for XAI OS.
 
 ## Contents
 
@@ -15,7 +15,7 @@ This page describes the evolving security model for OSAI.
 
 ## Capability Model
 
-OSAI should use capabilities for resources such as cores, memory arenas, NIC queues, model mappings, Git workspaces, build sandboxes, and deployment hooks.
+XAI OS should use capabilities for resources such as cores, memory arenas, NIC queues, model mappings, Git workspaces, build sandboxes, and deployment hooks.
 
 The QEMU core now enforces the first local policy layer for:
 
@@ -46,9 +46,9 @@ Build and test jobs should run in isolated cells or sandboxes. They should not i
 
 Administration should be SSH-only. Password login should be disabled by default. Serial access is for early bring-up and recovery.
 
-The QEMU security-hardening gate introduces `OSAI_CAP_ADMIN` as a separate
-administrative capability. Signed updates require both `OSAI_CAP_UPDATE` and
-`OSAI_CAP_ADMIN`; a process with update capability alone is still denied.
+The QEMU security-hardening gate introduces `XAIOS_CAP_ADMIN` as a separate
+administrative capability. Signed updates require both `XAIOS_CAP_UPDATE` and
+`XAIOS_CAP_ADMIN`; a process with update capability alone is still denied.
 
 The QEMU admin-control-plane gate now runs admin commands from the EL0
 `/bin/service-manager` process. The admin surface records an SSH-only,
@@ -62,7 +62,7 @@ Signed updates, patch review, audit logs, and rollback are required for safe cod
 
 The QEMU signed-update check uses a strict development-key format:
 
-`osai-update:v1:gen=<monotonic>:sha256=<64 hex>:key=OSAI-QEMU-DEV-PUBKEY:sig=<64 hex>`
+`xaios-update:v1:gen=<monotonic>:sha256=<64 hex>:key=XAIOS-QEMU-DEV-PUBKEY:sig=<64 hex>`
 
 The generation must be strictly monotonic. Replayed generations are rejected.
 The key id must match the QEMU development public key id. This is not a

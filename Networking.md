@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the low-latency TCP/UDP networking direction for OSAI.
+This page defines the low-latency TCP/UDP networking direction for XAI OS.
 
 ## Contents
 
@@ -15,7 +15,7 @@ This page defines the low-latency TCP/UDP networking direction for OSAI.
 
 ## Goal
 
-OSAI prioritizes low-latency app-agent command traffic over generic maximum throughput. The target is a per-core TCP/UDP path that avoids the generic kernel socket hot path where safe.
+XAI OS prioritizes low-latency app-agent command traffic over generic maximum throughput. The target is a per-core TCP/UDP path that avoids the generic kernel socket hot path where safe.
 
 ## Queue Ownership
 

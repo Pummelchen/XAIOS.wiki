@@ -2,13 +2,13 @@
 
 ## Purpose
 
-This page defines the JSON artifact format for OSAI benchmark results.
+This page defines the JSON artifact format for XAI OS benchmark results.
 
 ## Requirements
 
 Every performance result must include:
 
-- OSAI commit and build identity;
+- XAI OS commit and build identity;
 - hardware and firmware description;
 - workload description;
 - tuned Linux/BSD baseline description;
@@ -30,7 +30,7 @@ Every performance result must include:
     "storage": "example nvme",
     "firmware": "example firmware version"
   },
-  "osai_commit": "0000000000000000000000000000000000000000",
+  "xaios_commit": "0000000000000000000000000000000000000000",
   "baseline": {
     "os": "linux",
     "kernel": "example",

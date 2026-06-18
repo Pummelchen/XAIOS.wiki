@@ -2,27 +2,27 @@
 
 ## Purpose
 
-This page answers common questions about OSAI.
+This page answers common questions about XAI OS.
 
-## Is OSAI a Linux distribution?
+## Is XAI OS a Linux distribution?
 
-No. OSAI is not a Linux distribution.
+No. XAI OS is not a Linux distribution.
 
-## Is OSAI a BSD fork?
+## Is XAI OS a BSD fork?
 
-No. OSAI is not a BSD fork.
+No. XAI OS is not a BSD fork.
 
-## Does OSAI use GPUs?
+## Does XAI OS use GPUs?
 
-No GPU is required. OSAI targets CPU-only AI and has no CUDA, Metal, or GPU acceleration dependency.
+No GPU is required. XAI OS targets CPU-only AI and has no CUDA, Metal, or GPU acceleration dependency.
 
 ## Why CPU-only AI?
 
 CPU-only AI is deployable on ordinary servers and appliances, avoids vendor GPU runtime dependency, and lets the OS control cores, memory placement, networking, and build/test work in one resource model.
 
-## Can OSAI really beat Linux/BSD?
+## Can XAI OS really beat Linux/BSD?
 
-Only measured results can answer that. OSAI has design targets for a narrow workload: CPU-only embedded app agents with explicit core ownership, memory arenas, and low-latency networking. It should not claim broad superiority over Linux/BSD.
+Only measured results can answer that. XAI OS has design targets for a narrow workload: CPU-only embedded app agents with explicit core ownership, memory arenas, and low-latency networking. It should not claim broad superiority over Linux/BSD.
 
 ## What does near-zero migration mean?
 
@@ -40,13 +40,13 @@ Intel Desktop is accessible and exposes real P-core/E-core, NVMe, NIC, and susta
 
 ARM/NVIDIA N1X-compatible work needs the OS architecture to be stable before AArch64 boot, GIC, SMMU, and cluster policies are added.
 
-## What language will OSAI be written in?
+## What language will XAI OS be written in?
 
 Early kernel code should be freestanding C99 plus minimal architecture assembly. C++ is allowed in userspace, runtime, and AI components.
 
 ## Can apps still use C/C++?
 
-Yes. OSAI should support static C/C++ services early.
+Yes. XAI OS should support static C/C++ services early.
 
 ## Can apps use C/C++?
 

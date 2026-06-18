@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This page defines common OSAI terms.
+This page defines common XAI OS terms.
 
 ## Terms
 
-OSAI: A design-stage server OS for CPU-only embedded AI app agents.
+XAI OS: A design-stage server OS for CPU-only embedded AI app agents.
 
 AI Cell: A fixed-resource execution unit that owns cores, memory arenas, NIC queues, model mappings, source indexes, workspaces, and telemetry counters.
 
@@ -30,9 +30,9 @@ Scheduler jitter: Timing variation introduced by scheduling, migration, interrup
 
 NUMA: Non-uniform memory access; memory locality matters across sockets or nodes.
 
-QEMU: Emulator used for early OSAI bring-up on macOS.
+QEMU: Emulator used for early XAI OS bring-up on macOS.
 
-UEFI: Firmware interface used for booting OSAI.
+UEFI: Firmware interface used for booting XAI OS.
 
 VirtIO: Paravirtual device model used for QEMU storage and networking.
 

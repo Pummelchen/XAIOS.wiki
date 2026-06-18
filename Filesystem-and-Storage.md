@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes the minimal storage plan for OSAI.
+This page describes the minimal storage plan for XAI OS.
 
 ## Contents
 

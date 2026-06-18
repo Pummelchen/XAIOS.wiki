@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page describes the build-system direction for OSAI.
+This page describes the build-system direction for XAI OS.
 
 ## Contents
 
@@ -69,7 +69,7 @@ kernel/irq/
 kernel/dev/
 kernel/net/
 userspace/init/
-runtime/include/osai/
+runtime/include/xaios/
 ai/runtime/
 bench/
 tests/

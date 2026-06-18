@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the third platform target for OSAI.
+This page defines the third platform target for XAI OS.
 
 ## Contents
 

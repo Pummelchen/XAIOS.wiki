@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This page defines the second platform target for OSAI.
+This page defines the second platform target for XAI OS.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Milestones 43-51 add the first x86_64 Intel Desktop bring-up and gate path:
 
 - x86_64 UEFI loader build;
 - x86_64 kernel ELF build;
-- FAT boot image at `build/osai-x86_64.img`;
+- FAT boot image at `build/xaios-x86_64.img`;
 - QEMU/OVMF boot through `qemu-system-x86_64`;
 - deterministic serial markers for loader handoff, boot-info validation, COM1 serial, and milestone success;
 - IDT installation with fault stubs and early exception reporting;
@@ -63,7 +63,7 @@ Measure TCP/UDP latency, effective CPU-AI memory bandwidth, sustained usable CPU
 
 ## Success Criteria
 
-OSAI must measure against a tuned Linux/BSD baseline for the target CPU-only embedded app-agent workload. Claims remain design targets until measured.
+XAI OS must measure against a tuned Linux/BSD baseline for the target CPU-only embedded app-agent workload. Claims remain design targets until measured.
 
 Concrete acceptance gates:
 
