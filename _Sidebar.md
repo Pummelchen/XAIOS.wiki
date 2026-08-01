@@ -9,6 +9,7 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Home]]
 - [[Project Purpose|Project-Purpose]]
 - [[Project Tracker|Project-Tracker]]
+- [[Model Support Roadmap|Model-Support-Roadmap]]
 - [[FAQ]]
 
 ## Architecture
@@ -57,6 +58,7 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[QEMU CPU Test Matrix|QEMU-CPU-Test-Matrix]]
 - [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
 - [[Project Tracker|Project-Tracker]]
+- [[Model Support Roadmap|Model-Support-Roadmap]]
 - [[Roadmap]]
 - [[Open Decisions|Open-Decisions]]
 - [[Risk Register|Risk-Register]]

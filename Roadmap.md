@@ -6,7 +6,9 @@ This page gives a concise project roadmap.
 
 ## Current Status
 
-XAI OS is in design and planning. The first engineering milestone is a bootable QEMU on macOS prototype.
+XAIOS has a bootable QEMU prototype and deterministic OS/runtime fixtures. Its
+portable model-v2 and inference-engine boundaries are foundational interfaces;
+real-model tokenizer, logits and decode parity remain incomplete.
 
 The detailed milestone checklist lives in [[Project Tracker|Project-Tracker]].
 
@@ -16,6 +18,18 @@ Target order:
 2. Intel Desktop as the first real performance target.
 3. Intel Xeon for serious multi-agent server deployment.
 4. ARM/NVIDIA N1X-compatible AArch64 SoCs last.
+
+## Model Architecture Targets
+
+| Model | Status | Next gate |
+|---|---|---|
+| Kimi K3 | Interface/roadmap only | Complete text correctness, then separate multimodal parity. |
+| DeepSeek V4 Flash 0731 | Roadmap only | Verify and pin the exact official release and architecture sources. |
+| GLM 5.2 | Roadmap only | Pin official sources and define a separate validated adapter. |
+| Qwen 3.7 27B | Roadmap only | Pin exact official sources after the Qwen scalar correctness foundation. |
+
+See [[Model Support Roadmap|Model-Support-Roadmap]]. These labels record planned
+work and do not mean that model inference is currently available.
 
 ## Phases
 
@@ -35,6 +49,7 @@ Target order:
 ## Related Pages
 
 - [[Project Tracker|Project-Tracker]]
+- [[Model Support Roadmap|Model-Support-Roadmap]]
 - [[Implementation Plan|Implementation-Plan]]
 - [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
