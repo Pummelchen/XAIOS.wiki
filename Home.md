@@ -18,9 +18,9 @@ inference or physical-hardware performance.
 ## Model Support Roadmap
 
 XAIOS plans architecture-adapter support for **Kimi K3**, **DeepSeek V4 Flash
-0731**, **GLM 5.2** and **Qwen 3.7 27B**. These are roadmap targets, not current
-support claims. See [[Model Support Roadmap|Model-Support-Roadmap]] for the
-per-model status, source-verification requirements and acceptance gates.
+0731**, **GLM 5.2** and **Qwen 3.6 27B**. These targets are not current support
+claims. See [[Model Support Roadmap|Model-Support-Roadmap]] for the per-model
+status, source-verification requirements and acceptance gates.
 
 ## Target Benefits
 

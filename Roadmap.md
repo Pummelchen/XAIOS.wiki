@@ -23,10 +23,10 @@ Target order:
 
 | Model | Status | Next gate |
 |---|---|---|
+| Qwen 3.6 27B | Interface only | Complete tokenizer, logits, deterministic decode and physical-hardware parity. |
 | Kimi K3 | Interface/roadmap only | Complete text correctness, then separate multimodal parity. |
 | DeepSeek V4 Flash 0731 | Roadmap only | Verify and pin the exact official release and architecture sources. |
 | GLM 5.2 | Roadmap only | Pin official sources and define a separate validated adapter. |
-| Qwen 3.7 27B | Roadmap only | Pin exact official sources after the Qwen scalar correctness foundation. |
 
 See [[Model Support Roadmap|Model-Support-Roadmap]]. These labels record planned
 work and do not mean that model inference is currently available.

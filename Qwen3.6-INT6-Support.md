@@ -9,8 +9,7 @@ hardware benchmark artifacts and must not be treated as implementation facts.
 
 | Target | Status | Evidence boundary |
 |---|---|---|
-| Qwen3.6+ | Interface only | Model-v2 and architecture/backend interfaces exist; official tokenizer, layer/logit and deterministic decode parity are incomplete. |
-| Qwen 3.7 27B | Roadmap only | The exact official source revision and architecture requirements must be pinned before implementation. |
+| Qwen 3.6 27B | Interface only | Model-v2 and architecture/backend interfaces exist; official tokenizer, layer/logit and deterministic decode parity are incomplete. |
 
 The current model-v1 QEMU path is a deterministic fixture. It does not execute
 a transformer. The retired GGUF converter is fail-closed because its package
