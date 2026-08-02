@@ -1,76 +1,62 @@
 # Model Support Roadmap
 
-Last updated: 2026-08-01.
+Last updated: 2026-08-02.
 
-This page mirrors the current repository roadmap. The authoritative status
-source is
-[`docs/MODEL-SUPPORT.json`](https://github.com/Pummelchen/XAIOS/blob/main/docs/MODEL-SUPPORT.json),
-and current source code takes precedence over this Wiki if they disagree.
+This page mirrors the repository roadmap. The authoritative status and delivery
+sequence source is
+[`docs/MODEL-SUPPORT.json`](https://github.com/Pummelchen/XAIOS/blob/main/docs/MODEL-SUPPORT.json).
+Current source code takes precedence if any Wiki page disagrees.
 
-## Status
+## Delivery Sequence
+
+| Order | Workstream | Project status | Entry gate |
+|---|---|---|---|
+| 1 | XAIOS | In Progress | Finish the core OS, portable engine, model-v2 integration, platform services, hardware readiness, and release gates. |
+| 2 | Qwen 3.6 27B Support | Blocked | Starts only after the XAIOS completion gate. |
+| Later | Kimi K3 Support | Backlog | Queued behind XAIOS and Qwen unless explicitly reprioritized. |
+| Later | DeepSeek V4 Flash 0731 Support | Blocked | Also blocked on authoritative release and source verification. |
+| Later | GLM 5.2 Support | Backlog | Queued behind XAIOS and Qwen unless explicitly reprioritized. |
+
+## Support Status
 
 | Model or path | Status | Current boundary |
 |---|---|---|
 | Deterministic QEMU model-v1 path | Fixture only | Validates OS/runtime contracts. It is not transformer inference or a hardware benchmark. |
-| `xaios.model.v2` tooling | Interface only | Package parser/writer and interface tests exist; no production model executes from it. |
-| Qwen 3.6 27B | Interface only | Primary scalar correctness bring-up target; tokenizer, logits and deterministic decode parity remain incomplete. |
-| Kimi K3 text | Interface only | Active target for KDA, Gated MLA, exact top-16 MoE, shared experts and MXFP4; text inference is not available. |
-| Kimi K3 multimodal | Roadmap only | Vision preprocessing/tower/projection and multimodal parity are a separate milestone. |
-| DeepSeek V4 Flash 0731 | Roadmap only | Planned adapter target. The exact official release/config/tokenizer sources must be verified first. |
-| GLM 5.2 | Roadmap only | Planned adapter target; importer, tokenizer, operators, state and parity work have not started. |
+| xaios.model.v2 tooling | Interface only | Package parser/writer and interface tests exist; no production model executes from it. |
+| Qwen 3.6 27B | Interface only | Next model target after XAIOS; tokenizer, logits and deterministic decode parity remain incomplete. |
+| Kimi K3 text | Interface only | Queued behind Qwen; KDA, Gated MLA, exact top-16 MoE, shared experts and MXFP4 remain unimplemented. |
+| Kimi K3 multimodal | Roadmap only | Vision preprocessing, tower, projection and multimodal parity are a separate later gate. |
+| DeepSeek V4 Flash 0731 | Roadmap only | Exact official release, configuration and tokenizer sources must be verified first. |
+| GLM 5.2 | Roadmap only | Importer, tokenizer, operators, state and parity work have not started. |
 
-`Fixture only`, `Interface only` and `Roadmap only` do not mean model support.
-A model becomes supported only after its official tokenizer, tensor import,
-operators, state, logits, deterministic decode and physical-hardware gates pass.
+`Fixture only`, `Interface only`, and `Roadmap only` are not support claims. A
+model becomes supported only after official tokenizer, tensor import,
+operator/state, logits, deterministic decode, session continuity, and
+physical-hardware gates pass.
 
-## Requested Model Targets
+## Workstream Boundaries
 
-### Kimi K3
+### XAIOS
 
-Kimi K3 is an active first-class architecture target with separate text and
-multimodal milestones. Exact top-16 target routing remains authoritative;
-future predictive routing may influence prefetch only. Full K3 support cannot
-be claimed until both text and multimodal acceptance gates pass.
-
-### DeepSeek V4 Flash 0731
-
-The requested label is recorded as a roadmap target. Before implementation,
-XAIOS must locate and pin the immutable official configuration, tokenizer,
-tensor index and model revision, then derive a separate architecture adapter
-from those sources.
-
-### GLM 5.2
-
-GLM 5.2 is a roadmap target. Its adapter must be based on a pinned official
-configuration and must validate the configured sparse-attention, MoE and
-long-context state requirements rather than assuming a generic transformer.
+Complete the portable service boundary, production-width memory/NUMA/storage
+paths, worker dispatch, session state, x86_64 common runtime, release/security
+gates, and physical-hardware entry evidence before model implementation begins.
 
 ### Qwen 3.6 27B
 
-Qwen 3.6 27B is the primary real-model correctness target. Its immutable
-official source revision must be pinned before implementation, followed by
-tokenizer, layer, logits, deterministic decode and physical-hardware gates.
+Qwen is workstream 2 and the first real-model target. It remains blocked until
+XAIOS completes. The implementation then proceeds through a smaller compatible
+Qwen-family checkpoint before 27B tokenizer/logits/decode and hardware gates.
 
-## Implementation Order
+### Later Model Workstreams
 
-1. Complete model-v2 import and package-owned tokenizer support.
-2. Pass the current small Qwen-family scalar correctness gates.
-3. Implement Kimi K3 text, then its separate multimodal milestone.
-4. Pin official sources and implement separate adapters for DeepSeek V4 Flash
-   0731 and GLM 5.2.
-5. Add optimized Apple and Intel backends only after scalar parity.
-6. Publish physical-hardware results only under the repository benchmark
-   contract.
+Kimi K3, DeepSeek V4 Flash 0731, and GLM 5.2 remain queued behind XAIOS and
+Qwen unless explicitly reprioritized. Kimi text and multimodal acceptance are
+separate. DeepSeek also remains blocked on authoritative source identity.
 
-## Sources and Detailed Plans
+## Detailed Plans
 
 - [Repository implementation roadmap](https://github.com/Pummelchen/XAIOS/blob/main/docs/QWEN-K3-IMPLEMENTATION-ROADMAP.md)
 - [Model-v2 specification](https://github.com/Pummelchen/XAIOS/blob/main/docs/MODEL-V2-SPECIFICATION.md)
 - [Benchmark contract](https://github.com/Pummelchen/XAIOS/blob/main/docs/BENCHMARK-CONTRACT.md)
-- [Kimi K3 official repository](https://github.com/MoonshotAI/Kimi-K3)
-- [Kimi K3 official model](https://huggingface.co/moonshotai/Kimi-K3)
-- [GLM 5.2 official model](https://huggingface.co/zai-org/GLM-5.2)
-
-An immutable official source has not yet been pinned for the exact label
-DeepSeek V4 Flash 0731. Its inclusion here records intent, not compatibility or
-implementation.
+- [GitHub Project](https://github.com/users/Pummelchen/projects/5)

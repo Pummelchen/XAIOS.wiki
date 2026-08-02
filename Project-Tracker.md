@@ -1,5 +1,21 @@
 # Project Tracker
 
+> This page is a historical QEMU gate ledger, not the active workstream source
+> of truth. A checked milestone proves only its stated QEMU contract. It does
+> not establish production OS readiness, real-model support, or physical
+> performance. Current execution status is maintained in the
+> [XAIOS GitHub Project](https://github.com/users/Pummelchen/projects/5).
+
+## Current Delivery Sequence
+
+1. **XAIOS** — the only active workstream.
+2. **Qwen 3.6 27B Support** — next, but blocked until XAIOS completes.
+3. **Kimi K3, DeepSeek V4 Flash 0731, and GLM 5.2** — later backlog; DeepSeek
+   is also blocked on authoritative source verification.
+
+See [[Model Support Roadmap|Model-Support-Roadmap]] for the synchronized status
+table and acceptance boundaries.
+
 ## Purpose
 
 This page tracks XAI OS milestones from the original QEMU bring-up work through the full OS milestone, then lists the CPU implementation backlog that starts only after the full OS core is complete.
@@ -92,7 +108,7 @@ These milestones are the remaining QEMU full-OS work before starting CPU-specifi
 | 34 | Full filesystem | Allocator-backed mutable filesystem with directories, multi-sector files, journal replay, service/workspace/update records, commit/rollback telemetry | :white_check_mark: Done |
 | 35 | Process supervisor | Real service tree, child restart policy, crash handling, process cleanup, service logs | :white_check_mark: Done |
 | 36 | Network stack maturity | Queue-backed UDP/TCP beyond smoke paths, timeouts, retransmit policy, per-core flow ownership | :white_check_mark: Done |
-| 37 | CPU-only model runtime | Real model file loader, tokenizer binding, CPU kernel dispatch boundary, admission checks | :white_check_mark: Done |
+| 37 | CPU-only model fixture runtime | Deterministic fixture loader, byte-table tokenizer binding, fixture dispatch boundary, admission checks | :white_check_mark: Done for the QEMU fixture contract |
 | 38 | AI Cell production contract | Stable AI Cell descriptor ABI, resource admission, arena accounting, queue binding, workspace lifecycle | :white_check_mark: Done |
 | 39 | Security hardening | Signed update policy, key handling, admin capability model, sandbox escape tests, rollback authorization | :white_check_mark: Done |
 | 40 | Update and rollback system | Install/update transaction records, rollback points, boot fallback, failed-update recovery | :white_check_mark: Done |
@@ -159,7 +175,7 @@ CPU-specific implementation work starts after the QEMU target is complete or whe
 
 | Profile | CPU type | Status | QEMU support | QEMU matrix status | Hardware implementation status | Notes |
 |---|---|---|---:|---|---|---|
-| Apple Silicon local smoke | `host` | :white_check_mark: QEMU gated | yes, HVF | :white_check_mark: Passing default smoke | :large_blue_circle: Ready for hardware planning | Fast local correctness profile on the M3 development host. |
+| Apple Silicon local smoke | `cortex-a72` | :white_check_mark: QEMU gated | yes, TCG | :white_check_mark: Passing default smoke | :large_blue_circle: Ready for hardware planning | Portable correctness default; explicit HVF remains experimental because QEMU can abort on exception exits. |
 | ARMv8 weak baseline | `cortex-a53` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for hardware planning | Minimum compatibility profile. |
 | ARMv8 common baseline | `cortex-a72` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :large_blue_circle: Ready for hardware planning | Portable AArch64 fallback profile. |
 | Modern ARM client | `cortex-a76` | :white_check_mark: QEMU gated | yes | :white_check_mark: Passing boot probe | :white_large_square: Planned after Intel Desktop | Useful for newer non-server ARM behavior. |

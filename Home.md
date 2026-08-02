@@ -1,96 +1,42 @@
-# XAI OS Wiki
+# XAIOS Wiki
 
-## Purpose
+This directory mirrors selected pages from the live GitHub Wiki. Current source,
+build/test configuration, and `docs/MODEL-SUPPORT.json` take precedence over
+older Wiki revisions.
 
-This wiki supplements the XAIOS repository with detailed design and planning
-material. The current repository source and its checked support-status file are
-authoritative when older Wiki pages disagree.
+XAIOS is an experimental operating system and portable inference-engine
+foundation. Its current QEMU paths validate deterministic OS/runtime contracts;
+they do not prove real-model inference or physical-hardware performance.
 
-XAI OS is a design-stage server-only operating system for CPU-only AI app agents. It targets applications that embed local AI agents capable of understanding their own source code, accepting human instructions, generating patches, rebuilding, testing, syncing with Git, and improving the running application.
+## Delivery Sequence
 
-## Current QEMU Bring-Up Status
+Only the XAIOS platform workstream is active. Qwen is next, but remains blocked
+until XAIOS reaches its completion gate. Later model workstreams are not active
+unless the maintainer explicitly reprioritizes them.
 
-The main repository currently boots an AArch64 QEMU-on-macOS prototype with UEFI handoff, serial logging, controlled exception diagnostics, generic timer discovery, GIC discovery, PSCI SMP bring-up for four CPUs, split VirtIO-MMIO transport/block/network drivers, a VirtIO-backed versioned read-only filesystem, parsed config manifest, a real EL0 `/init` ELF selected from that manifest, an explicit syscall table, process/capability metadata, user pointer validation, bad syscall tests, userspace service-manager policy, build/test sandbox metadata with rollback state, syscall-based service control, a VMM-backed kernel heap, VMM map/unmap checks, guarded user stack checks, a generic PMM/VMM-backed arena manager, AI Cell lifecycle/resource enforcement, explicit hot-core lease metadata, zero migration/context-switch telemetry for leased AI cores, shared read-only model arenas, private KV/cache and source-index arenas, PMM/VMM checks, and JSON-like boot telemetry.
+| Order | Workstream | Project status | Entry gate |
+|---|---|---|---|
+| 1 | XAIOS | In Progress | Finish the core OS, portable engine, model-v2 integration, platform services, hardware readiness, and release gates. |
+| 2 | Qwen 3.6 27B Support | Blocked | Starts only after the XAIOS completion gate. |
+| Later | Kimi K3 Support | Backlog | Queued behind XAIOS and Qwen unless explicitly reprioritized. |
+| Later | DeepSeek V4 Flash 0731 Support | Blocked | Also blocked on authoritative release and source verification. |
+| Later | GLM 5.2 Support | Backlog | Queued behind XAIOS and Qwen unless explicitly reprioritized. |
 
-QEMU exercises deterministic OS/runtime contracts. It does not prove real-model
-inference or physical-hardware performance.
+## Current Boundaries
 
-## Model Support Roadmap
-
-XAIOS plans architecture-adapter support for **Kimi K3**, **DeepSeek V4 Flash
-0731**, **GLM 5.2** and **Qwen 3.6 27B**. These targets are not current support
-claims. See [[Model Support Roadmap|Model-Support-Roadmap]] for the per-model
-status, source-verification requirements and acceptance gates.
-
-## Target Benefits
-
-These are design targets until measured against tuned Linux/BSD baselines.
-
-| Area | Target |
-|---|---:|
-| TCP/UDP latency | Up to 10-45% lower latency |
-| Effective CPU-AI memory bandwidth | 3-18% higher |
-| Sustained usable CPU-core performance | 2-12% higher |
-| Scheduler jitter/migration | Near-zero on hot AI paths |
-
-XAI OS cannot exceed physical silicon limits. The expected gains come from reducing scheduler migration, context switching, page faults after warmup, generic network overhead, memory duplication, bad NUMA placement, and unrelated interrupts.
-
-## Implementation Order
-
-1. [[QEMU on macOS|QEMU-on-macOS]]
-2. [[Intel Desktop Port|Intel-Desktop-Port]]
-3. [[Intel Xeon Port|Intel-Xeon-Port]]
-4. [[ARM/NVIDIA Port|ARM-NVIDIA-Port]]
+- The model-v1 QEMU path is a deterministic fixture, not a transformer.
+- `xaios.model.v2` and portable adapter/backend APIs are interface foundations.
+- No listed real model has passed tokenizer, logits, deterministic decode, and
+  physical-hardware acceptance gates.
+- QEMU is correctness and ABI evidence only.
+- Performance claims require immutable artifacts under the benchmark contract.
 
 ## Start Here
 
-- [[Project Purpose|Project-Purpose]]
-- [[Architecture]]
-- [[AI Cells|AI-Cells]]
-- [[Project Tracker|Project-Tracker]]
 - [[Model Support Roadmap|Model-Support-Roadmap]]
-- [[Implementation Plan|Implementation-Plan]]
-- [[Codex Work Packages|Codex-Work-Packages]]
-- [[Testing and Benchmarking|Testing-and-Benchmarking]]
-- [[Performance Targets|Performance-Targets]]
-- [[Benchmark Result Format|Benchmark-Result-Format]]
-- [[Open Decisions|Open-Decisions]]
-- [[Risk Register|Risk-Register]]
-- [[Roadmap]]
-- [[Production Readiness Roadmap|Production-Readiness-Roadmap]]
-- [[Glossary]]
-- [[FAQ]]
-
-## Architecture Pages
-
-- [[AI Cells|AI-Cells]]
-- [[CPU AI Runtime|CPU-AI-Runtime]]
-- [[App Agents|App-Agents]]
-- [[Memory System|Memory-System]]
-- [[Networking]]
-- [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]]
-- [[Filesystem and Storage|Filesystem-and-Storage]]
-- [[Driver Model|Driver-Model]]
-- [[Security Model|Security-Model]]
-- [[Build System|Build-System]]
-
-## Platform Pages
-
-- [[QEMU on macOS|QEMU-on-macOS]]
-- [[Intel Desktop Port|Intel-Desktop-Port]]
-- [[Intel Xeon Port|Intel-Xeon-Port]]
-- [[ARM/NVIDIA Port|ARM-NVIDIA-Port]]
-
-## Reference Pages
-
-- [[Performance Targets|Performance-Targets]]
-- [[Testing and Benchmarking|Testing-and-Benchmarking]]
-- [[Benchmark Result Format|Benchmark-Result-Format]]
-- [[Project Tracker|Project-Tracker]]
-- [[Model Support Roadmap|Model-Support-Roadmap]]
-- [[Open Decisions|Open-Decisions]]
-- [[Risk Register|Risk-Register]]
-- [[Roadmap]]
-- [[Production Readiness Roadmap|Production-Readiness-Roadmap]]
-- [[Glossary]]
-- [[FAQ]]
+- [[Qwen CPU Inference Status|Qwen3.6-INT6-Support]]
+- [[SSH Status|Production-SSH-Server]]
+- [Repository README](https://github.com/Pummelchen/XAIOS/blob/main/README.md)
+- [Implementation roadmap](https://github.com/Pummelchen/XAIOS/blob/main/docs/QWEN-K3-IMPLEMENTATION-ROADMAP.md)
+- [Benchmark contract](https://github.com/Pummelchen/XAIOS/blob/main/docs/BENCHMARK-CONTRACT.md)
+- [GitHub Project](https://github.com/users/Pummelchen/projects/5)

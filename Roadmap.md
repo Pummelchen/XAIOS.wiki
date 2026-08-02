@@ -11,20 +11,26 @@ portable model-v2 and inference-engine boundaries are foundational interfaces;
 real-model tokenizer, logits and decode parity remain incomplete.
 
 The detailed milestone checklist lives in [[Project Tracker|Project-Tracker]].
+Current execution status lives in the
+[XAIOS GitHub Project](https://github.com/users/Pummelchen/projects/5).
 
-Target order:
+Authoritative delivery order:
 
-1. QEMU on macOS for correctness and bootstrapping.
-2. Intel Desktop as the first real performance target.
-3. Intel Xeon for serious multi-agent server deployment.
-4. ARM/NVIDIA N1X-compatible AArch64 SoCs last.
+1. Finish the XAIOS platform milestone. It is the only active workstream.
+2. Implement and validate Qwen 3.6 27B. It is next but blocked on XAIOS.
+3. Keep Kimi K3, DeepSeek V4 Flash 0731, and GLM 5.2 queued unless explicitly
+   reprioritized. DeepSeek is also blocked on authoritative source identity.
+
+Platform-specific Apple, Intel, Xeon, and ARM work is part of the XAIOS
+completion gate when required by its correctness and hardware-readiness
+criteria; it is not a competing model workstream.
 
 ## Model Architecture Targets
 
 | Model | Status | Next gate |
 |---|---|---|
-| Qwen 3.6 27B | Interface only | Complete tokenizer, logits, deterministic decode and physical-hardware parity. |
-| Kimi K3 | Interface/roadmap only | Complete text correctness, then separate multimodal parity. |
+| Qwen 3.6 27B | Interface only; next but blocked | Start after XAIOS, then complete tokenizer, logits, deterministic decode and physical-hardware parity. |
+| Kimi K3 | Interface/roadmap only; backlog | Queued after Qwen; complete text correctness, then separate multimodal parity. |
 | DeepSeek V4 Flash 0731 | Roadmap only | Verify and pin the exact official release and architecture sources. |
 | GLM 5.2 | Roadmap only | Pin official sources and define a separate validated adapter. |
 

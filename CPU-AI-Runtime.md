@@ -41,9 +41,16 @@ The loader should:
 - expose model identity for sharing;
 - report memory placement and faults.
 
-Initial model format support is an open implementation choice. GGUF is a practical first candidate for quantized CPU-only local models. SafeTensors may be useful for tensor metadata and validation later, but no format should be treated as final until recorded in [[Open Decisions|Open-Decisions]].
+The canonical production package direction is `xaios.model.v2`, documented in
+the repository model-v2 specification. Official SafeTensors/config/tokenizer
+sources are the first importer target. GGUF may be an importer, but is not the
+internal runtime representation. The parser/writer and interfaces exist; no
+production checkpoint executes from model-v2 yet.
 
-For the QEMU full-OS path, the current MVP uses a small deterministic model file at `/models/cpu-ai-mvp.xaiosmodel` inside the VirtIO-backed read-only filesystem. This is a real file-loader boundary for QEMU correctness, not a production model format decision.
+For the QEMU full-OS path, the current MVP uses a small deterministic model-v1
+fixture at `/models/cpu-ai-mvp.xaiosmodel` inside the VirtIO-backed read-only
+filesystem. It is a fixture file-loader boundary for QEMU correctness, not
+transformer inference or a production model format.
 
 The QEMU model file records:
 

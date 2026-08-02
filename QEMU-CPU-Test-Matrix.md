@@ -30,19 +30,23 @@ Current local toolchain checked on the Apple Silicon development host:
 | `qemu-system-aarch64` | `/opt/homebrew/bin/qemu-system-aarch64` | QEMU 11.0.1 |
 | `qemu-system-x86_64` | `/opt/homebrew/bin/qemu-system-x86_64` | QEMU 11.0.1 |
 
-Apple Silicon can use AArch64 QEMU with HVF for fast local correctness testing. x86_64 QEMU on Apple Silicon uses emulation and is useful for compatibility and boot-shape testing only.
+Apple Silicon can run AArch64 QEMU with TCG for the supported correctness gate.
+x86_64 QEMU on Apple Silicon also uses emulation and is useful for compatibility
+and boot-shape testing only.
 
 Important accelerator distinction:
 
-- AArch64 HVF on this host accepts only a small CPU set: `host`, `max`, `cortex-a53`, and `cortex-a57`.
+- AArch64 HVF on this host accepts only a small CPU set, but remains an explicit
+  experimental override because QEMU may abort while handling guest exceptions.
 - Most named ARM CPU models listed by `qemu-system-aarch64 -cpu help` require `XAIOS_QEMU_ACCEL=tcg`.
-- The fast local smoke target should therefore use `host` with HVF.
-- The broader ARM64 compatibility matrix should use TCG.
+- The default smoke target uses `cortex-a72` with TCG.
+- The broader ARM64 compatibility matrix also uses TCG.
 
 ## Testing Policy
 
-- Keep `host` with HVF as the fast local ARM64 smoke target on Apple Silicon.
-- Keep `cortex-a72` with TCG as the portable ARM64 default when host-specific behavior should be avoided.
+- Keep `cortex-a72` with TCG as the supported ARM64 correctness default.
+- Use `XAIOS_QEMU_ACCEL=hvf` only for explicit experimental investigation, not
+  for required correctness evidence.
 - Use `max` to expose the broadest QEMU-supported feature set for future-proof correctness testing.
 - Use named Intel server/client models to prepare feature-detection code paths before real hardware work.
 - Treat all QEMU results as correctness evidence only.
@@ -52,27 +56,29 @@ Important accelerator distinction:
 
 | CPU model | Supported by local QEMU | Accelerator | XAI OS role | Notes |
 |---|---:|---|---|---|
-| `host` | yes | HVF | Fast Apple Silicon local smoke target | Uses host CPU exposure with HVF where available. |
-| `cortex-a53` | yes | HVF or TCG | Weak ARMv8 baseline | Good for minimum architectural compatibility. |
+| `host` | experimental | HVF | Optional Apple Silicon investigation | Not a required gate; current QEMU may abort on exception exits. |
+| `cortex-a53` | yes | TCG | Weak ARMv8 baseline | Good for minimum architectural compatibility. |
 | `cortex-a72` | yes | TCG | Portable default ARM64 target | Common ARMv8 profile and current fallback default. |
 | `cortex-a76` | yes | TCG | Modern ARM compatibility target | Useful before Neoverse-specific testing. |
 | `cortex-a710` | yes | TCG | Newer client/mobile-class ARM target | Useful for ARMv9-style compatibility checks. |
 | `neoverse-n1` | yes | TCG | ARM server baseline | Good Graviton2-class compatibility approximation. |
 | `neoverse-n2` | yes | TCG | Modern ARM server target | Best local substitute for some newer server-class ARM behavior. |
 | `neoverse-v1` | yes | TCG | High-performance ARM server target | Useful for high-end ARM server feature paths. |
-| `max` | yes | HVF or TCG | Broad feature exposure target | Useful to catch feature-detection assumptions. |
+| `max` | yes | TCG | Broad feature exposure target | Useful to catch feature-detection assumptions. |
 
 Initial ARM64 QEMU gate targets:
 
-1. `host`
+1. `cortex-a72` default full smoke
 2. `cortex-a53`
-3. `cortex-a72`
-4. `cortex-a76`
-5. `cortex-a710`
-6. `neoverse-n1`
-7. `neoverse-n2`
-8. `neoverse-v1`
-9. `max`
+3. `cortex-a76`
+4. `cortex-a710`
+5. `neoverse-n1`
+6. `neoverse-n2`
+7. `neoverse-v1`
+8. `max`
+
+`host` with HVF is optional experimental coverage and is not part of the
+required correctness gate.
 
 ## x86_64 Desktop CPU Matrix
 
@@ -144,7 +150,7 @@ Unsupported QEMU models should not block XAI OS planning. They should become nam
 
 | Tier | Purpose | CPU models |
 |---|---|---|
-| Fast local smoke | Run frequently during QEMU development | `host` with HVF, optionally `max` with HVF |
+| Fast local smoke | Run frequently during QEMU development | `cortex-a72` with TCG |
 | ARM64 compatibility | Validate AArch64 boot and kernel assumptions | `cortex-a53`, `cortex-a72`, `cortex-a76`, `cortex-a710`, `neoverse-n1`, `neoverse-n2`, `neoverse-v1`, `max` with TCG |
 | Intel x86_64 compatibility | Prepare non-performance Intel x86_64 boot path work | `Skylake-Client`, `Skylake-Server`, `Cascadelake-Server`, `Cooperlake`, `Icelake-Server`, `SapphireRapids`, `GraniteRapids`, `DiamondRapids`, `SierraForest`, `ClearwaterForest`, `Denverton`, `Snowridge`, `max` |
 | AMD x86_64 compatibility | Prepare non-performance AMD x86_64 boot path work | `EPYC`, `EPYC-Rome`, `EPYC-Milan`, `EPYC-Genoa`, `EPYC-Turin` |
@@ -152,15 +158,19 @@ Unsupported QEMU models should not block XAI OS planning. They should become nam
 
 The implemented QEMU release-candidate gate records these tiers in `build/qemu-cpu-matrix-report.json`.
 
-ARM64 alternate CPU tiers use a boot probe that must reach kernel start, SMP, VMM, VirtIO block, and persistence markers. The full userspace, networking, AI Cell, CPU-AI runtime, security, and telemetry smoke path remains covered by the default `host`/HVF QEMU smoke gate. x86_64 tiers must reach the Intel Desktop milestone 43-51 smoke markers for each supported CPU model or compatibility substitute.
+ARM64 alternate CPU tiers use a boot probe that must reach kernel start, SMP,
+VMM, VirtIO block, and persistence markers. The full userspace, networking, AI
+Cell, CPU-AI fixture runtime, security, and telemetry smoke path is covered by
+the default `cortex-a72`/TCG gate. x86_64 tiers must reach the Intel Desktop
+milestone 43-51 smoke markers for each supported CPU model or substitute.
 
 ## Command Examples
 
 ARM64 examples:
 
 ```sh
-XAIOS_QEMU_CPU=host make qemu-smoke
-XAIOS_QEMU_CPU=max make qemu-smoke
+make qemu-smoke
+XAIOS_QEMU_ACCEL=hvf XAIOS_QEMU_CPU=host make qemu-smoke # experimental
 XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a53 make qemu-smoke
 XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a72 make qemu-smoke
 XAIOS_QEMU_ACCEL=tcg XAIOS_QEMU_CPU=cortex-a76 make qemu-smoke
