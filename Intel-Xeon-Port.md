@@ -1,58 +1,44 @@
 # Intel Xeon Port
 
-## Purpose
+Last updated: 2026-08-04.
 
-This page defines the third platform target for XAI OS.
+Intel Xeon is a roadmap platform target for NUMA-aware, many-core inference and
+expert-parallel execution. No physical Xeon validation or qualifying benchmark
+artifact exists yet.
 
-## Contents
+## Implemented Foundations
 
-- [Why Xeon Third](#why-xeon-third)
-- [NUMA Policy](#numa-policy)
-- [CPU Feature Policy](#cpu-feature-policy)
-- [Many AI Cells](#many-ai-cells)
-- [Benchmark Focus](#benchmark-focus)
-- [Success Criteria](#success-criteria)
+- x86_64 MADT, SRAT, SLIT, and HMAT parsing uses validated checksums, bounded
+  ranges, dynamic xAPIC/x2APIC identifiers, and 64-bit memory-affinity records.
+- QEMU exercises dynamic AP startup and IPI worker participation through 256
+  vCPUs. This is a capacity/correctness test, not scalability evidence.
+- Runtime-sized CPU registries, cpusets, core leases, worker records, and XSAVE
+  areas avoid a project-level core-count ceiling.
+- Modern VirtIO block DMA, MSI-X completion, and network TX provide a QEMU PCI
+  foundation.
+- AVX2 packed INT4/INT6 canaries execute under QEMU TCG with scalar fallback.
 
-## Why Xeon Third
+## Not Implemented Or Not Proven
 
-Intel Xeon is the serious multi-agent server target. It introduces NUMA, many memory channels, server NICs, MSI-X, IOMMU, multi-queue NVMe, and many concurrent AI Cells.
+- full x86 platform-service parity, tracked in
+  [issue #18](https://github.com/Pummelchen/XAIOS/issues/18);
+- allocator and worker policy driven by SRAT/SLIT/HMAT locality;
+- production NUMA-local model placement and local/remote byte telemetry;
+- production NVMe multiqueue, PRP/SGL, MSI-X affinity, and direct final-buffer
+  reads;
+- AVX-512, VNNI, and AMX execution canaries or kernels;
+- persistent NUMA/LLC worker gangs and bandwidth-knee autotuning;
+- expert ownership, RDMA transport, stable distributed reduction, and rank
+  failure handling;
+- physical Xeon correctness, performance, power, and thermal evidence, tracked
+  in [issue #19](https://github.com/Pummelchen/XAIOS/issues/19).
 
-## NUMA Policy
+## Required Physical Evidence
 
-Default policy:
+The hardware phase must validate topology and ISA discovery, XSAVE/XCR0 and AMX
+state, local versus remote memory behavior, queue affinity, SMT policy, sustained
+bandwidth, long-duration stability, and comparisons under the repository
+benchmark contract. QEMU timing cannot satisfy these gates.
 
-- one latency-sensitive AI Cell stays inside one NUMA node;
-- model weights are NUMA-local or deliberately replicated;
-- NIC and NVMe queues are NUMA-local when possible;
-- cross-node memory is forbidden unless explicitly configured.
-
-## CPU Feature Policy
-
-Vector and AMX-style features may be used only behind detection and with generic fallbacks.
-
-## Many AI Cells
-
-The Xeon port must prove admission control for memory bandwidth, queues, cores, and build/test pressure across many agents.
-
-## Benchmark Focus
-
-Measure p99/p999 latency under concurrent AI, Git, and build/test load. Track memory bandwidth, migration, context switches, page faults, and NUMA locality.
-
-## Success Criteria
-
-Multiple AI Cells run predictably with no hot-path migration, no post-warmup hot-path page faults, and documented latency/memory results against tuned baselines.
-
-Concrete acceptance gates:
-
-- AI Cell is confined to one NUMA node unless explicitly configured otherwise;
-- model weights are NUMA-local or intentionally replicated;
-- NIC queue and NVMe queue locality are reported;
-- multi-cell admission control rejects unsafe oversubscription;
-- AMX/vector worker policy is documented where hardware supports it;
-- benchmark artifacts compare against tuned Linux/BSD.
-
-## Related Pages
-
-- [[Memory System|Memory-System]]
-- [[Scheduler and Core Isolation|Scheduler-and-Core-Isolation]]
-- [[Benchmark Result Format|Benchmark-Result-Format]]
+See [[Platform Support|Platform-Support]], [[Project Tracker|Project-Tracker]],
+and [[Hardware Readiness Gate|Hardware-Readiness-Gate]].

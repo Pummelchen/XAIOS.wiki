@@ -1,5 +1,11 @@
 # QEMU 100 Completion Plan
 
+> Historical AArch64 QEMU milestone ledger. The term "100" on this page applies
+> only to the frozen fixture contract described below. It does not mean XAIOS is
+> production complete or that the current x86 image has AArch64 service parity.
+> Current status is maintained in [[Project Tracker|Project-Tracker]] and
+> [[Platform Support|Platform-Support]].
+
 ## Purpose
 
 This page defines the remaining work required to make XAI OS 100% complete for the macOS/QEMU target.

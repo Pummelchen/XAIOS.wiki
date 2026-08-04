@@ -12,7 +12,10 @@ current implementation.
 - [Repository model support status](https://github.com/Pummelchen/XAIOS/blob/main/docs/MODEL-SUPPORT.json)
   for support labels and delivery order.
 - [[Model Support Roadmap|Model-Support-Roadmap]] for Wiki-facing model status.
-- [[Project Tracker|Project-Tracker]] for the historical QEMU gate ledger.
+- [[Project Tracker|Project-Tracker]] for the active repository checklist and
+  exact remaining blockers.
+- [[Platform Support|Platform-Support]] for the machine-checked 20-item ARM,
+  Intel, and portable-engine status.
 - [Hardware readiness](https://github.com/Pummelchen/XAIOS/blob/main/HARDWARE-READINESS.md)
   for physical-evidence boundaries.
 - [Benchmark contract](https://github.com/Pummelchen/XAIOS/blob/main/docs/BENCHMARK-CONTRACT.md)
@@ -35,3 +38,6 @@ current implementation.
   a separate written commercial license; XAIOS is not MIT-licensed.
 - No physical Apple or Xeon performance artifact currently satisfies the
   repository benchmark contract.
+- Full x86 service parity remains open in
+  [issue #18](https://github.com/Pummelchen/XAIOS/issues/18); physical validation
+  remains open in [issue #19](https://github.com/Pummelchen/XAIOS/issues/19).

@@ -1,5 +1,10 @@
 # QEMU Full OS Core Workdown
 
+> Historical AArch64 QEMU workdown. Checked items prove their original fixture
+> contracts only. They do not establish full x86 service parity, physical
+> readiness, or real-model support. See [[Project Tracker|Project-Tracker]] and
+> [[Platform Support|Platform-Support]] for current status.
+
 ## Purpose
 
 This page tracks the work required to move XAI OS from a QEMU readiness gate to a real QEMU full OS core.
