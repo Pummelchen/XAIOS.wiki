@@ -1,33 +1,35 @@
 # Open Decisions
 
-## Purpose
+This page tracks decisions that still require hardware evidence, an
+authoritative upstream source, or an explicit maintainer choice. Implemented
+facts and closed decisions belong in the architecture and status pages instead.
 
-This page tracks unresolved design choices so future implementation work does not pretend uncertain choices are final.
+| ID | Area | Decision or evidence required | Required before |
+|---|---|---|---|
+| OD-001 | Physical ARM target | Select the first supported physical Apple/ARM server target and its firmware, storage, and NIC boundary. | Physical ARM support claim |
+| OD-002 | Physical Intel desktop | Select representative AVX2 hardware, hybrid-core policy, NIC, and storage baseline. | Intel desktop support claim |
+| OD-003 | Physical Xeon | Select Xeon generation, socket/NUMA topology, memory population, NIC, and NVMe platform. | Xeon support claim |
+| OD-004 | Production trust | Define update and ModelFS signing roots, key custody, rotation, revocation, recovery, and compromise response. | Untrusted deployment |
+| OD-005 | SSH fleet policy | Define production connection limits, identity store, audit retention, lockout, rate limits, and operator recovery. | Production SSH service |
+| OD-006 | Storage durability | Define supported NVMe devices, flush/FUA assumptions, discard policy, repair source, and power-loss acceptance. | Persistent physical deployment |
+| OD-007 | Qwen fixtures | Pin official immutable Qwen configuration, tokenizer, SafeTensors, and trusted parity corpus. | Real Qwen implementation |
+| OD-008 | Other model sources | Verify and pin official Kimi K3, DeepSeek V4 Flash 0731, and GLM 5.2 revisions and architecture identifiers. | Corresponding adapter work |
+| OD-009 | Cluster transport | Select the first expert-parallel interconnect and ownership/failure model. | Multi-machine inference |
+| OD-010 | Approximate modes | Define naming, quality reporting, telemetry, and acceptance for any optional approximate execution mode. | First approximate mode |
 
-## Decision Table
+## Closed decisions
 
-| ID | Area | Decision needed | Current default | Owner | Due before |
-|---|---|---|---|---|---|
-| OD-001 | Kernel language boundary | Exact boundary between freestanding C99 kernel code and C++ runtime/userspace code | Kernel core is freestanding C99 plus minimal assembly; C++ is userspace/runtime only | Project owner | WP-003 |
-| OD-002 | Bootloader path | Custom UEFI loader vs adopting an existing bootloader for early bring-up | Custom minimal UEFI loader | Project owner | WP-003 |
-| OD-003 | Initial filesystem | Initramfs, simple read-only filesystem, or FAT-backed early image | Initramfs or simple read-only image for QEMU | Kernel lead | WP-011 |
-| OD-004 | Intel Desktop NIC | First physical NIC family for low-latency desktop testing | Open | Platform lead | Intel Desktop port |
-| OD-005 | First Xeon platform | Specific Xeon generation, socket count, NIC, and NVMe test system | Open | Platform lead | Xeon port |
-| OD-006 | First ARM/NVIDIA target | Exact N1X/GB10-compatible board or system | Open | Platform lead | ARM/NVIDIA port |
-| OD-007 | Swift support timing | Whether Swift support is a developer-preview goal or later runtime experiment | Later runtime experiment unless explicitly reprioritized | Project owner | App-agent runtime |
-| OD-008 | Package/update format | System package format and signed update envelope | Open | Release lead | Release hardening |
-| OD-009 | Security review process | Review gate for code-changing agents and kernel capabilities | Open | Security lead | Security hardening |
-| OD-010 | License | Final open-source or source-available license | License to be decided | Owner | First public release |
+- XAIOS uses the PolyForm Noncommercial License 1.0.0; commercial use requires
+  a separate written license.
+- The project uses a custom minimal UEFI loader for current bring-up.
+- AArch64 QEMU correctness gates default to TCG; HVF is experimental.
+- FreeBSD is the primary external Unix behavioral reference, without FreeBSD
+  or Linux binary ABI compatibility.
+- XAIOS platform completion is the active workstream. Qwen 3.6 27B follows;
+  other model families remain later roadmap items.
+- Exact target-model semantics are the default. Approximate behavior, if
+  introduced, must be explicit and opt-in.
 
-## Rules
-
-- Add an open decision when a page has to mention an unresolved design choice.
-- Do not encode an open decision as a final implementation requirement.
-- Close decisions by linking the commit, issue, or benchmark evidence that resolved them.
-
-## Related Pages
-
-- [[Implementation Plan|Implementation-Plan]]
-- [[Risk Register|Risk-Register]]
-- [[Security Model|Security-Model]]
-- [[Build System|Build-System]]
+Close an item only with a source commit, issue, design record, or immutable
+physical-hardware artifact. See [[Risk Register|Risk-Register]] and
+[[Current Limitations|Current-Limitations]].

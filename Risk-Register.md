@@ -1,30 +1,23 @@
 # Risk Register
 
-## Purpose
+This register covers risks that could invalidate correctness, security,
+support, or performance claims.
 
-This page tracks project risks that could make XAI OS hard to build, hard to benchmark, or unsafe to operate.
+| ID | Risk | Impact | Current mitigation |
+|---|---|---|---|
+| R-001 | Treating QEMU timing as hardware performance | Misleading platform claims | QEMU is limited to correctness and ABI evidence; physical artifacts must satisfy the benchmark contract. |
+| R-002 | Documentation drift | Contributors act on stale architecture or status | Machine-readable support files and `make docs-check` validate README, trackers, readiness, and selected Wiki mirrors. |
+| R-003 | x86_64 status overstated | Users expect AArch64 service parity | Every platform page lists the missing userspace, receive-network, SSH, filesystem, security, and runtime services. |
+| R-004 | Unreviewed SSH exposure | Credential or remote-code compromise | Passwords are disabled by default, release builds reject them, and QEMU/OpenSSH gates test fail-closed behavior; production exposure remains prohibited. |
+| R-005 | Production keys derived from fixtures | Update or ModelFS trust compromise | Development keys are labeled as fixtures; production key custody remains an entry gate. |
+| R-006 | Storage correctness inferred from sparse/QEMU tests | Data loss or unusable throughput | Separate address-width, emulated crash, and physical durability/performance evidence. |
+| R-007 | Parser arithmetic or ownership error | Memory corruption or package escape | Checked 64-bit arithmetic, bounded buffers, malformed-input tests, sanitizers, and immutable readers. |
+| R-008 | Model interfaces advertised as inference support | Incorrect outputs and credibility loss | Status labels distinguish fixture, interface, scalar correctness, physical validation, and production support. |
+| R-009 | SIMD capability inferred from CPUID alone | Illegal instruction or incorrect output | Backends require capability gates, operating-system state checks, startup known-answer canaries, and scalar differential tests. |
+| R-010 | Fixed limits treated as scale targets | Failure on large servers or fleets | Runtime-size CPU/NUMA structures where implemented; remaining bounded SSH/admin/state limits are explicit. |
+| R-011 | AI model scope blocks core OS completion | Platform never reaches a stable base | XAIOS is the only active workstream; Qwen starts after its completion gate. |
+| R-012 | Wiki and repository specifications diverge | Broken operations and incorrect acceptance | Source/config remains authoritative; selected Wiki pages are versioned under `wiki/` and checked in CI. |
 
-## Risk Table
-
-| ID | Risk | Impact | Mitigation | Related page |
-|---|---|---|---|---|
-| R-001 | Overclaiming Linux/BSD speedups | Damages credibility | Treat 10-45%, 3-18%, and 2-12% as design targets until measured | [[Performance Targets|Performance-Targets]] |
-| R-002 | Losing documentation during wiki moves | Future Codex sessions lose context | Keep canonical wiki pages and run link/page checks before docs cleanup | [[Home]] |
-| R-003 | Driver scope explosion | Bootable prototype stalls | QEMU serial, VirtIO block, and VirtIO net first; defer broad hardware | [[Driver Model|Driver-Model]] |
-| R-004 | ARM/NVIDIA firmware opacity | AArch64 port blocked or delayed | Prefer UEFI/SBSA where available and track board-specific gaps | [[ARM NVIDIA Port|ARM-NVIDIA-Port]] |
-| R-005 | AI agent unsafe code modification | App or host compromise | Review-before-apply default, scoped permissions, rollback, audit logs | [[Security Model|Security-Model]] |
-| R-006 | Weak benchmark methodology | Invalid performance claims | Require tuned Linux/BSD baseline and JSON result artifacts | [[Testing and Benchmarking|Testing-and-Benchmarking]] |
-| R-007 | Memory gains too small vs tuned Linux | Core target not proven | Measure raw bandwidth separately from effective AI bandwidth | [[Memory System|Memory-System]] |
-| R-008 | TCP/UDP gains small vs kernel-bypass Linux | Network target overstated | Compare against kernel TCP and relevant kernel-bypass baselines | [[Networking]] |
-| R-009 | Full Swift support too early | Runtime scope expands before boot stability | Keep Swift as later optional runtime work | [[Open Decisions|Open-Decisions]] |
-| R-010 | Project scope creep | OS fails to reach bootable prototype | Keep QEMU on macOS first and one work package per commit | [[Codex Work Packages|Codex-Work-Packages]] |
-
-## Review Cadence
-
-Review this page at the end of each implementation phase. Add new risks when acceptance criteria fail for architectural reasons.
-
-## Related Pages
-
-- [[Open Decisions|Open-Decisions]]
-- [[Implementation Plan|Implementation-Plan]]
-- [[Testing and Benchmarking|Testing-and-Benchmarking]]
+Review this page whenever a gate fails for an architectural reason, a new
+physical platform is selected, or a support claim changes. See
+[[Open Decisions|Open-Decisions]] and [[Current Limitations|Current-Limitations]].

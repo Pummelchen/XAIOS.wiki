@@ -7,6 +7,7 @@ This page defines the GitHub Wiki navigation sidebar.
 ## Overview
 
 - [[Home]]
+- [[Developer Guide|Developer-Guide]]
 - [[Project Purpose|Project-Purpose]]
 - [[Project Tracker|Project-Tracker]]
 - [[Model Support Roadmap|Model-Support-Roadmap]]
@@ -34,7 +35,6 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[QEMU Full OS Core Workdown|QEMU-Full-OS-Core-Workdown]]
 - [[QEMU 100 Completion Plan|QEMU-100-Completion-Plan]]
 - [[Example Apps|Example-Apps]]
-- [[Codex Work Packages|Codex-Work-Packages]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 
 ## Platforms
@@ -60,7 +60,10 @@ This page defines the GitHub Wiki navigation sidebar.
 - [[Project Tracker|Project-Tracker]]
 - [[Model Support Roadmap|Model-Support-Roadmap]]
 - [[Roadmap]]
+- [[Current Limitations|Current-Limitations]]
 - [[Open Decisions|Open-Decisions]]
 - [[Risk Register|Risk-Register]]
+- [[Development History|Development-History]]
+- [[Unix Compatibility|Unix-Compatibility]]
 - [[Glossary]]
 - [[FAQ]]

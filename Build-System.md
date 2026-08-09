@@ -1,91 +1,72 @@
 # Build System
 
-## Purpose
+XAIOS uses Make, shell scripts, Clang/LLD, Python, QEMU, and filesystem image
+tools. Kernel and userspace targets are freestanding C99 plus architecture
+assembly. Host tools and tests are ordinary native C or Python programs.
 
-This page describes the build-system direction for XAI OS.
+## Host prerequisites
 
-## Contents
+macOS:
 
-- [Host](#host)
-- [Toolchain](#toolchain)
-- [QEMU Commands](#qemu-commands)
-- [Disk Images](#disk-images)
-- [CI Strategy](#ci-strategy)
-- [Directory Layout](#directory-layout)
-
-## Host
-
-macOS is the first host for bring-up. QEMU on macOS is for correctness and boot architecture, not performance claims.
-
-The host bootstrap script should check QEMU, LLVM/Clang, LLD, Python, Git, image tools, and OVMF availability.
-
-## Toolchain
-
-Early kernel code should be freestanding C99 plus minimal architecture assembly. C++ is allowed in userspace, runtime, and AI components, not early kernel core.
-
-The build should use LLVM/Clang, LLD, QEMU, Git, Python for host tooling where useful, and deterministic image scripts.
-
-## QEMU Commands
-
-The repository should eventually provide:
-
-- `make all`;
-- `make image`;
-- `make qemu`;
-- `make test`;
-- `scripts/run-qemu-x86_64.sh`;
-- `scripts/run-qemu-aarch64.sh`.
-
-## Disk Images
-
-Disk image creation must be scripted. Build artifacts should live only under ignored output directories.
-
-Expected artifact paths:
-
-```text
-build/
-out/
-dist/
+```sh
+brew install llvm lld qemu mtools python3 xorriso
 ```
 
-Generated `.img`, `.iso`, `.efi`, `.elf`, `.bin`, `.map`, and `.log` files must not be committed.
+Debian or Ubuntu:
 
-## CI Strategy
-
-CI should run formatting, host-side unit tests, image creation, and QEMU smoke boots when available.
-
-## Directory Layout
-
-The target source layout is described in [[Implementation Plan|Implementation-Plan]]. Keep the main repo clean until implementation files are introduced.
-
-Minimum implementation tree:
-
-```text
-boot/uefi/
-kernel/arch/x86_64/
-kernel/core/
-kernel/mm/
-kernel/irq/
-kernel/dev/
-kernel/net/
-userspace/init/
-runtime/include/xaios/
-ai/runtime/
-bench/
-tests/
-scripts/
+```sh
+sudo apt-get update
+sudo apt-get install -y clang lld qemu-system-arm qemu-efi-aarch64 mtools python3
 ```
 
-## Acceptance Criteria
+Run `make bootstrap` after installing dependencies. Optional hosted Python
+dependencies are listed in `requirements-dev.txt`.
 
-- `make all` builds the active target.
-- `make image` creates a bootable image.
-- `make qemu` starts QEMU on macOS.
-- `make test` runs host-side checks.
-- Missing tools produce actionable errors.
+## Build targets
 
-## Related Pages
+| Target | Result |
+|---|---|
+| `make all` | Default repository build. |
+| `make image` | AArch64 UEFI loader, kernel, userspace, initramfs, and QEMU disk images. |
+| `make image-x86_64` | Focused x86_64 UEFI bring-up image. |
+| `make engine-cli` | Native portable-engine command-line tool. |
+| `make vmware-fusion-image` | Apple Silicon Fusion ISO and VM bundle through the ARM64 GRUB compatibility stage. |
+| `make clean` | Removes generated `build/`, `out/`, and `dist/` outputs. |
 
-- [[QEMU on macOS|QEMU-on-macOS]]
-- [[Codex Work Packages|Codex-Work-Packages]]
-- [[Open Decisions|Open-Decisions]]
+`scripts/build-image.sh` is the primary image orchestrator. It selects the
+architecture compiler targets, builds EFI/kernel/userspace objects, creates the
+initramfs, and assembles the disk images. Architecture-specific source must be
+compiled for its actual target; CI keeps AArch64 and x86_64 gates separate.
+
+## Run targets
+
+| Target | Purpose |
+|---|---|
+| `make qemu` or `make qemu-aarch64` | Interactive AArch64 QEMU boot. |
+| `make qemu-x86_64` | Interactive x86_64 QEMU boot. |
+| `make qemu-dry-run` | Prints validated emulator command lines without booting. |
+| `make vmware-fusion` | Opens the generated ARM64 VM in Fusion. |
+| `make vmware-fusion-smoke` | Validates the bounded Fusion boot path through `/init`. |
+
+AArch64 QEMU defaults to TCG. HVF remains an explicit experimental override.
+VMware packaging uses Debian only as a reproducible GRUB build environment; it
+does not introduce a Linux ABI or runtime dependency into XAIOS.
+
+## Generated artifacts
+
+Generated images, binaries, maps, logs, packet captures, and JSON evidence live
+under ignored output directories, primarily `build/`. Do not commit generated
+`.img`, `.iso`, `.efi`, `.elf`, `.bin`, `.map`, `.log`, packet capture, or QEMU
+report files unless a release or benchmark process explicitly defines an
+immutable evidence location.
+
+## CI
+
+`.github/workflows/ci.yml` runs independent compile, hosted, documentation,
+ABI, AArch64, x86_64, storage, network, and interoperability jobs. Later jobs
+remain visible even when an unrelated job fails. The workflow uploads evidence
+from long QEMU gates and pins the special upstream QEMU revision required for
+translated SMMUv3 testing.
+
+See [[Developer Guide|Developer-Guide]] and
+[[Testing and Benchmarking|Testing-and-Benchmarking]].

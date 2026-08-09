@@ -57,5 +57,5 @@ work and do not mean that model inference is currently available.
 - [[Project Tracker|Project-Tracker]]
 - [[Model Support Roadmap|Model-Support-Roadmap]]
 - [[Implementation Plan|Implementation-Plan]]
-- [[Codex Work Packages|Codex-Work-Packages]]
+- [[Developer Guide|Developer-Guide]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]

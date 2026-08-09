@@ -348,7 +348,7 @@ Do not: publish production-ready claims.
 
 ## Related Pages
 
-- [[Codex Work Packages|Codex-Work-Packages]]
+- [[Developer Guide|Developer-Guide]]
 - [[Build System|Build-System]]
 - [[Testing and Benchmarking|Testing-and-Benchmarking]]
 - [[Open Decisions|Open-Decisions]]

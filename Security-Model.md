@@ -1,112 +1,98 @@
 # Security Model
 
-## Purpose
+XAIOS is experimental. Security behavior is exercised under QEMU, but the
+project is not ready for untrusted production deployment or physical-hardware
+security claims.
 
-This page describes the evolving security model for XAI OS.
+## Current model
 
-## Contents
+- Processes receive explicit capability masks. Every syscall is mapped to a
+  required capability.
+- Syscall request structures, nested pointers, ranges, permissions, transfer
+  sizes, and narrowing conversions are validated before use.
+- VFS descriptors and network sockets are process-owned and reclaimed with the
+  owning process.
+- Mutable user payloads are copied into bounded kernel-owned snapshots before
+  policy checks or asynchronous subsystem use.
+- Filesystem, workspace, sandbox, administrative role, replay, rollback, and
+  development update-signature policies have focused self-tests.
+- Administrative keys, revocations, configuration transactions, host-key
+  rotation, and audit records use typed operations with explicit role and
+  capability checks.
+- Credential-like material is rejected from protected logging and persistence
+  paths.
+- Active ModelFS packages are immutable; publication uses verified,
+  crash-consistent state transitions.
 
-- [Capability Model](#capability-model)
-- [Agent Permissions](#agent-permissions)
-- [Build and Test Sandboxes](#build-and-test-sandboxes)
-- [Administration](#administration)
-- [Updates and Rollback](#updates-and-rollback)
-- [Sandbox Escape Rejection](#sandbox-escape-rejection)
+## Sensitive source areas
 
-## Capability Model
+- `kernel/user/syscall.c`
+- `kernel/include/xaios/syscall.h`
+- `kernel/runtime/security.c`
+- `kernel/runtime/admin_control.c`
+- `kernel/runtime/control_protocol.c`
+- `kernel/runtime/update.c`
+- `kernel/runtime/persistence.c`
+- `kernel/runtime/sandbox.c`
+- `kernel/fs/`
+- `kernel/net/`
+- `userspace/sshd/`
 
-XAI OS should use capabilities for resources such as cores, memory arenas, NIC queues, model mappings, Git workspaces, build sandboxes, and deployment hooks.
+Changes in these areas require focused review for ownership, bounds, failure
+atomicity, replay, cleanup, and secret exposure.
 
-The QEMU core now enforces the first local policy layer for:
+## SSH administration
 
-- syscall capability checks;
-- read-only initramfs descriptor access;
-- Git workspace ownership for sync, patch apply, and patch revert;
-- build sandbox ownership for build and rollback operations;
-- service update and rollback authorization;
-- separate administrative capability checks;
-- signed update generation replay rejection;
-- signed update development-key id validation;
-- sandbox path escape rejection;
-- credential and private-key material rejection in logs, update strings, patch IDs, and benchmark records.
+Release images do not contain a built-in password or authorized key. Key
+material is packaged explicitly for a deployment or disposable test image.
+Password authentication is disabled by default and release mode rejects a
+password-enabled build. The QEMU acceptance suite checks valid and invalid
+keys, valid and invalid passwords in development mode, malformed credential
+files, entropy failure, host identity persistence and rotation, revocation,
+rekey, session limits, reconnects, SFTP isolation, and secret redaction.
 
-These checks are still QEMU-stage policy fixtures. They are intended to prove fail-closed integration and telemetry before the production security model is finalized.
+These tests do not replace an independent cryptographic implementation audit,
+hostile-network review, side-channel analysis, or production key-management
+design.
 
-## Agent Permissions
+## Updates and persistence
 
-App agents should be read-only by default. Git write access, build/test access, network access, and deployment access must be explicit.
+The current signed-update format uses a QEMU development key identifier and
+monotonic generation counter to exercise parser, authorization, replay,
+fallback, and rollback behavior. It is not a production trust root. Production
+signing, key custody, rotation, recovery, and compromise response remain open.
 
-AI agent code modification is a privileged action. Default mode is review-before-apply. Commit, push, restart, deploy, and rollback permissions are separate capabilities.
+System-slot metadata and ModelFS use redundant or copy-on-write publication
+where implemented. QEMU crash gates test selected interruption points, not all
+physical power-loss, controller-cache, firmware, or storage-device behavior.
 
-## Build and Test Sandboxes
+## Required validation
 
-Build and test jobs should run in isolated cells or sandboxes. They should not inherit broad access to production data, credentials, or unrelated repositories.
+Security-sensitive changes must run at least:
 
-## Administration
+```sh
+make compile-check
+make qemu-security-gate
+make qemu-smoke
+```
 
-Administration should be SSH-only. Password login should be disabled by default. Serial access is for early bring-up and recovery.
+Update, storage, SSH, administration, or network changes also require their
+focused gates and the external interoperability suites described in
+[[Testing and Benchmarking|Testing-and-Benchmarking]].
 
-The QEMU security-hardening gate introduces `XAIOS_CAP_ADMIN` as a separate
-administrative capability. Signed updates require both `XAIOS_CAP_UPDATE` and
-`XAIOS_CAP_ADMIN`; a process with update capability alone is still denied.
+## Secret handling
 
-The QEMU admin-control-plane gate now runs admin commands from the EL0
-`/bin/service-manager` process. The admin surface records an SSH-only,
-no-password-login policy, inspects service status, persists status exports at
-`/state/services/admin.state`, retrieves log metadata, and rejects unsafe
-remote admin commands outside the allowlist.
+Never commit credentials, access tokens, API keys, private keys, SSH keys,
+passwords, production signing material, or benchmark artifacts containing
+secrets. Revoke and rotate an exposed credential before continuing work.
 
-## Updates and Rollback
+## Non-claims
 
-Signed updates, patch review, audit logs, and rollback are required for safe code-changing agents.
+- QEMU validation is not a security certification.
+- The x86_64 image does not yet integrate the complete AArch64 security,
+  process, SSH, filesystem, networking, AI Cell, and telemetry services.
+- Development keys and fixture credentials are not production trust roots.
+- Physical DMA isolation, firmware trust, side channels, thermal/fault behavior,
+  and supply-chain controls require separate validation.
 
-The QEMU signed-update check uses a strict development-key format:
-
-`xaios-update:v1:gen=<monotonic>:sha256=<64 hex>:key=XAIOS-QEMU-DEV-PUBKEY:sig=<64 hex>`
-
-The generation must be strictly monotonic. Replayed generations are rejected.
-The key id must match the QEMU development public key id. This is not a
-production signing scheme; it exists to exercise parser, policy, denial, replay,
-key, and telemetry paths until real key management is added.
-
-The QEMU update transaction runtime now persists update records at
-`/state/updates/update.state`. Records include the signed update generation,
-transaction state, target, and rollback label. The QEMU gate proves one failed
-staged update recovers through boot fallback and one committed update rolls back
-through the same rollback path.
-
-## Sandbox Escape Rejection
-
-QEMU build/test sandbox manifests reject relative paths, `..` path components,
-and duplicate slash escapes before a sandbox can be created. This prevents
-workspace and artifact paths from escaping their declared roots during the QEMU
-contract stage.
-
-## Secret Rule
-
-Never commit credentials, tokens, private keys, SSH keys, passwords, or benchmark data containing secrets.
-
-Secrets must also be blocked from generated patches, agent logs, benchmark JSON, and outbound network traffic unless explicitly permitted by policy.
-
-## Capability Revocation
-
-Capabilities must be revocable. Revocation should drain affected work, stop the AI Cell if needed, release core leases, and preserve audit logs.
-
-## Audit Logs
-
-Audit logs should record:
-
-- human request identity where available;
-- agent identity;
-- files read and written;
-- commands run;
-- tests and outputs;
-- Git commit and remote operations;
-- deployment and rollback events;
-- capability grants and revocations.
-
-## Related Pages
-
-- [[App Agents|App-Agents]]
-- [[Risk Register|Risk-Register]]
-- [[Open Decisions|Open-Decisions]]
+See [[Current Limitations|Current-Limitations]] and [[Risk Register|Risk-Register]].
