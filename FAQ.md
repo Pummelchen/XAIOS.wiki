@@ -1,68 +1,56 @@
 # FAQ
 
-## Purpose
+## Is XAIOS a Linux distribution or BSD fork?
 
-This page answers common questions about XAI OS.
+No. XAIOS has its own freestanding kernel, userspace ABI, applications, and
+filesystems. FreeBSD is its primary reference for portable Unix command and
+protocol behavior, not its kernel ABI.
 
-## Is XAI OS a Linux distribution?
+## Can XAIOS run Linux, FreeBSD, or macOS binaries?
 
-No. XAI OS is not a Linux distribution.
+No. Programs must be built for the XAIOS ABI and packaged into the image.
 
-## Is XAI OS a BSD fork?
+## What works today?
 
-No. XAI OS is not a BSD fork.
+The ARM and x86_64 QEMU core-OS paths boot and provide processes, threads,
+filesystems, IPv4/IPv6, SSH/SFTP, local and remote shells, administration,
+storage lifecycle operations, and diagnostic applications. See [[Home]] and
+[[Applications|Applications]].
 
-## Does XAI OS use GPUs?
+## How do I log in?
 
-No GPU is required. XAI OS targets CPU-only AI and has no CUDA, Metal, or GPU acceleration dependency.
+Provision an Ed25519 public key, boot QEMU, then run:
 
-## Why CPU-only AI?
+```sh
+ssh -p 7788 -i build/local-ssh/admin admin@127.0.0.1
+```
 
-CPU-only AI is deployable on ordinary servers and appliances, avoids vendor GPU runtime dependency, and lets the OS control cores, memory placement, networking, and build/test work in one resource model.
+See [[Getting Started|Getting-Started]] and
+[[Networking and SSH|Networking-and-SSH]].
 
-## Can XAI OS really beat Linux/BSD?
+## Is there a default password?
 
-Only measured results can answer that. XAI OS has design targets for a narrow workload: CPU-only embedded app agents with explicit core ownership, memory arenas, and low-latency networking. It should not claim broad superiority over Linux/BSD.
+No. Default and release images contain no built-in password. Password login is
+an explicit development-image option and release builds reject it.
 
-## What does near-zero migration mean?
+## Is XAIOS production ready?
 
-It means hot AI workers should remain on their leased cores unless the service explicitly changes placement.
+No. The declared QEMU core-OS correctness gate passes, but physical hardware,
+independent security review, production key management, and real-model parity
+remain open. See [[Current Limitations|Current-Limitations]].
 
-## Why start with QEMU on macOS?
+## Does XAIOS run Qwen or Kimi models?
 
-QEMU on macOS gives a reproducible correctness target for boot, memory, devices, and kernel basics. It is not a performance target.
+Not yet. Model-v2, architecture adapters, backend interfaces, and scalar packed
+kernels are foundations. No official checkpoint has completed tokenizer,
+logits, deterministic decode, and physical-hardware acceptance.
 
-## Why Intel Desktop before Xeon?
+## Why use QEMU?
 
-Intel Desktop is accessible and exposes real P-core/E-core, NVMe, NIC, and sustained-performance behavior before the complexity of NUMA servers.
+QEMU provides reproducible boot, ABI, fault, protocol, CPU-count, and device
+correctness tests on ARM and x86_64. It cannot establish physical performance.
 
-## Why ARM/NVIDIA last?
+## Where is project progress tracked?
 
-ARM/NVIDIA N1X-compatible work needs the OS architecture to be stable before AArch64 boot, GIC, SMMU, and cluster policies are added.
-
-## What language will XAI OS be written in?
-
-Early kernel code should be freestanding C99 plus minimal architecture assembly. C++ is allowed in userspace, runtime, and AI components.
-
-## Can apps still use C/C++?
-
-Yes. XAI OS should support static C/C++ services early.
-
-## Can apps use C/C++?
-
-Yes. This is the same policy as above: C and C++ are expected for early userspace, runtime, and application services.
-
-## Will Swift be supported later?
-
-Possibly, but Swift is not an early kernel or bring-up requirement.
-
-## How will Git/code-changing agents be kept safe?
-
-Through explicit permissions, scoped workspaces, build/test sandboxes, diff review, signed updates, audit logs, and rollback.
-
-## Related Pages
-
-- [[Project Purpose|Project-Purpose]]
-- [[Security Model|Security-Model]]
-- [[Open Decisions|Open-Decisions]]
-- [[Risk Register|Risk-Register]]
+Only in [[Project Tracker|Project-Tracker]]. GitHub issues may hold discussion,
+but they are not a second status authority.
