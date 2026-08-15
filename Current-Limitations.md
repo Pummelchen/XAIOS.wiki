@@ -8,9 +8,11 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
 
 - AArch64 QEMU provides the broadest complete OS-service path. QEMU validates
   behavior, not physical ARM performance, firmware behavior, or scaling.
-- VMware Fusion 25.0.1 on Apple Silicon reaches `/init` through a generated
-  ARM64 compatibility stage. VMware networking, persistent storage,
-  multi-vCPU discovery, and later service gates are not integrated.
+- VMware Fusion on Apple Silicon has a qualified one-vCPU ARM64 profile with a
+  generated compatibility stage, PCI-discovered E1000E DHCP, AHCI MutableFS,
+  public-key SSH/SFTP, recovery, reboot, clean shutdown and repeat-boot
+  evidence. Multi-vCPU startup, VMXNET3, live DNSSEC interoperability, IPv6,
+  outbound-client, snapshot semantics and physical qualification remain open.
 - The x86_64 QEMU image executes the complete common process/thread, filesystem,
   networking, SSH/SFTP, control, security, AI Cell and telemetry service set.
   Modern PCI VirtIO block/network and emulated NVMe pass focused correctness
@@ -44,12 +46,15 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
   deployment review remain open.
 - The dedicated outbound SSH/SCP process supports password, Ed25519 identity
   file and forwarded-agent authentication, encrypted OpenSSH keys, persistent
-  Ed25519 TOFU, IPv4/IPv6 literals, and DNS A/AAAA results. Native outbound
-  `-J`/`ProxyCommand` parsing and the complete OpenSSH matrix are not provided.
+  Ed25519 TOFU, IPv4/IPv6 literals, DNS A/AAAA results, and one
+  password-authenticated `-J user@host[:port]` jump host with a separately
+  authenticated target. Multi-hop `-J`, `ProxyCommand`, `-J` agent
+  authentication, and the complete OpenSSH matrix are not provided.
 - DNS performs asynchronous A/AAAA resolution with timeout, retry, bounded TTL
-  cache, and DNS-over-TCP fallback. It trusts the authenticated-data bit from a
-  configured validating resolver; local DNSSEC chain validation and production
-  resolver policy remain outside the current boundary.
+  cache, and DNS-over-TCP fallback. It locally validates DNSKEY, DS, and RRSIG
+  chains from compiled root DS anchors and accepts signed exact-owner NSEC NODATA proofs.
+  NXDOMAIN, NSEC3, CNAME/DNAME and wildcard synthesis, plus production root-anchor
+  rollover/update policy, remain unsupported and fail closed.
 - The SNTP client validates request binding, server mode/version, stratum, and
   bounded retry/timeout behavior, then applies corrections through a monotonic
   500-ppm slew after initial calibration. QEMU's PL031 RTC may report epoch
@@ -82,7 +87,9 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
 - ModelFS supports signed registration, resumable staging, verification,
   immutable activation, scrub/quarantine, cleanup/reuse, and free-only trim
   under hosted and QEMU tests.
-- Trusted-replica repair, production signing and key custody, physical
+- Offline trusted-replica repair is implemented for a selected unmounted
+  ModelFS partition with exact signed package identity and full payload
+  verification. Production signing/key custody, replica enrollment, physical
   multi-terabyte transfer, and model-v2 execution admission are not complete.
 - ModelFS activation and MutableFS audit persistence are separate durability
   domains. A post-publication audit failure cannot roll back an already
