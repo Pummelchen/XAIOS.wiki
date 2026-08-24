@@ -10,6 +10,11 @@ are documented separately in [[Commands|Commands]].
 
 ## Boot and service applications
 
+`/bin` is the boot image mounted read-only into the VFS, so `ls /bin`
+lists the shipped executables and `ls -l` reports their sizes. Writes,
+renames, and deletions under it are rejected; mutable data belongs under
+`/state`, `/apps`, and `/tmp`.
+
 | Path | Purpose | Normal startup |
 |---|---|---|
 | `/init` | First userspace process. Establishes the initial service lifecycle and returns status to the kernel. | Started once during boot. |
@@ -21,7 +26,7 @@ are documented separately in [[Commands|Commands]].
 
 | Path | Purpose |
 |---|---|
-| `/bin/xaiosctl` | Administrative client for the versioned `xaios.control.v1` protocol. It exposes status, health, hardware, metrics, logs, configuration, identity, audit, storage, and ModelFS rendering/authorization paths. The interactive shell exposes a bounded compatibility command family. |
+| `/bin/xaiosctl` | Administrative client for the versioned `xaios.control.v1` protocol. It exposes status, health, hardware, metrics, logs, configuration, identity, audit, storage, and signed ModelFS lifecycle, scrub, trim, and offline trusted-replica repair paths. The interactive shell exposes a bounded compatibility command family. |
 | `/bin/xapt` | Signed application and system updater. It refreshes a monotonic architecture-specific catalog, installs or upgrades individual applications without rebooting, and streams an OS image to the inactive A/B slot. |
 | `/bin/xaios-shell` | Scripted acceptance application for built-in remote-login commands and archives; it is not the persistent interactive shell process. Standalone applications are covered by the SSH gates. |
 
@@ -29,7 +34,7 @@ are documented separately in [[Commands|Commands]].
 
 | Path | Purpose |
 |---|---|
-| `/bin/ssh` | Dedicated outbound SSH/SCP process. It supports password, Ed25519 identity-file and forwarded-agent authentication, encrypted OpenSSH keys, IPv4/IPv6, DNS A/AAAA, PTY/exec sessions, and recursive SFTP-backed copies. The parent SSH service exchanges terminal data through bounded asynchronous child-channel IPC. |
+| `/bin/ssh` | Dedicated outbound SSH/SCP process. It supports password, Ed25519 identity-file and forwarded-agent authentication, encrypted OpenSSH keys, IPv4/IPv6, DNS A/AAAA, PTY/exec sessions, recursive SFTP-backed copies, and one password-authenticated `-J user@host[:port]` hop with independent target authentication. The parent SSH service exchanges terminal data through bounded asynchronous child-channel IPC. |
 
 ## Repository applications
 

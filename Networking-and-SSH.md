@@ -32,34 +32,54 @@ database and development-image opt-in; release builds reject it.
   64 asynchronous child-channel records, with explicit saturation errors and
   reclamation after disconnect.
 
+## Address configuration
+
+Every network device asks the network for an IPv4 address by DHCP before
+falling back to the compiled-in QEMU address of `10.0.2.15`. A guest that
+assumes that address is simply off-net anywhere else; Virtualization.framework
+hands out a different subnet entirely.
+
+IPv6 derives a link-local address from the hardware address, then solicits a
+router and polls briefly for the advertisement, because nothing else reads the
+interface between bringing it up and starting services. A prefix that is
+globally routable or unique-local is configured and used as the source address
+for outbound IPv6; whether an address is *globally* routable stays a separate
+question. Both hypervisors available here advertise unique-local prefixes
+(`fd4a:25c::/64` under Virtualization.framework, `fec0::/64` under QEMU's
+slirp), so the address configured on those is unique-local.
+
 ## Network behavior
 
 The QEMU-tested stack includes IPv4/IPv6 fragment reassembly and source
 fragmentation, TCP
 handshake/data retransmission, slow start, congestion avoidance, fast
 retransmit, out-of-order receive, duplicate-ACK/SACK handling, UDP delivery
-semantics, asynchronous DNS A/AAAA resolution, bounded
-TTL caching, DNS-over-TCP fallback, socket ownership, cancellation, and
-cleanup. DNS requests set EDNS DO and advertise AD understanding; resolver
-answers are cached only when the configured validating resolver returns AD.
-Unsigned replies fail closed and are reported to the caller without waiting
-for the query timeout. XAIOS does not perform recursive DNSSEC chain validation
-locally. SNTP applies accepted corrections through a bounded
+semantics, asynchronous DNS A/AAAA resolution, bounded TTL caching,
+DNS-over-TCP fallback, socket ownership, cancellation, and cleanup. DNS
+requests set EDNS DO and CD; answers are admitted only after XAIOS locally
+validates the DNSKEY/DS delegation chain from compiled root DS anchors and a
+matching RRSIG. The upstream resolver's AD bit is not trusted. Unsigned,
+malformed, expired, unsupported-algorithm, or clock-untrusted replies fail
+closed and are reported to the caller without waiting for the query timeout.
+RSA/SHA-256, ECDSA P-256/P-384, and Ed25519 signatures plus SHA-256/SHA-384
+DS digests are supported. Signed exact-owner NSEC NODATA proofs are supported;
+NXDOMAIN, NSEC3, CNAME/DNAME synthesis, wildcard synthesis, and root-anchor rollover policy
+are deliberately unsupported and fail closed. SNTP applies accepted corrections through a bounded
 500-ppm monotonic slew after initial calibration. Runtime-sized CPU/queue
 metadata avoids a fixed small-core limit.
 
 Boot readiness uses a real IPv4 TCP connection to port 443 before starting
 `sshd`; it does not treat a DNS response as proof of Internet reachability. The
-boot-test image uses the in-guest DNSSEC parser/cache self-test so `make
-qemu-smoke` remains deterministic when public DNS is unavailable. The normal
-`nettest` application performs the external validating-resolver check.
+boot-test image uses the in-guest local-DNSSEC resolver wiring self-test so
+`make qemu-smoke` remains deterministic when public DNS is unavailable. The
+normal `nettest` application performs an external locally validated lookup.
 
 ## Outbound clients
 
 From an XAIOS shell:
 
 ```sh
-ssh [-A] [-i KEY] [-p PORT] user@host [command]
+ssh [-A] [-i KEY] [-p PORT] [-J user@host[:port]] user@host [command]
 scp [-r] [-A] [-i KEY] [-P PORT] SOURCE DESTINATION
 ```
 
@@ -67,8 +87,12 @@ The dedicated `/bin/ssh` process supports password, Ed25519 identity-file and
 forwarded-agent authentication, including passphrase-protected OpenSSH private
 keys. It verifies Ed25519 host signatures with persistent trust-on-first-use
 records and connects through IPv4/IPv6 literals or DNS A/AAAA results. Recursive
-SCP is SFTP-backed. XAIOS does not implement the complete OpenSSH option and
-algorithm matrix, including a native outbound `-J`/`ProxyCommand` parser.
+SCP is SFTP-backed. `ssh -J user@host[:port]` opens a separately authenticated
+password session to one jump host, requests a bounded `direct-tcpip` channel,
+then authenticates the target through that channel. Target password and
+identity-file authentication are supported; agent authentication with `-J`,
+multiple jump hosts, `ProxyCommand`, and the wider OpenSSH option/algorithm
+matrix are intentionally out of scope.
 
 ## Interoperability evidence
 

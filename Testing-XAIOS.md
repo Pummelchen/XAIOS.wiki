@@ -26,6 +26,7 @@ AArch64 or x86_64 UEFI firmware. Setup details are in
 | `make code-scanning-contract` | Read-only workflow permissions, loopback-only test port reservation, bounded diagnostics, and integer-width regression checks for resolved CodeQL findings. |
 | `make qemu-abi-contract` | Syscall, image, service, telemetry, and fixture ABI contract. |
 | `make qemu-smoke` | Primary AArch64 boot and deterministic self-test gate. |
+| `make qemu-keyboard-input-gate` | QMP-injected USB HID boot-keyboard login through the local console on both ARM64 and x86_64 QEMU. |
 | `make qemu-regression-suite` | Broader process, filesystem, network, and runtime regression suite. |
 | `make qemu-network-adversarial-gate` | N-F3Q parser fuzzing, packet-fault handling, concurrent load/recovery, and 20 fresh ARM64 plus 20 fresh x86_64 QEMU boots. Set `XAIOS_NF3Q_BOOTS` only for bounded development reruns. |
 | `make qemu-nvme-gate` | AArch64/x86_64 async four-queue PRP/SGL, direct-buffer, cancellation, malformed-completion, stress, backing-byte, and every-queue MSI-X/LPI delivery checks. |
@@ -56,6 +57,7 @@ make production-source-audit
 make qemu-abi-contract
 make image
 make qemu-smoke
+make qemu-keyboard-input-gate
 make qemu-storage-crash-test
 make qemu-smmu-gate
 make qemu-nvme-gate
@@ -110,6 +112,23 @@ caches are deleted; no required script exists only inside a container.
 The four-endpoint gate coordinates macOS, Debian 13, FreeBSD 15.1, and the
 remote Intel Debian/QEMU endpoint when explicitly configured. Credentials are
 runtime inputs and must never be stored in the repository.
+
+## Manual host-platform runs
+
+Two targets have no automated gate and are exercised by hand. Neither produces
+qualification evidence.
+
+```sh
+make vmware-fusion-smoke
+```
+
+For Apple Virtualization.framework, build the image, the harness and a boot
+disk as described in
+[`tools/vz/README.md`](https://github.com/Pummelchen/XAIOS/blob/main/tools/vz/README.md),
+then attach every volume in bus order. Refresh those volumes from the current
+build first: the loader prefers the kernel on the A/B system volume over the one
+on the ESP, so a stale copy boots a stale kernel and the run tests nothing. See
+[[Virtualization Framework|Virtualization-Framework]].
 
 ## Update repository validation
 

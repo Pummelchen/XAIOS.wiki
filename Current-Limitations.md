@@ -13,6 +13,18 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
   public-key SSH/SFTP, recovery, reboot, clean shutdown and repeat-boot
   evidence. Multi-vCPU startup, VMXNET3, live DNSSEC interoperability, IPv6,
   outbound-client, snapshot semantics and physical qualification remain open.
+- Apple Virtualization.framework runs XAIOS to a login with storage and
+  dual-stack networking, but is a development target with no automated gate, so
+  none of it is qualification evidence. Its firmware describes no GIC ITS, so
+  message-signalled interrupts cannot be delivered and every virtio queue runs
+  polled; its GOP is `PixelBltOnly`, so the kernel has no linear framebuffer and
+  renders to the virtio console; and it presents no PL011. Its router advertises
+  a unique-local IPv6 prefix, so the address configured there is unique-local
+  rather than globally routable.
+- MSI-X for virtio on PCI is implemented against the GIC ITS but is exercised by
+  no target available here: Virtualization.framework has no ITS, and QEMU's
+  `virt` machine puts virtio on MMIO, where interrupts arrive through the
+  distributor. It is unverified until it meets ARM PCIe hardware.
 - The x86_64 QEMU image executes the complete common process/thread, filesystem,
   networking, SSH/SFTP, control, security, AI Cell and telemetry service set.
   Modern PCI VirtIO block/network and emulated NVMe pass focused correctness
@@ -34,9 +46,13 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
 - The normal QEMU boot requires a bounded IPv4 TCP connection to
   `1.1.1.1:443` before SSH binds. This checks configured external reachability
   without depending on public DNS; it is not a general Internet-health check.
-  Failure reports a numeric startup error. A local shell is available only
-  after PBKDF2 authentication in explicitly password-enabled development
-  images; default, key-only and release consoles stay locked.
+  Failure reports a numeric startup error. A local shell is available after
+  PBKDF2 authentication in the default development image (`admin` / `xaios`,
+  or the six-digit console PIN `012345`); key-only and release consoles stay
+  locked. The PIN is console-only and never accepted over SSH. Its search
+  space is 10^6, so it is protected only by a 60-second lockout after five
+  consecutive failures; it is a development convenience and is not a
+  production-strength credential.
 - The SSH service deliberately supports 32 transports and two active channels
   per transport, backed by 64 asynchronous child-channel records. Fleet-scale
   identity, audit, replay, and connection policy remains unresolved.
@@ -53,12 +69,22 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
 - DNS performs asynchronous A/AAAA resolution with timeout, retry, bounded TTL
   cache, and DNS-over-TCP fallback. It locally validates DNSKEY, DS, and RRSIG
   chains from compiled root DS anchors and accepts signed exact-owner NSEC NODATA proofs.
-  NXDOMAIN, NSEC3, CNAME/DNAME and wildcard synthesis, plus production root-anchor
-  rollover/update policy, remain unsupported and fail closed.
+  It also resolves names under an unsigned delegation, proving the absent DS
+  from a signed NSEC3 the parent serves, including the opt-out form, and then
+  accepting the unsigned answer as insecure rather than refusing it as bogus.
+  Insecure answers are counted separately from authenticated ones, because
+  they carry a weaker guarantee. NSEC3 iteration counts above 150 are refused
+  rather than computed. NXDOMAIN, CNAME/DNAME and wildcard synthesis, plus
+  production root-anchor rollover/update policy, remain unsupported and fail
+  closed.
 - The SNTP client validates request binding, server mode/version, stratum, and
   bounded retry/timeout behavior, then applies corrections through a monotonic
-  500-ppm slew after initial calibration. QEMU's PL031 RTC may report epoch
-  zero, and public UDP/123 may be filtered; both conditions remain explicit.
+  500-ppm slew after initial calibration. Boot performs one bounded, non-fatal
+  synchronization against a fixed server address before services start, and an
+  offset from an unset clock is stepped rather than slewed. QEMU's PL031 RTC may
+  report epoch zero, and public UDP/123 may be filtered; a filtered port leaves
+  boot on the RTC reading after a bounded pause, so both conditions remain
+  explicit.
   Production NTP authentication, source policy, oscillator characterization,
   and physical RTC qualification remain open.
 - TCP implements retained segments, cumulative and partial ACK handling,
@@ -94,6 +120,14 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
 - ModelFS activation and MutableFS audit persistence are separate durability
   domains. A post-publication audit failure cannot roll back an already
   published active generation.
+- MutableFS v5 keeps two metadata copies and alternates writes between them,
+  so a write interrupted by power loss damages only the copy that is not
+  currently authoritative and mount falls back to the survivor. The mirror
+  sits past the data region, so volumes written before it keep mounting, and
+  a volume with no room for it operates single-copy. When both copies are
+  damaged the mount still refuses rather than formatting, because falling
+  back is a recovery and not a licence to discard data. Host tests damage
+  each copy in turn and require the volume to mount with contents intact.
 - MutableFS v5 is intentionally bounded to 256 nodes, 256 open handles, 256 KiB
   files and 4 MiB of data space. Interactive `nano` is further bounded to a
   32 KiB editing buffer. This is suitable for OS state and small user files,
@@ -111,7 +145,13 @@ Progress status and ownership live only in [[Project Tracker|Project-Tracker]].
 - Role, capability, replay, rollback, host-key rotation, sensitive-path denial,
   and secret-redaction behavior pass QEMU/OpenSSH gates but have not received an
   independent production security review.
-- `xapt` requires TLS 1.2 with an exact RSA public-key pin and supports signed
+- `xapt` supports TLS 1.2, validating the certificate chain against compiled-in
+  ISRG roots with server-name and validity checks, or an exact RSA public-key
+  pin for a private origin. Chain validation depends on the realtime clock set
+  during boot and refuses an unset one. The shipped configuration currently
+  sets `tls=off` and fetches over plain HTTP; signed catalogs and per-artifact
+  hashes remain the authenticity layer, and transport confidentiality is
+  forfeited until TLS is restored. It supports signed
   release-root rotation, revocation, offline recovery, and rollback of an
   interrupted trust/catalog activation. The checked-in TLS and signing private
   fixtures are public; production key custody and release authorization remain
