@@ -1,6 +1,6 @@
 # Project Tracker
 
-Last reviewed: 2026-08-25.
+Last reviewed: 2026-08-26.
 
 The current QEMU closure revision passes hosted, AArch64/x86_64 smoke, libc,
 dual-architecture all-queue NVMe interrupt, SVE2 per-task context, x86 HMAT/
@@ -8,17 +8,18 @@ dual-architecture all-queue NVMe interrupt, SVE2 per-task context, x86 HMAT/
 The final consolidated report deliberately retains
 `physical_qualification=false`.
 
-The three-profile virtual-platform evidence set passes at
-`adc0b69a1b4e6eb8f1c123fcc25aa3a73d6a881e`: macOS QEMU ARM64, macOS VMware
-Fusion ARM64, and Intel VPS QEMU x86_64. **That evidence is behind the current
-tree.** 113 commits have landed since, touching kernel and boot sources 153
-times, including secondary-CPU bring-up, subsystem serialisation and the virtio
-transports. The profiles must be re-run before their result is quoted as
-current; a profile report names the commit it was taken at for exactly this
-reason. The completed Fusion 26H1 (26.0.0)
-one-vCPU profile is removed from the open-work tables; it covers UEFI/GRUB
-boot, E1000E DHCP IPv4, AHCI MutableFS, public-key SSH/SFTP, abrupt-stop
-recovery, reboot, shutdown, and repeat boot.
+Two of the three virtual-platform profiles pass at `b173e42c558e`, which is the
+same tree for both: **macOS QEMU ARM64** across boot/CPU/network/SSH, USB
+keyboard console, SVE2 per-task context, storage recovery, operations and
+shutdown, and repeat boot; and **macOS VMware Fusion ARM64** across its
+one-vCPU boot, storage, network and SSH lifecycle. Between them they qualify
+the secondary-CPU bring-up, the subsystem serialisation and the virtio
+notification work on real firmware rather than on none.
+
+**Intel VPS QEMU x86_64 is still behind, last collected at
+`adc0b69a1b4e6eb8f1c123fcc25aa3a73d6a881e`, and must be re-run before its
+result is quoted as current.** It needs the designated Intel host; no ARM
+result stands in for it.
 
 This is the only human-maintained XAIOS project tracker. Roadmaps, milestones,
 phase plans, open decisions, and risks are consolidated here. The Wiki does not
@@ -84,13 +85,8 @@ passes; the reasoning stays in the commit that closed them.
 | ID | Defect | Affects | Status | Notes |
 |---|---|---|---|---|
 | B-01 | Outbound ProxyJump fails host key verification | x86_64 builds | `OPEN` | `ssh -J` reports "host key verification failed" on an emulated x86_64 host and succeeds natively, with the same command and known_hosts state. It fails immediately, so it is not a timeout. Reproduction needs an x86_64 host; it cannot be exercised on Apple Silicon. One hypothesis is eliminated: the tunneled session restores the target's own host, user and port before its handshake, so it does not verify against the jump endpoint. Do not "fix" it by skipping malformed known_hosts lines -- that falls through to the append path and stores a fresh key for a host that already had one, which is a host key verification downgrade. |
-| B-02 | Thread join failed once under sustained load | Virtualization.framework | `OPEN` | One stress run at fifteen seconds had a worker thread never complete, and the join timed out. It has not recurred in roughly twenty-five subsequent runs of the same harness, and no cause is attributed. `make vz-stress-gate` would catch a recurrence. Recorded rather than closed, because an intermittent hang under contention is exactly what that gate exists to find. |
-
-## Release identity
-
-| ID | Item | Status | Boundary |
-|---|---|---|---|
-| REL-01 | The product has no version | `NOT STARTED` | XAIOS identifies itself by git commit and nothing else: no version string in the kernel, no `VERSION` file, no CHANGELOG, no tags. `xaiosctl version` reports `git_commit=` and a control-protocol number. That is workable while the only consumers are gates, and not workable for a commercial product: a customer cannot state what they are running, a support case cannot be tied to a release, and an advisory cannot say which versions are affected. Deciding the scheme is a product decision rather than an engineering one -- what the first number is, what counts as a breaking change for an OS whose ABI is its syscall surface, and whether the inference engine versions separately. |
+| B-02 | Thread join failed once under load, on QEMU | `OPEN` | One confirmed sighting: `smptest` reported `EL0 thread join/result failed` with `result=0xFFFFFFFFFFFFFFFF` during a firmware profile run on QEMU. A hunt on Virtualization.framework under a deliberately saturated host -- six boots at eight vCPUs against eight busy cores, 1.15 billion contended increments -- did not reproduce it, and neither did twenty-five earlier runs on an idle host. What the hunt did find was a defect in the harness: the framework holds image locks after its process leaves the process table, so under load the next boot was refused and recorded as a guest failure. That is what the earlier stress-gate sighting most likely was, so it is withdrawn as evidence. What remains is the QEMU occurrence, which no lock collision explains. `user_thread_worker` now names which of its five failure paths fired instead of returning one indistinguishable sentinel, so a recurrence identifies itself; the case to watch is `cpu_id >= capacity`, meaning `smp_cpu_id()` found no entry for the running CPU. |
+| B-03 | vmnet-helper spins a core while idle | `OPEN` | The privileged relay polls its descriptors rather than blocking on them, so it holds a core busy whether or not a guest is attached. It was at 88% of one core with no VM running, and it corrupted the C-03 measurement by doing so. `poll` with no timeout on both descriptors is what this wants; the loop already knows which ones to watch. |
 
 ## Delivery order
 
@@ -157,6 +153,8 @@ qualification evidence.
 | V-04 | Multi-vCPU qualification | `IN PROGRESS` | Secondaries genuinely run here now, which they never did before: PSCI starts them with translation off, where exclusives are unsupported, so the atomic each one used to announce itself aborted, and everything they published went to memory the boot CPU was not reading. Every boot reported `online cpus=1/4` and most panicked. With that window made coherent, boots come up `1/1`, `4/4` and `8/8`, the secondary worker barrier passes at each, and ten consecutive eight-vCPU boots produce byte-identical `smptest` signatures -- worker sets, kernel-dispatched worker groups and EL0 create/join -- with no panic in any of them. `make vz-gate` boots four vCPUs and requires 4/4. What remains cannot be answered here: this host has eight cores against a 128-256 core target, the platform offers no control over interrupt affinity, and none of this is sustained-load evidence. |
 | V-10 | Intermittent virtio-net transmit non-completion | `OPEN` | On one boot in roughly twenty-five at eight vCPUs, the transmit in `virtio_net_self_test` never completes: the used ring does not advance within the transport's five-second window. The failing boot is identical to the passing ones up to that point -- same feature negotiation, same offload, same bounded polling because this platform has no MSI-X -- and nothing anomalous is logged before it. Five seconds is far too generous for this to be a slow host, so "late completion" is not the explanation; the queue appears to wedge. Found by `make vz-stress-gate`, which is how repetition earns its keep. It no longer halts the machine (that assertion is gone) and now logs `tx_completed=0`, so recurrences accumulate evidence instead of stopping the boot. Unproven hypothesis worth testing first: the completion is detected by polling a ring the host writes, so it is the same coherence question as V-04 seen from the other side -- whether the guest's view of that memory can go stale. |
 | C-01 | Shared kernel state under genuine parallelism | `TESTING` | Addressed subsystem by subsystem, because the right fix differed per file. The network stack, service records and CPU-AI runtime took a reentrant guard on their syscall-reachable entry points -- reentrant because ten of the network stack's exported functions call other exported ones, which a plain lock at each entry would deadlock on. The resolver shares the network guard rather than holding its own, since it calls tcp_open/send/recv/close while `network_poll_tick` calls back into its timers; a separate guard there was a lock-order inversion, caught and removed before it could bite. `security.c` and `agent_protocol.c` hold no tables at all, so their 48 audit totals became atomics instead: guarding capability checks on the syscall path would have cost far more than it bought. `vfs_model.c` already locked; `update`, `ai_cell`, `persistence` and `sandbox` have no syscall entry points and are covered by guarded callers. Guard order is service before network, one direction, recorded on the primitive along with the rule that it must never be taken from interrupt context. What remains is not correctness but cost: these are coarse locks, network syscalls now serialise against each other and the poll path, and no controlled measurement of that exists yet. |
+| C-02 | network_stack.c cannot be split until its state is encapsulated | `OPEN` | 5,168 lines, and measurement says the length is a symptom. Cutting after the declarations moves 11 symbols across the boundary; cutting before the TCP data plane moves 88; extracting the self-test moves 50. The cause is a file-scope state block -- every counter, both flow tables, the listener registry -- that every layer touches, so any split relocates the coupling into a shared header without reducing it, and an 88-symbol internal header is a worse interface than one long file. The real work is putting that state behind accessors first, one group at a time with gates between, after which the seams become real. Doing it alongside other work is how a network stack acquires a subtle bug, so it wants its own pass. The file now carries a measured map of its own layout for navigation in the meantime. |
+| C-03 | The socket path does not scale across cores | `TESTING` | Measured on eight real cores with `/bin/perfbench`: socket bind/close cost 97,642 ns at one thread and 437,018 at four, with wall time flat from four threads to eight -- the signature of a serialised section, which was the coarse network guard from C-01. The listener registry, which is all bind and close touch, now has its own guard, so those operations no longer serialise against the whole stack. **Whether that helped is unmeasured.** The A/B on this machine was incoherent -- 989 us at one thread against 74 us at four in the same run -- because the host was at load average 37 with an unrelated application running and `vmnet-helper` spinning a core while idle. Re-measure on a quiet machine before claiming anything; the correctness gates pass either way. |
 | V-06 | Graphical console | `BLOCKED` | The GOP is `PixelBltOnly`, so no linear framebuffer exists and `GOP->Blt()` does not outlive `ExitBootServices`. A graphical console here would need a kernel virtio-GPU driver rather than the framebuffer path the other targets use. |
 
 ## Core OS, network, and SSH phases
