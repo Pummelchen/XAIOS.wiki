@@ -183,7 +183,7 @@ this page does not repeat it.
 
 No released build has been booted on physical hardware.
 
-| B-100 | The NVMe self-test's stress phase fails with `XAIOS_ERR_IO` when the guest is starved | riscv64 | `OPEN` | `Core OS Aggregate RC` failed on `c845015e`, a commit that changes only the workflow, and the sub-gate report names the row: three of the four architectures pass -- `aarch64`, `x86_64` and plain `riscv64` -- and **`riscv64-aia` fails** with `nvme: self-test failed status=-4`, which is `XAIOS_ERR_IO`. The guest reaches `nvme: controller ready version=0x10400 mqes=2048 dstrd=4` and `identify controller serial='XAIOSNVME' model='QEMU NVMe Ctrl' sgl=1`, so the controller is up and answering; the self-test is what fails. **It is intermittent rather than deterministic:** the same gate passed on the seven other runs in the same window, including three whose commits are descendants of the failing one, and the step took 1573s of its 1800s budget -- the pre-B-73 figure, against the 175s B-73 measured once the pinned QEMU was provisioned. **What this is not:** it is not B-73 recurring in its old shape. B-73's signature was a guest *waiting* for an MSI-X message that never arrived and never printing a failure; this guest prints a failure and carries on, which is a different event reaching a different conclusion. **What is not established:** whether the error comes from AIA MSI-X delivery, from the NVMe queue setup it changes, or from the runner's timing -- the row is opened by the failure and not by a diagnosis. **It follows the machine's timing, and that was established by repeating it rather than by arguing.** On an idle node3 -- the same Mac, the same QEMU 11.1.1, and the same TCG the runner has no alternative to for this board -- the row passed **ten times out of ten**. With eight busy loops on the same host it failed **once in six**, and the failing console is byte-identical to the runner's: `device-window: nvme phys=0x40000c000 bytes=8192 at 0x350000000`, `nvme: controller ready version=0x10400 mqes=2048 dstrd=4`, `identify controller serial='XAIOSNVME' model='QEMU NVMe Ctrl' sgl=1`, and then `nvme: self-test failed status=-4`. Nothing about the board or the emulator changed between those two sets; only how much CPU the guest was given. **So this is a XAIOS timing failure and not a runner quirk**, which makes it a different row from the one opened above: the runner did not invent it, it is only the machine where it is easiest to hit. **The 1573s is explained and is not itself the fault:** the guest fails the self-test and carries on, and the gate then waits out that row's 1440s deadline for markers that are never coming, so the aggregate inherits a slow failure and can only report a missing marker. **An inference this row made was wrong, and the instrumentation is what corrected it.** From the console ordering -- `controller ready` and `identify controller` both printed, then the failure -- the row first said the failure had to be the Identify Namespace or the queue and interrupt setup. That was too narrow, and it left out the step that actually fails. The self-test now names its own failing step, and the reproduction answered **`nvme: self-test failed step=stress-io`**: everything from the completion parser through `create_io_queues` and `register_block_device` succeeded, and the stress phase is what returned `XAIOS_ERR_IO`. **The instrumentation is landed, and it is the diagnostic the row asked for.** `kernel/dev/nvme.c` now separates the two ways each path returns `XAIOS_ERR_IO` instead of leaving them as one value: the admin queue logs `admin completion rejected` with the completion's fields when a completion arrives and is refused, and `admin command timed out` with the opcode, namespace and elapsed nanoseconds when the five seconds pass; the I/O path logs `io completion rejected` and `io wait timed out done=N of M`; and every failure point in `nvme_self_test` names its own step. It compiles clean in every configuration. `stress_io`'s wait is worth noting on its own, because it returns OK whenever every request reaches COMPLETE even if some completed with an error -- so a failure there really is requests that never completed at all. **Which of the two it is has not been caught yet, and that is stated rather than implied.** The reproduction is intermittent -- one loaded run in six, then one in two, then none in eighteen -- and across those eighteen the only line that fired was `io completion rejected qid=1 cid=13 sq_head=0 slot=mismatched`, in a run that **passed**: that is the malformed-completion test doing exactly what it exists to do. **A further sixty loaded runs in the same shape then produced no self-test failure at all** -- twenty in one sitting and forty in another -- which puts the rate across every attempt behind this row at roughly **two in ninety**. That is the useful number: low enough to explain why the mechanism has been hard to catch, and high enough that a long enough loop will, with the instrumentation already in place. What is owed is patience or a harsher trigger, not another guess about which path it is. So the row is narrowed from an NVMe self-test failure to the stress phase, on one of two paths, when the guest is starved, and the next reproduction says which without any further change. **A second failure mode sits beside this one and must not be mistaken for it.** Raising the host load further -- twelve busy loops rather than eight -- produces a failure that is not this one: the guest boots healthily as far as `user: entering EL0 /init pid=1` with no self-test failure anywhere in its console, and the row fails because the guest never reaches its markers inside the gate's deadline. That is a healthy guest reported as broken, which is the load sensitivity this page already warns about elsewhere, and it is named here because the two are identical from the aggregate: both end as a missing marker for `riscv64-aia` and neither says why. Anyone investigating this row should look for `self-test failed` before believing they have reproduced it, because three of the loaded runs behind this row failed and only the ones carrying that line are this defect. |
+| B-100 | The NVMe self-test's stress phase fails with `XAIOS_ERR_IO` when the guest is starved | riscv64 | `OPEN` | `Core OS Aggregate RC` failed on `c845015e`, a commit that changes only the workflow, and the sub-gate report names the row: three of the four architectures pass -- `aarch64`, `x86_64` and plain `riscv64` -- and **`riscv64-aia` fails** with `nvme: self-test failed status=-4`, which is `XAIOS_ERR_IO`. The guest reaches `nvme: controller ready version=0x10400 mqes=2048 dstrd=4` and `identify controller serial='XAIOSNVME' model='QEMU NVMe Ctrl' sgl=1`, so the controller is up and answering; the self-test is what fails. **It is intermittent rather than deterministic:** the same gate passed on the seven other runs in the same window, including three whose commits are descendants of the failing one, and the step took 1573s of its 1800s budget -- the pre-B-73 figure, against the 175s B-73 measured once the pinned QEMU was provisioned. **What this is not:** it is not B-73 recurring in its old shape. B-73's signature was a guest *waiting* for an MSI-X message that never arrived and never printing a failure; this guest prints a failure and carries on, which is a different event reaching a different conclusion. **What is not established:** whether the error comes from AIA MSI-X delivery, from the NVMe queue setup it changes, or from the runner's timing -- the row is opened by the failure and not by a diagnosis. **It follows the machine's timing, and that was established by repeating it rather than by arguing.** On an idle node3 -- the same Mac, the same QEMU 11.1.1, and the same TCG the runner has no alternative to for this board -- the row passed **ten times out of ten**. With eight busy loops on the same host it failed **once in six**, and the failing console is byte-identical to the runner's: `device-window: nvme phys=0x40000c000 bytes=8192 at 0x350000000`, `nvme: controller ready version=0x10400 mqes=2048 dstrd=4`, `identify controller serial='XAIOSNVME' model='QEMU NVMe Ctrl' sgl=1`, and then `nvme: self-test failed status=-4`. Nothing about the board or the emulator changed between those two sets; only how much CPU the guest was given. **So this is a XAIOS timing failure and not a runner quirk**, which makes it a different row from the one opened above: the runner did not invent it, it is only the machine where it is easiest to hit. **The 1573s is explained and is not itself the fault:** the guest fails the self-test and carries on, and the gate then waits out that row's 1440s deadline for markers that are never coming, so the aggregate inherits a slow failure and can only report a missing marker. **An inference this row made was wrong, and the instrumentation is what corrected it.** From the console ordering -- `controller ready` and `identify controller` both printed, then the failure -- the row first said the failure had to be the Identify Namespace or the queue and interrupt setup. That was too narrow, and it left out the step that actually fails. The self-test now names its own failing step, and the reproduction answered **`nvme: self-test failed step=stress-io`**: everything from the completion parser through `create_io_queues` and `register_block_device` succeeded, and the stress phase is what returned `XAIOS_ERR_IO`. **The instrumentation is landed, and it is the diagnostic the row asked for.** `kernel/dev/nvme.c` now separates the two ways each path returns `XAIOS_ERR_IO` instead of leaving them as one value: the admin queue logs `admin completion rejected` with the completion's fields when a completion arrives and is refused, and `admin command timed out` with the opcode, namespace and elapsed nanoseconds when the five seconds pass; the I/O path logs `io completion rejected` and `io wait timed out done=N of M`; and every failure point in `nvme_self_test` names its own step. It compiles clean in every configuration. `stress_io`'s wait is worth noting on its own, because it returns OK whenever every request reaches COMPLETE even if some completed with an error -- so a failure there really is requests that never completed at all. **Which of the two it is has not been caught yet, and that is stated rather than implied.** The reproduction is intermittent -- one loaded run in six, then one in two, then none in eighteen -- and across those eighteen the only line that fired was `io completion rejected qid=1 cid=13 sq_head=0 slot=mismatched`, in a run that **passed**: that is the malformed-completion test doing exactly what it exists to do. So the row is narrowed from an NVMe self-test failure to the stress phase, on one of two paths, when the guest is starved, and the next reproduction says which without any further change. **A second failure mode sits beside this one and must not be mistaken for it.** Raising the host load further -- twelve busy loops rather than eight -- produces a failure that is not this one: the guest boots healthily as far as `user: entering EL0 /init pid=1` with no self-test failure anywhere in its console, and the row fails because the guest never reaches its markers inside the gate's deadline. That is a healthy guest reported as broken, which is the load sensitivity this page already warns about elsewhere, and it is named here because the two are identical from the aggregate: both end as a missing marker for `riscv64-aia` and neither says why. Anyone investigating this row should look for `self-test failed` before believing they have reproduced it, because three of the loaded runs behind this row failed and only the ones carrying that line are this defect. |
 
 ## Status codes
 
@@ -625,103 +625,6 @@ qualification evidence.
 | OD-010 | Define names, quality reporting, telemetry, and acceptance for opt-in approximate modes | `NOT STARTED` | Any approximate mode. |
 | OD-011 | Choose how the network is polled when sshd's loop is busy: a timer cadence (needs the stack made interrupt-safe -- `xaios_reentrant_lock` identifies its holder by CPU id and forbids interrupt context -- and preemption restored) or a dedicated thread (costs one of three worker CPUs permanently, since the scheduler runs one thread to completion per worker) | `NOT STARTED` | Closing P-1. Until then every blocking call in sshd's loop is a window with no networking, narrowed to about one fsync per twenty-four connections and not removed. |
 
-**OD-011 is the decision on this list most likely to be under-costed, so the two
-options are set out with what each actually needs.** The timer option is not a
-small change. There is no interrupt-mask primitive in the tree to build on:
-`kernel/include/xaios/arch_cpu.h` carries barriers, `relax`, `notify`, `wait`, a
-counter and a stack pointer, and nothing that saves and disables interrupts, and
-no `interrupts_save`-shaped helper exists anywhere in `kernel/`. So it needs one
-per architecture -- the instructions are already used in isolation, aarch64's
-`msr daifset, #2` in `gic.c` and riscv64's `csrrc sstatus` in `aia.c` -- and then
-a change to `xaios_reentrant_lock`'s contract with an audit of its four users
-(service, network, the resolver and the CPU-AI runtime, whose lock order the
-header fixes), and then preemption, which the scheduler does not provide today
-because it runs one thread to completion per worker. It also puts the whole poll
-path -- the device drain and the packet processing, whose cost is set by how much
-traffic arrived -- inside interrupt context, where its latency is everyone's.
-
-The thread option is the opposite trade. A kernel thread on a CPU of its own
-needs no lock change, no preemption and no new primitive, and it keeps the work
-in thread context where it can be bounded; it costs one of the three worker CPUs
-permanently, which is a quarter of a four-CPU machine.
-
-**A third shape exists that neither option in the row names, and it may be the
-cheapest correct one:** the timer interrupt drains the device into a ring and
-sends only what a peer needs to keep waiting, leaving the rest of the stack to
-the loop. That bounds the interrupt's work and removes the total-outage property
-without a dedicated CPU, at the cost of splitting the poll path in two and having
-to say which half may do what.
-
-**And a measurement that changes what the timer option has to include.** The
-first piece of it is now in the tree: `arch_cpu.h` carries
-`xaios_interrupts_disable` / `xaios_interrupts_restore` /
-`xaios_interrupts_enabled` for all three architectures, built on the
-instructions each already used in isolation, with a self-test beside the other
-boot self-tests. **That self-test reports `inconclusive`, not `passed`:**
-`before=0 masked=0 after=0` at the end of boot, just before sshd starts, so the
-enabling direction is never exercised because there is nothing enabled to mask.
-The first version of it asserted `before == 1` and halted the machine, which is
-how the masked state was found rather than assumed. **The boot CPU runs with
-interrupts masked**, and the only unmask paths in the tree are
-`gic_secondary_init`, which `smp.c` runs on the secondary CPUs, and
-`kernel/sched/context.S`. A timer that polls the network therefore cannot be
-built on "add a timer" alone: it has to establish where and why the boot CPU
-enables interrupts, which is the same question as the preemption this row
-already names. The primitive is landed and the self-test is honest about what it
-did not test, because a test that reports a round trip it did not perform is
-exactly the thing this page exists to prevent.
-
-**The execution model is now established rather than assumed, and it is not
-uniform across CPUs.** Both EL0 entry paths in `kernel/arch/aarch64/entry.S` set
-`spsr_el1` to zero, so userspace runs with interrupts enabled; the boot CPU runs
-kernel code with them masked; and the secondary CPUs unmask in `smp.c` and then
-run kernel work interruptible, having first masked the scheduler timer on
-purpose -- *"Keep the local scheduler timer masked until this CPU owns a
-preemptible userspace run queue"*. That line is the shape of the whole problem:
-the machine **already** takes interrupts in kernel context on three of its four
-CPUs, so a network timer would fire there and call `network_poll_tick` from a
-handler, which is exactly what the reentrant lock forbade.
-
-**So stage two landed with stage one: the guard now masks interrupts for as long
-as it is held and restores the state on release.** The prohibition is gone
-because the condition it guarded against can no longer happen, the same guard
-may now be taken from a handler, and the saved state is kept per guard because
-the depth counter already says that only the outermost release undoes the
-outermost acquire -- read before the guard is released, so a CPU that takes it
-next cannot overwrite the state being restored. Verified by `make compile-check`
-in every configuration and a full `make qemu-smoke` boot that passes its lock,
-network and sshd markers with no halt. **What is left for the timer itself** is
-deciding where the network tick is allowed to run, since the boot CPU takes no
-kernel-context interrupts today while the secondaries already do.
-
-**Stage three-a landed, and it is a race fix that was already there.** Putting
-the tick into interrupt context needs `network_poll_tick` to be safe to
-re-enter, and reading it for that found a live defect: `dns_transport_tick` was
-called *after* `network_unlock()`, so it mutated the pending query and drove the
-TCP flow carrying it without the guard that `dns.c`'s own comment says the
-resolver shares -- racing every `dns_resolve_address` on another CPU, and
-re-entering one on this CPU as soon as a tick could arrive in interrupt
-context. It is now inside the guard, which is where that comment always said it
-belonged. Verified by `make compile-check` in every configuration and a full
-`make qemu-smoke` boot on node4 with the DNS and network markers passing.
-
-**Where the next session picks this up.** The remaining step is the tick itself:
-call `network_poll_tick()` from the AArch64 timer handler -- the
-`intid == TIMER_PPI_INTID` branch of `kernel/arch/aarch64/exception.c`, which
-today only rearms and calls `scheduler_tick` -- and have it fire where kernel
-context is interruptible. The secondary CPUs already are: `smp.c` unmasks after
-`timer_mask_local()`. The boot CPU takes no kernel-context interrupts at all, so
-whether it joins is a separate question that does not have to be answered for
-the blocked-sshd case to be fixed, because a tick on any CPU services the one
-network stack. `scheduler_tick` must then be gated per CPU on
-`g_cpu_states[cpu].scheduling_enabled`, since the secondaries keep the scheduler
-timer masked on purpose until they own a preemptible user run queue. Everything
-the tick depends on is now in place: the interrupt-mask primitive, the
-interrupt-safe guard, and the guarded resolver tick.
-
-The decision is not made here, and the row above stays `NOT STARTED` because it
-is a choice about the machine's execution model rather than a refactor to make
-quietly.
 ## Risk register
 
 Risk status `TESTING` means mitigations exist but the risk remains open and is
