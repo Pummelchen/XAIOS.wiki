@@ -163,6 +163,36 @@ that was booting correctly. Budgets now scale by
 `XAIOS_QEMU_MATRIX_TIMEOUT_SCALE`; unset, nothing changes, and nothing the
 scenario asserts was relaxed.
 
+## Physical qualification: deferred, and said so
+
+**This is a position rather than a queue, and it is written down here because
+the objective it belongs to is a single-node, self-hosting, SSH-administered OS
+with physical qualification explicitly deferred rather than silently assumed.**
+There is no physical hardware in this project on any architecture, no physical
+result is being waited on to complete any current work, and the three targets
+that would need one are `OD-001`, `OD-002` and `OD-003` -- all `NOT STARTED`,
+all blocked on nothing but the choice of machine.
+
+What follows from it, and what does not:
+
+- **Nothing is promoted for being the only evidence available.** A QEMU result
+  stays *correctness and ABI only*, an Apple Virtualization.framework result
+  stays *not qualification evidence*, and the rows that only hardware can settle
+  keep `NEEDS HARDWARE` and stay off the active list.
+- **No physical claim is made anywhere.** No physical Apple, ARM-server,
+  Intel-desktop or Xeon performance, firmware compatibility, NIC behaviour, NVMe
+  durability, NUMA locality, thermal behaviour or production security is
+  asserted by anything in this tree. x86-64 in particular has never executed on
+  an Intel or AMD processor: its evidence is QEMU on an ARM host through an
+  interpreter. RISC-V's evidence is one emulated board and nothing else.
+- **The deferral does not weaken an emulated gate.** They are held to the
+  standard they were written to, and `physical_qualification=false` stays in the
+  reports that carry it.
+- **It closes only one way:** delivery order 1b -- a named machine per target
+  passing the firmware, device, durability, security, ISA-state, NUMA, soak and
+  benchmark contracts. `HARDWARE-READINESS.md` states the boundary and the
+  contracts; this page owns the status.
+
 ## Released builds
 
 Builds are published on the
@@ -359,8 +389,8 @@ ms idle and 164-297 ms under load to 24 ms idle and 29 ms under load.
 
 Covers `B-43`, `B-63`, and the structural half of `B-44`.
 
-**Mechanism, established.** The network stack is polled only from sshd's service
-loop. While that loop is inside any blocking call, nothing processes packets:
+**Mechanism, established, and since closed.** The network stack was polled only
+from sshd's service loop. While that loop is inside any blocking call, nothing processes packets:
 the peer waits, gives up at its own patience (about 18s for the macOS client),
 and the connection surfaces much later as `packet-read-failed` or
 `auth-timeout`. Three independent clocks agree on each outage -- `network:
@@ -492,7 +522,7 @@ done.
 | Order | Workstream | Status | Current boundary / exit gate |
 |---:|---|---|---|
 | 1b | Physical Apple/ARM, Intel desktop, and Xeon qualification | `NOT STARTED` | Named hardware must pass firmware, device, durability, security, ISA-state, NUMA, soak, and benchmark contracts. |
-| 1c | Disk partitioning, formatting and install tooling | `TESTING` | A tool set that partitions a disk, formats xaibootFS and xaiFS on it, and makes it bootable with XAIOS as the only operating system on the machine. The tooling exists and installs -- see `E1` for what it is. The gates that prove it, `make qemu-installed-disk-gate` and `make qemu-setup-gate`, began as AArch64 QEMU only, which is why this row read "x86-64 has no install evidence at all" for so long. **That is now three architecture-specific variants rather than one:** `qemu-riscv64-installed-disk-gate` and `qemu-riscv64-setup-gate` already existed, and `qemu-x86_64-installed-disk-gate` is new -- it took adding x86_64 to the disk builder, which refused the architecture outright, and a per-architecture profile in the gate. The installed-disk boots pass on x86-64 (kernel, ordinal, state partition found by type, fsck, four vCPUs, shell, systest, ESP readable, kernel on the ESP, and the second boot seeing what the first wrote). **One phase is skipped there and says so:** a running machine installing onto a blank disk, because the storage-administration window is device 5 on the MMIO boards and x86-64 enumerates disks through PCI, where the scratch disk does not appear. That is the next step, and it is named in the gate's output rather than passed over. **Exit gate:** a blank disk partitioned, formatted and booted on all four environments and on one physical machine. |
+| 1c | Disk partitioning, formatting and install tooling | `TESTING` | A tool set that partitions a disk, formats xaibootFS and xaiFS on it, and makes it bootable with XAIOS as the only operating system on the machine. The tooling exists and installs -- see `E1` for what it is. The gates that prove it, `make qemu-installed-disk-gate` and `make qemu-setup-gate`, began as AArch64 QEMU only, which is why this row read "x86-64 has no install evidence at all" for so long. **That is now three architecture-specific variants rather than one:** `qemu-riscv64-installed-disk-gate` and `qemu-riscv64-setup-gate` already existed, and `qemu-x86_64-installed-disk-gate` is new -- it took adding x86_64 to the disk builder, which refused the architecture outright, and a per-architecture profile in the gate. The installed-disk boots pass on x86-64 (kernel, ordinal, state partition found by type, fsck, four vCPUs, shell, systest, ESP readable, kernel on the ESP, and the second boot seeing what the first wrote). **One phase is skipped there and says so:** a running machine installing onto a blank disk. Its cause is established rather than guessed, and it is in the kernel rather than in the gate: the storage-administration window is opened by **MMIO bus slot** -- `kernel/core/kmain.c` opens the scratch disk with `virtio_block_open_slot(5U, ...)`, and 5 is the MMIO bus number -- and an x86-64 machine has no such slot, so the disk the gate attaches is on the PCI bus and is never opened. The guest says so itself: `virtio-blk-h: no pci device of type 2 at ordinal N; 2 present`, two devices present and one opened. The boot disk escapes this because it is opened by PCI ordinal instead (`virtio_block_open_pci_ordinal`). **The fix is to address the administration window the way each transport names a disk** rather than by an MMIO slot number, which is a boot-path change in the block layer and not a gate change; until it lands the skip is printed and recorded and is never counted as a pass. **Exit gate:** a blank disk partitioned, formatted and booted on all four environments and on one physical machine. |
 | 2 | Qwen 3.8 support | `NOT STARTED` | Begins after physical platform qualification is accepted or explicitly deferred; official tokenizer, layer, logits, 32-step decode, session, and physical gates must pass. |
 | 3 | Kimi K3 text support | `NOT STARTED` | Begins after Qwen unless reprioritized; KDA, Gated MLA, exact top-16 MoE, MXFP4, and token parity are mandatory. |
 | 4 | Kimi K3 multimodal support | `NOT STARTED` | Separate vision preprocessing/tower/projection/position and golden image gates. |
@@ -723,10 +753,12 @@ belonged. Verified by `make compile-check` in every configuration and a full
 **Done, and the two sessions together are the record of why it took three
 passes.** `OD-011` chose the timer; stage three-b landed it: one secondary CPU
 arms its own timer after `kmain` stops the shared periodic tick, and on that CPU
-the timer interrupt polls `network_poll_tick_from_interrupt()` -- the poll
-without `operations_tick()`, because the power path quiesces storage and can
-stop the machine -- instead of ticking the scheduler, which stays masked there
-exactly as the port left it. **No CPU gains or loses a preemption.**
+the timer interrupt does not tick the scheduler, which stays masked there exactly
+as the port left it. The tick wakes the CPU; the idle loop polls the stack in
+thread context through `network_poll_tick_from_carrier()`, which is the whole
+poll including the power path -- safe there because thread context is where
+`operations_tick()` quiesces storage, and it can stop the machine.
+**No CPU gains or loses a preemption.**
 
 **What the first attempt got wrong, because it is the useful part.** It read
 "the tick stops when the carrier is given work", which was coincidence: in the
@@ -783,19 +815,26 @@ of those polls taken from the timer interrupt** -- against 55-93 ms idle and
 actually advance the interrupt count is what caught causes 2 and 3, and it is
 green. `make qemu-x86_64-smoke` and `make qemu-riscv64-smoke` also pass, and the cadence gate reports the tick firing on AArch64 and RISC-V.
 
-**One latent deviation is recorded and not fixed:** neither `gic_init` nor
-`gic_secondary_init` waits for `ChildrenAsleep` to clear after clearing
-`ProcessorSleep`, which the GICv3 specification requires before the
-redistributor is usable. Both paths omit it and the boot CPU's timer works for
-thousands of ticks regardless, so it is not this defect -- but a mandatory
-sequence is not being performed.
+**One latent deviation found on the way is now fixed.** Neither `gic_init` nor
+`gic_secondary_init` waited for `ChildrenAsleep` to clear after clearing
+`ProcessorSleep`, which the GICv3 specification requires before the rest of the
+redistributor is used. Both paths omitted it, and neither was this defect -- the
+boot CPU's timer works for thousands of ticks regardless -- but a mandatory
+sequence was not being performed, and it had gone missing in two places at once
+because the same three lines were written out twice. It is one
+`wake_redistributor()` now, which polls until the redistributor reports itself
+awake and is bounded rather than open-ended: a frame that never wakes logs
+`gic: cpu<N> redistributor never reported awake` and lets the probe that follows
+fail visibly, instead of hanging the machine with no output at all. Verified by
+`make qemu-smoke`: the boot completes with no such line, so both paths take the
+poll and pass it.
 is a choice about the machine's execution model rather than a refactor to make
 quietly.
 ### Resolved, kept for reference
 
 | ID | Decision | Closed by |
 |---|---|---|
-| OD-011 | Choose how the network is polled when sshd's loop is busy | **The timer**, and it is landed rather than chosen, on **all three architectures**. One secondary CPU arms its own timer after `kmain` stops the shared periodic tick, and on that CPU the timer interrupt polls `network_poll_tick_from_interrupt()` -- the poll without `operations_tick()`, because the power path quiesces storage and can stop the machine -- instead of ticking the scheduler, which stays masked there exactly as the port left it. No CPU gains or loses a preemption, and the dedicated-thread cost of one of three worker CPUs was not paid. **Measured: the worst gap between polls fell from 55-93 ms idle and 164-297 ms under load to 24 ms idle and 29 ms under load**, with 2890 of a gate run's polls taken from the interrupt. Both objections that made this look impossible were removed rather than argued with: the stack guard now masks interrupts while it is held, and the handler-hostile part of the poll was `operations_tick()`, which the interrupt path does not call. Three causes had to be fixed before it held -- an unreachable hook point, a secondary idle loop that could not take an interrupt, and a keepalive that starved the timer it was keeping -- and the detail is under `P-1`. **All three ports carry it, which took one further correction.** The obvious design polls from the timer handler; it worked on AArch64 and x86-64, and on RISC-V it corrupted a trap frame -- `/bin/c99-thread-context` returned to program counter zero, because that port's trap entry is deliberately minimal and cannot yet take arbitrary kernel-context traps. Polling from the idle loop instead -- the tick wakes the CPU, the loop polls in thread context -- needs no port to be more interrupt-safe than it already is, so all three carry the same mechanism with no port special-cased, and the power path stays out of handlers as a side effect. RISC-V was then measured carrying it: `network tick armed on cpu=2`, `tick=783` rising to `3625` polls, worst gap 15 ms. |
+| OD-011 | Choose how the network is polled when sshd's loop is busy | **The timer**, and it is landed rather than chosen, on **all three architectures**. One secondary CPU arms its own timer after `kmain` stops the shared periodic tick, and on that CPU the timer interrupt does not tick the scheduler, which stays masked there exactly as the port left it. **The tick's whole job is to wake that CPU**; the poll runs from its idle loop, in thread context, through `network_poll_tick_from_carrier()`. No CPU gains or loses a preemption, and the dedicated-thread cost of one of three worker CPUs was not paid. **Measured: the worst gap between polls fell from 55-93 ms idle and 164-297 ms under load to 24 ms idle and 29 ms under load**, with thousands of a gate run's polls taken by the CPU carrying the tick. Both objections that made this look impossible were removed rather than argued with: the stack guard now masks interrupts while it is held, and the poll was never handler work to begin with once it moved to the loop -- `operations_tick()` quiesces storage and can stop the machine, and it belongs in thread context. Three causes had to be fixed before it held -- an unreachable hook point, a secondary idle loop that could not take an interrupt, and a keepalive that starved the timer it was keeping -- and the detail is under `P-1`. **All three ports carry it, which took one further correction.** The obvious design polls from the timer handler; it worked on AArch64 and x86-64, and on RISC-V it corrupted a trap frame -- `/bin/c99-thread-context` returned to program counter zero, because that port's trap entry is deliberately minimal and cannot yet take arbitrary kernel-context traps. Polling from the idle loop instead -- the tick wakes the CPU, the loop polls in thread context -- needs no port to be more interrupt-safe than it already is, so all three carry the same mechanism with no port special-cased, and the power path stays out of handlers as a side effect. RISC-V was then measured carrying it: `network tick armed on cpu=2`, `tick=783` rising to `3625` polls, worst gap 15 ms. |
 
 ## Risk register
 
